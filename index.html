@@ -248,30 +248,47 @@
   </style>
 </head>
 <body>
-
 <div class="container">
   <header>
-    <span class="badge-top">Dépôt Documentaire &amp; Cartographies Interactives</span>
-    <h1>Observatoire OSINT, Géopolitique &amp; Conseil IA</h1>
-    <p>Portail centralisant les dossiers d'investigation en sources ouvertes, les modélisations relationnelles type Gephi, les analyses sur les ressources critiques et les publications stratégiques.</p>
+    <div class="header-top">
+      <span class="badge-top">Portfolio OSINT, Cartographies &amp; Conseil IA</span>
+      <a href="DC.html" class="profile-link">👤 Profil : David Commarmond — Ambassadeur IA &amp; Conseil</a>
+    </div>
+    <h1>Observatoire OSINT, Géopolitique &amp; Intelligence Artificielle</h1>
+    <p>Portail centralisant les cartographies relationnelles interactives (D3.js / Gephi), les dossiers d'investigation en sources ouvertes, les notes d'analyse Markdown et les synthèses de colloques.</p>
   </header>
 
   <div class="toolbar">
     <div class="filters">
-      <button class="filter-btn active" data-filter="all">Tous les dossiers (5)</button>
-      <button class="filter-btn" data-filter="osint">OSINT &amp; Balkans</button>
-      <button class="filter-btn" data-filter="geo">Ressources &amp; Colloques</button>
-      <button class="filter-btn" data-filter="cyber">Cyber &amp; OT</button>
-      <button class="filter-btn" data-filter="ia">IA &amp; Conseil</button>
+      <button class="filter-btn active" data-filter="all">Tous les dossiers (6)</button>
+      <button class="filter-btn" data-filter="osint">Cartographies &amp; OSINT</button>
+      <button class="filter-btn" data-filter="ia">IA &amp; Tech</button>
+      <button class="filter-btn" data-filter="geo">Colloques &amp; Rapports</button>
     </div>
     <div class="search-box">
-      <input type="text" id="searchInput" placeholder="Filtrer par mot-clé (Barič, Gephi, Cyber, IA...)">
+      <input type="text" id="searchInput" placeholder="Filtrer par mot-clé (Serbie, Gephi, Nvidia, Colloques...)">
     </div>
   </div>
 
   <main class="grid" id="cardsGrid">
     
-    <!-- Carte 1 : L'incident serbe -->
+    <!-- Carte 1 : Guerre cognitive en Serbie (Cartographies/) -->
+    <article class="card" data-category="osint">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-osint">Guerre Cognitive • Gephi</span>
+          <span class="format-badge">Graphe D3.js</span>
+        </div>
+        <h2>Cartographie Gephi — Guerre Cognitive en Serbie</h2>
+        <p>Modélisation interactive (30 acteurs, 45 flux d'influence) croisant le blanchiment médiatique russe (Portal Kombat), la polarisation politique interne et l'exploitation hybride de l'incident de Barič.</p>
+      </div>
+      <div class="card-footer">
+        <span class="path-label">/Cartographies/</span>
+        <a href="Cartographies/Guerre_cognitive_en_Serbie.Html" class="btn-open">Explorer le graphe →</a>
+      </div>
+    </article>
+
+    <!-- Carte 2 : L'incident serbe (Cartographies/) -->
     <article class="card" data-category="osint">
       <div>
         <div class="card-meta">
@@ -279,60 +296,28 @@
           <span class="format-badge">HTML Interactif</span>
         </div>
         <h2>L'Incident Serbe — Catastrophe de Barič (Prva Iskra)</h2>
-        <p>Dossier d'analyse consolidé et investigation forensique sur les explosions du complexe pyrotechnique de Barič (décembre 2026), enjeux Seveso III et impacts sur la BITD européenne.</p>
+        <p>Investigation forensique et stratégique sur les explosions du complexe pyrotechnique de Barič (décembre 2026), normes Seveso III et impacts sur la BITD européenne.</p>
       </div>
       <div class="card-footer">
-        <span class="date-label">Décembre 2026</span>
-        <a href="L_incident_serbe.html" class="btn-open">Consulter le dossier →</a>
+        <span class="path-label">/Cartographies/</span>
+        <a href="Cartographies/L_incident_serbe.html" class="btn-open">Consulter le dossier →</a>
       </div>
     </article>
 
-    <!-- Carte 2 : Cartographie Gephi -->
-    <article class="card" data-category="osint">
+    <!-- Carte 3 : Dossier Affaire Nvidia (Cartographies/ .md) -->
+    <article class="card" data-category="ia">
       <div>
         <div class="card-meta">
-          <span class="tag tag-osint">Guerre Cognitive • Gephi</span>
-          <span class="format-badge">HTML Interactif</span>
+          <span class="tag tag-ia">IA, Semi-conducteurs &amp; Stratégie</span>
+          <span class="format-badge">Dossier Markdown</span>
         </div>
-        <h2>Guerre Cognitive en Serbie</h2>
-        <p>Modélisation interactive (30 acteurs, 45 flux d'influence) croisant le blanchiment médiatique russe (Portal Kombat), la crise politique interne et l'exploitation hybride de Barič.</p>
+        <h2>Dossier d'Analyse — L'Affaire Nvidia</h2>
+        <p>Note de veille stratégique structurée sur les enjeux industriels, concurrentiels et géopolitiques autour de Nvidia et des infrastructures de calcul IA.</p>
       </div>
       <div class="card-footer">
-        <span class="date-label">Décembre 2026</span>
-        <a href="/Cartographies/Guerre_cognitive_en_Serbie.html" class="btn-open">Explorer le graphe →</a>
+        <span class="path-label">/Cartographies/ (.md)</span>
+        <!-- Remplacez VOTRE_IDENTIFIANT/VOTRE_DEPOT par le chemin réel de votre dépôt GitHub -->
+        <a href="https://github.com" target="_blank" rel="noopener" class="btn-open">Lire sur GitHub ↗</a>
       </div>
-    </article>
-
-    <!-- Carte 3 : Minerais stratégiques -->
-    <article class="card" data-category="geo">
-      <div>
-        <div class="card-meta">
-          <span class="tag tag-geo">Géoéconomie &amp; Ressources</span>
-          <span class="format-badge">HTML Interactif</span>
-        </div>
-        <h2>Minerais Stratégiques 2026 — Synthèse &amp; Colloques</h2>
-        <p>Panorama géopolitique et industriel des chaînes d'approvisionnement en métaux critiques, dépendances extractives et recompositions stratégiques à l'horizon 2026.</p>
-      </div>
-      <div class="card-footer">
-        <span class="date-label">Édition 2026</span>
-        <a href="minerais_strat%C3%A9gique_2026_colloques.html" class="btn-open">Ouvrir la synthèse →</a>
-      </div>
-    </article>
-
-    <!-- Carte 4 : Dossier Cyber Frigos OT -->
-    <article class="card" data-category="cyber">
-      <div>
-        <div class="card-meta">
-          <span class="tag tag-cyber">Cybersécurité &amp; Systèmes OT</span>
-          <span class="format-badge">Dossier PDF (V12)</span>
-        </div>
-        <h2>Dossier d'Enquête Cyber — Infrastructures Frigorifiques OT</h2>
-        <p>Investigation technique sur les vulnérabilités des systèmes industriels (Operational Technology), exposition des automates de froid industriel et vecteurs d'intrusion.</p>
-      </div>
-      <div class="card-footer">
-        <span class="date-label">Version 12</span>
-        <a href="/Rapport-pdf/03 07 DossierInvestigationCyberFrigos.pdf" target="_blank" rel="noopener" class="btn-open">Ouvrir le PDF ↗</a>
-      </div>
-    </article>
 
 
