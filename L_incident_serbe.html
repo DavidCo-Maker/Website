@@ -1,0 +1,3208 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="briefing">
+  <title>Cartographie réseau (modèle Gephi) — Dossier Barič &amp; Prva Iskra-Namenska</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --outline-control: #c8c4b8;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --tag-warm-bg: #f5e6c4;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Semantic */
+      --positive: #2b6e52;
+      --warning: #b87600;
+      --focus: #1f4e5f;
+
+      /* Data series & network categories */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-legal: #4a3f8a;
+      --data-recon: #0e7490;
+      --data-context: #c4bfb2;
+
+      /* Tinted backgrounds for badges */
+      --tint-bitd: color-mix(in srgb, var(--data-1) 11%, var(--surface-container-low));
+      --tint-eu: color-mix(in srgb, var(--data-3) 11%, var(--surface-container-low));
+      --tint-state: var(--tag-warm-bg);
+      --tint-hybrid: color-mix(in srgb, var(--data-4) 11%, var(--surface-container-low));
+      --tint-legal: color-mix(in srgb, var(--data-legal) 11%, var(--surface-container-low));
+      --tint-recon: color-mix(in srgb, var(--data-recon) 11%, var(--surface-container-low));
+      --grid-dot: color-mix(in srgb, var(--outline-variant) 70%, transparent);
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+
+      /* Type scale: Dashboard / Data Explorer */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1340px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Dossier bar */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+
+    /* Typography */
+    h1.title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.1;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.45;
+      color: var(--secondary);
+      margin: var(--space-sm) 0 0 0;
+      max-width: 78ch;
+    }
+    h2.section-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.2;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .section-desc {
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-md) 0;
+      max-width: 72ch;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.5rem, 1.25rem + 0.8vw, 1.9rem);
+      line-height: 1.1;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+    }
+    .kpi-sub {
+      font-size: 0.8125rem;
+      color: var(--secondary);
+      font-weight: 500;
+    }
+
+    /* Guided Didactic Tour Banner */
+    .tour-bar {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-bottom: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .tour-content {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+      flex: 1 1 420px;
+    }
+    .tour-step-badge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-primary-container);
+      background: var(--primary-container);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--badge-radius);
+      white-space: nowrap;
+    }
+    .tour-text {
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+    }
+    .tour-text strong {
+      color: var(--secondary);
+    }
+    .tour-actions {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    /* Buttons & Controls */
+    .btn {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 0.8125rem;
+      border-radius: var(--rounded);
+      min-height: 36px;
+      padding: var(--space-xs) var(--space-md);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+      border: 1px solid var(--outline-control);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+    }
+    .btn:hover {
+      background: var(--surface-container);
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--secondary);
+      border-color: var(--secondary);
+    }
+    .btn-active {
+      background: var(--secondary);
+      color: var(--on-primary);
+      border-color: var(--secondary);
+    }
+    .btn-active:hover {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-icon {
+      min-width: 36px;
+      min-height: 36px;
+      padding: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: 0.9375rem;
+      font-weight: 600;
+    }
+
+    /* Gephi Workspace Grid */
+    .gephi-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .gephi-main {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    /* Controls Panel */
+    .controls-panel {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .control-label-val {
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .segmented-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    input[type="search"],
+    input[type="text"],
+    select {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline-control);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 36px;
+    }
+    select {
+      padding-right: var(--space-lg);
+    }
+    input[type="range"] {
+      accent-color: var(--secondary);
+      min-height: 36px;
+      cursor: pointer;
+    }
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      min-height: 36px;
+      padding: 0 var(--space-sm);
+      border: 1px solid var(--outline-control);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-pill input {
+      accent-color: var(--secondary);
+      margin: 0;
+      cursor: pointer;
+    }
+
+    /* Graph Stage */
+    .graph-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .graph-stage {
+      position: relative;
+      width: 100%;
+      min-height: 620px;
+      height: 620px;
+      background-color: var(--surface-container-low);
+      background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
+      background-size: 20px 20px;
+      overflow: hidden;
+    }
+    #gephi-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+      touch-action: none;
+    }
+    #gephi-svg:active {
+      cursor: grabbing;
+    }
+
+    /* Overlay HUD inside Graph Stage */
+    .hud-top-left {
+      position: absolute;
+      top: var(--space-md);
+      left: var(--space-md);
+      background: color-mix(in srgb, var(--surface-container-low) 92%, transparent);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .hud-stat {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .hud-sub {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+    .hud-top-right {
+      position: absolute;
+      top: var(--space-md);
+      right: var(--space-md);
+      display: flex;
+      gap: var(--space-xs);
+      background: color-mix(in srgb, var(--surface-container-low) 92%, transparent);
+      padding: var(--space-xs);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+    }
+    .hud-bottom-hint {
+      position: absolute;
+      bottom: var(--space-sm);
+      left: var(--space-md);
+      background: color-mix(in srgb, var(--surface-container-low) 90%, transparent);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: 2px var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+      pointer-events: none;
+    }
+
+    /* Interactive Hover Tooltip */
+    .graph-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 20;
+      background: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      font-size: 0.8125rem;
+      max-width: 280px;
+      opacity: 0;
+      transition: opacity var(--dur-micro) var(--ease-out);
+      line-height: 1.35;
+    }
+    .graph-tooltip.visible {
+      opacity: 1;
+    }
+    .graph-tooltip-meta {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--primary-container);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 2px;
+    }
+
+    /* Graph Filter Legend Footer */
+    .legend-bar {
+      background: var(--surface-container);
+      border-top: var(--card-border);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .legend-section {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .legend-heading {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-right: var(--space-xs);
+    }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px var(--space-sm);
+      min-height: 32px;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline-control);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .filter-chip.inactive {
+      opacity: 0.42;
+      background: var(--surface-container);
+    }
+    .chip-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .chip-line {
+      width: 18px;
+      height: 3px;
+      flex-shrink: 0;
+    }
+    .chip-count {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* SVG Graph Elements */
+    .node-group {
+      cursor: pointer;
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .node-circle {
+      stroke: var(--surface-container-low);
+      stroke-width: 2.5px;
+      transition: stroke-width var(--dur-micro) var(--ease-out);
+    }
+    .node-group.selected .node-circle {
+      stroke: var(--primary);
+      stroke-width: 4px;
+    }
+    .node-ring {
+      fill: none;
+      stroke: var(--primary-container);
+      stroke-width: 3px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .node-group.selected .node-ring {
+      opacity: 1;
+    }
+    .node-label {
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 11.5px;
+      fill: var(--on-surface);
+      paint-order: stroke;
+      stroke: var(--surface-container-low);
+      stroke-width: 4px;
+      stroke-linejoin: round;
+      pointer-events: none;
+      user-select: none;
+    }
+    .node-sublabel {
+      font-family: var(--font-label);
+      font-size: 9.5px;
+      fill: var(--on-surface-variant);
+      paint-order: stroke;
+      stroke: var(--surface-container-low);
+      stroke-width: 3px;
+      pointer-events: none;
+      user-select: none;
+    }
+    .cluster-bitd { fill: var(--data-1); }
+    .cluster-eu_nato { fill: var(--data-3); }
+    .cluster-state_civil { fill: var(--data-2); }
+    .cluster-hybrid_ext { fill: var(--data-4); }
+
+    .edge-path {
+      fill: none;
+      stroke-linecap: round;
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .edge-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 14px;
+      cursor: pointer;
+    }
+    .edge-flux { stroke: var(--data-1); }
+    .edge-dependance { stroke: var(--data-2); stroke-dasharray: 7 4; }
+    .edge-contrat { stroke: var(--data-3); }
+    .edge-judiciaire { stroke: var(--data-legal); stroke-dasharray: 2.5 4; }
+    .edge-hybride { stroke: var(--data-4); stroke-dasharray: 10 4; }
+    .edge-reconstruction { stroke: var(--data-recon); }
+
+    .edge-selected {
+      filter: drop-shadow(0 0 2px var(--primary));
+    }
+
+    .quadrant-label {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      fill: var(--on-surface-variant);
+      pointer-events: none;
+    }
+    .quadrant-box {
+      fill: none;
+      stroke: var(--outline-variant);
+      stroke-dasharray: 4 4;
+      pointer-events: none;
+    }
+    .concentric-ring {
+      fill: none;
+      stroke: var(--outline-variant);
+      stroke-dasharray: 3 4;
+      pointer-events: none;
+    }
+    .dimmed {
+      opacity: 0.14 !important;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -34; }
+    }
+    .animate-flows .edge-path.edge-flux.flow-active {
+      stroke-dasharray: 14 3;
+      animation: dashFlow 1.1s linear infinite;
+    }
+    .animate-flows .edge-path.edge-hybride.flow-active {
+      stroke-dasharray: 10 4;
+      animation: dashFlow 1.6s linear infinite;
+    }
+    .arrow-flux { fill: var(--data-1); }
+    .arrow-dependance { fill: var(--data-2); }
+    .arrow-contrat { fill: var(--data-3); }
+    .arrow-judiciaire { fill: var(--data-legal); }
+    .arrow-hybride { fill: var(--data-4); }
+    .arrow-reconstruction { fill: var(--data-recon); }
+
+    /* Right Inspector Panel */
+    .inspector-panel {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .inspector-header {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-bottom: var(--card-border);
+      padding: var(--space-md) var(--space-lg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .inspector-title-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .inspector-body {
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      max-height: 760px;
+      overflow-y: auto;
+    }
+    .badge-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px var(--space-sm);
+      border-radius: var(--rounded);
+      width: fit-content;
+    }
+    .badge-bitd { background: var(--tint-bitd); color: var(--data-1); }
+    .badge-eu_nato { background: var(--tint-eu); color: var(--data-3); }
+    .badge-state_civil { background: var(--tint-state); color: var(--tertiary); }
+    .badge-hybrid_ext { background: var(--tint-hybrid); color: var(--data-4); }
+    .badge-flux { background: var(--tint-bitd); color: var(--data-1); }
+    .badge-dependance { background: var(--tint-state); color: var(--tertiary); }
+    .badge-contrat { background: var(--tint-eu); color: var(--data-3); }
+    .badge-judiciaire { background: var(--tint-legal); color: var(--data-legal); }
+    .badge-hybride { background: var(--tint-hybrid); color: var(--data-4); }
+    .badge-reconstruction { background: var(--tint-recon); color: var(--data-recon); }
+
+    .inspector-name {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.375rem;
+      line-height: 1.2;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .inspector-sub {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 2px 0 0 0;
+    }
+
+    .metrics-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .metric-mini-box {
+      background: var(--surface-container);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+    }
+    .metric-mini-k {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .metric-mini-v {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.05rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      margin-top: 2px;
+    }
+
+    .gephi-scores-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+      border-top: var(--card-border);
+      border-bottom: var(--card-border);
+      padding: var(--space-sm) 0;
+    }
+    .gephi-score-cell {
+      text-align: center;
+    }
+    .gephi-score-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--secondary);
+    }
+    .gephi-score-lbl {
+      font-family: var(--font-label);
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    .conn-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .conn-item {
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      background: var(--background);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .conn-item:hover {
+      background: var(--surface-container);
+    }
+    .conn-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      margin-bottom: 3px;
+    }
+    .conn-peer {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .conn-desc {
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .ranking-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--background);
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+    }
+    .ranking-item:hover {
+      background: var(--surface-container);
+    }
+    .ranking-left {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+    }
+    .ranking-bar-wrap {
+      width: 68px;
+      height: 6px;
+      background: var(--surface-container-high);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .ranking-bar-fill {
+      height: 100%;
+      background: var(--secondary);
+    }
+
+    /* Section 2: Matrix Table */
+    .table-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .table-scroll {
+      overflow-x: auto;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+    table.dossier-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    table.dossier-table thead th {
+      position: sticky;
+      top: 0;
+      background: var(--surface-container-low);
+      border-bottom: var(--section-rule);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm);
+      white-space: nowrap;
+      z-index: 2;
+    }
+    table.dossier-table tbody tr {
+      border-bottom: var(--card-border);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    table.dossier-table tbody tr:hover {
+      background: var(--surface-container);
+    }
+    table.dossier-table tbody td {
+      padding: var(--space-sm);
+      vertical-align: top;
+    }
+    .intensity-pips {
+      display: inline-flex;
+      gap: 3px;
+      align-items: center;
+    }
+    .pip {
+      width: 8px;
+      height: 12px;
+      border-radius: 1px;
+      background: var(--surface-container-high);
+    }
+    .pip.on {
+      background: var(--secondary);
+    }
+
+    /* Section 3: Didactic Cards */
+    .didactic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .didactic-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .didactic-card-head {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--card-border);
+      padding-bottom: var(--space-xs);
+    }
+    .didactic-card h3 {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.15rem;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .didactic-card p {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: 0.9375rem;
+    }
+
+    /* Sources Footer */
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .sources-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--secondary);
+      font-weight: 600;
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .sources-text {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1080px) {
+      .gephi-workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .inspector-body {
+        max-height: none;
+      }
+    }
+    @media (max-width: 820px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .didactic-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .kpi-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .graph-stage {
+        min-height: 480px;
+        height: 480px;
+      }
+      .hud-top-left {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- Header: Briefing Dossier Bar -->
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">Cartographie réseau · Modèle Gephi</span>
+          <span class="dossier-meta">Dossier Barič (Serbie) · Mise à jour J+4 · 16 déc. 2026</span>
+        </div>
+        <span class="dossier-meta">20 acteurs · 36 relations pondérées · 4 pôles modulaires</span>
+      </div>
+      <h1 class="title">Écosystème stratégique de la crise de Barič : flux pyrotechniques, dépendances et fractures géopolitiques</h1>
+      <p class="standfirst">Analyse interactive de graphe orienté autour de l’usine d’explosifs Prva Iskra-Namenska : cartographie des flux de TNT/RDX, ruptures d’approvisionnement, contrats d’armement, procédures judiciaires, menaces hybrides et scénarios de reconstruction.</p>
+    </header>
+
+    <!-- Top-Line Summary KPI Strip -->
+    <section aria-label="Indicateurs clés du dossier">
+      <div class="kpi-grid">
+        <div class="figure-card kpi-card">
+          <span class="kpi-label">Bilan humain (J+2 · Barič)</span>
+          <span class="kpi-value">14 morts</span>
+          <span class="kpi-sub">&gt; 1 770 blessés · 6 610 habitants évacués</span>
+        </div>
+        <div class="figure-card kpi-card">
+          <span class="kpi-label">Capacité perdue (TNT/RDX/HMX)</span>
+          <span class="kpi-value">1 500–2 500 t/an</span>
+          <span class="kpi-sub">&gt; 80 % des unités de synthèse détruites</span>
+        </div>
+        <div class="figure-card kpi-card">
+          <span class="kpi-label">Flux indirects vers l’Ukraine</span>
+          <span class="kpi-value">~800 M€</span>
+          <span class="kpi-sub">Munitions serbes 2022–2025 + convoi 16 t révélé</span>
+        </div>
+        <div class="figure-card kpi-card">
+          <span class="kpi-label">Reconstruction &amp; Seveso III</span>
+          <span class="kpi-value">40–60 M€</span>
+          <span class="kpi-sub">Arbitrage UE (ASAP 500 M€) vs Chine post-27 déc.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Didactic Guided Tour Strip -->
+    <section class="tour-bar" aria-label="Parcours didactique guidé">
+      <div class="tour-content">
+        <span class="tour-step-badge" id="tour-step-badge">PARCOURS LIBRE</span>
+        <div class="tour-text" id="tour-text">
+          <strong>Exploration directe :</strong> survolez ou cliquez sur un nœud ou un lien pour isoler son réseau d’influence, ou activez le parcours didactique en 5 séquences.
+        </div>
+      </div>
+      <div class="tour-actions">
+        <button type="button" class="btn" id="tour-prev-btn" onclick="stepTour(-1)" disabled>← Précédent</button>
+        <button type="button" class="btn btn-primary" id="tour-next-btn" onclick="stepTour(1)">Démarrer le parcours (1/5) →</button>
+        <button type="button" class="btn" id="tour-exit-btn" onclick="exitTour()" style="display:none;">Mode libre</button>
+      </div>
+    </section>
+
+    <!-- Main Gephi Workspace -->
+    <main class="gephi-workspace" aria-label="Espace de travail Gephi">
+      <div class="gephi-main">
+
+        <!-- Gephi Toolbar -->
+        <div class="controls-panel">
+          <div class="controls-row">
+            <div class="control-group">
+              <span class="control-label">Algorithme de spatialisation (Layout)</span>
+              <div class="segmented-row" role="group" aria-label="Disposition du graphe">
+                <button type="button" class="btn btn-active" id="layout-force" onclick="setLayout('force')">ForceAtlas2</button>
+                <button type="button" class="btn" id="layout-concentric" onclick="setLayout('concentric')">Centralité</button>
+                <button type="button" class="btn" id="layout-cluster" onclick="setLayout('cluster')">4 Pôles</button>
+                <button type="button" class="btn" id="layout-flow" onclick="setLayout('flow')">Chaîne de flux</button>
+              </div>
+            </div>
+
+            <div class="control-group" style="flex: 1 1 220px;">
+              <label class="control-label" for="node-search">Rechercher un acteur</label>
+              <input type="search" id="node-search" placeholder="Ex : Nitro-Chem, GRU, Krušik, JTOK…" oninput="handleSearch(this.value)">
+            </div>
+          </div>
+
+          <div class="controls-row">
+            <div class="control-group">
+              <span class="control-label">Vues analytiques rapides</span>
+              <div class="segmented-row" role="group" aria-label="Préréglages analytiques">
+                <button type="button" class="btn btn-active" id="preset-all" onclick="applyPreset('all')">Tout le réseau</button>
+                <button type="button" class="btn" id="preset-tnt" onclick="applyPreset('tnt')">Filière TNT &amp; BITD</button>
+                <button type="button" class="btn" id="preset-hybrid" onclick="applyPreset('hybrid')">Sabotage &amp; Hybride</button>
+                <button type="button" class="btn" id="preset-legal" onclick="applyPreset('legal')">Justice, ONG &amp; Secours</button>
+                <button type="button" class="btn" id="preset-recon" onclick="applyPreset('recon')">Reconstruction</button>
+              </div>
+            </div>
+
+            <div class="control-group" style="min-width: 155px;">
+              <label class="control-label" for="intensity-slider">
+                <span>Intensité min. des liens</span>
+                <span class="control-label-val" id="intensity-val">≥ 1 / 5</span>
+              </label>
+              <input type="range" id="intensity-slider" min="1" max="5" step="1" value="1" oninput="handleIntensityChange(this.value)">
+            </div>
+
+            <div class="control-group" style="min-width: 155px;">
+              <label class="control-label" for="repulsion-slider">
+                <span>Répulsion (Force)</span>
+                <span class="control-label-val" id="repulsion-val">150</span>
+              </label>
+              <input type="range" id="repulsion-slider" min="70" max="260" step="10" value="150" oninput="handleRepulsionChange(this.value)">
+            </div>
+
+            <div class="control-group">
+              <span class="control-label">Affichage</span>
+              <div class="segmented-row">
+                <label class="toggle-pill">
+                  <input type="checkbox" id="toggle-labels" checked onchange="toggleLabels(this.checked)">
+                  <span>Labels</span>
+                </label>
+                <label class="toggle-pill">
+                  <input type="checkbox" id="toggle-anim" checked onchange="toggleFlowAnim(this.checked)">
+                  <span>Flux animés</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Graph Canvas Card -->
+        <div class="graph-card">
+          <div class="graph-stage" id="graph-stage">
+            <svg id="gephi-svg" role="img" aria-label="Graphe interactif des acteurs du dossier de Barič"></svg>
+
+            <div class="hud-top-left" id="hud-telemetry">
+              <span class="hud-stat" id="hud-counts">20 nœuds · 36 arêtes actives</span>
+              <span class="hud-sub" id="hud-mode">Layout : ForceAtlas2 · Taille = centralité pondérée</span>
+            </div>
+
+            <div class="hud-top-right">
+              <button type="button" class="btn btn-icon" title="Zoom avant" aria-label="Zoom avant" onclick="zoomBy(1.25)">+</button>
+              <button type="button" class="btn btn-icon" title="Zoom arrière" aria-label="Zoom arrière" onclick="zoomBy(0.8)">−</button>
+              <button type="button" class="btn" onclick="fitGraph()">Ajuster</button>
+              <button type="button" class="btn" onclick="resetAll()">Réinitialiser</button>
+            </div>
+
+            <div class="hud-bottom-hint">
+              Glisser un nœud pour déplacer · Clic sur nœud/lien pour inspecter · Molette pour zoomer
+            </div>
+
+            <div class="graph-tooltip" id="graph-tooltip" aria-hidden="true"></div>
+          </div>
+
+          <!-- Interactive Gephi Legend & Category Filters -->
+          <div class="legend-bar">
+            <div class="legend-section" id="edge-legend-container" aria-label="Filtrer par nature de lien">
+              <span class="legend-heading">Nature &amp; intensité des liens (épaisseur 1–5) :</span>
+            </div>
+            <div class="legend-section" id="cluster-legend-container" aria-label="Filtrer par pôle d'acteurs">
+              <span class="legend-heading">Communautés modulaires (pôles) :</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Gephi Inspector -->
+      <aside class="inspector-panel" aria-label="Inspecteur Gephi">
+        <div class="inspector-header">
+          <span class="inspector-title-tag" id="inspector-mode-tag">Vue globale du graphe</span>
+          <button type="button" class="btn" id="inspector-clear-btn" onclick="clearSelection()" style="display:none;">Tout voir</button>
+        </div>
+        <div class="inspector-body" id="inspector-body">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </aside>
+    </main>
+
+    <!-- Section 02: Filterable Edge Matrix Table -->
+    <section aria-labelledby="matrix-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">02 · Matrice relationnelle</span>
+          <span class="dossier-meta">Registre complet des 36 liens orientés et preuves sourcées</span>
+        </div>
+      </div>
+      <div class="table-card">
+        <div style="display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:var(--space-md);">
+          <div>
+            <h2 class="section-title" id="matrix-heading">Intensité et qualification des liens entre acteurs</h2>
+            <p class="section-desc" style="margin-bottom:0;">Cliquez sur une ligne pour cibler immédiatement la relation et ses deux acteurs dans le graphe Gephi ci-dessus.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:var(--space-sm); align-items:flex-end;">
+            <div class="control-group">
+              <label class="control-label" for="table-type-filter">Filtrer par type</label>
+              <select id="table-type-filter" onchange="renderMatrixTable()">
+                <option value="all">Tous les types (36)</option>
+                <option value="flux">Flux TNT / RDX / HMX</option>
+                <option value="dependance">Dépendances industrielles</option>
+                <option value="contrat">Contrats d’armement</option>
+                <option value="judiciaire">Plaintes &amp; enquêtes</option>
+                <option value="hybride">Menaces hybrides</option>
+                <option value="reconstruction">Secours &amp; reconstruction</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label class="control-label" for="table-sort">Trier par</label>
+              <select id="table-sort" onchange="renderMatrixTable()">
+                <option value="weight-desc">Intensité (décroissante)</option>
+                <option value="source-asc">Acteur source (A–Z)</option>
+                <option value="type-asc">Nature du lien</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-scroll">
+          <table class="dossier-table">
+            <thead>
+              <tr>
+                <th>Source → Cible</th>
+                <th>Nature du lien</th>
+                <th>Intensité</th>
+                <th>Qualification &amp; faits sourcés</th>
+              </tr>
+            </thead>
+            <tbody id="matrix-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 03: Didactic Synthesis -->
+    <section aria-labelledby="didactic-heading">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">03 · Lecture didactique</span>
+          <span class="dossier-meta">4 enseignements structurels tirés de la topologie du réseau</span>
+        </div>
+      </div>
+      <h2 class="section-title" id="didactic-heading">Ce que révèle la structure du graphe</h2>
+      <p class="section-desc">Au-delà du bilan humain de Barič, l’analyse de centralité et des ponts entre communautés met en évidence quatre vulnérabilités critiques de la chaîne pyrotechnique européenne.</p>
+
+      <div class="didactic-grid">
+        <article class="figure-card didactic-card">
+          <div class="didactic-card-head">
+            <span class="index-num">01</span>
+            <h3>Le nœud goulot d’étranglement : monopole de Prva Iskra</h3>
+          </div>
+          <p>Avec un degré pondéré maximal au cœur du graphe, <strong>Prva Iskra-Namenska</strong> (170 salariés, 32,7 M€ de CA) constitue le point de défaillance unique de la BITD serbe. La destruction de plus de 80 % de ses lignes de synthèse (TNT, RDX, HMX, PETN) paralyse immédiatement <strong>Krušik</strong> (chômage technique à Valjevo), menace les stocks tampons de <strong>Sloboda</strong> et <strong>Prvi Partizan</strong>, et coupe l’approvisionnement civil des mines de <strong>Kolubara</strong> (centrale TENT A) et de <strong>Bor</strong>.</p>
+        </article>
+
+        <article class="figure-card didactic-card">
+          <div class="didactic-card-head">
+            <span class="index-num">02</span>
+            <h3>L’effet pont des intermédiaires vers l’Ukraine</h3>
+          </div>
+          <p>La topologie illustre l’architecture d’exportation indirecte : malgré le moratoire officiel décrété par Belgrade le 23 juin 2025 sous pression du SVR, les munitions assemblées chez <strong>Krušik</strong> et négociées via <strong>Yugoimport-SDPR</strong> ont transité par des pays tiers (Tchéquie, Bulgarie, Espagne) pour environ <strong>800 M€</strong> vers l’<strong>Ukraine</strong>. La révélation d’un convoi de 16 tonnes d’explosifs programmé vers Horgoš le 14 décembre confirme la sensibilité de ce corridor.</p>
+        </article>
+
+        <article class="figure-card didactic-card">
+          <div class="didactic-card-head">
+            <span class="index-num">03</span>
+            <h3>Symétrie de pression : menaces hybrides et plaintes judiciaires</h3>
+          </div>
+          <p>L’arc occidental de production de TNT — de <strong>Barič</strong> à <strong>Nitro-Chem</strong> (Bydgoszcz, Pologne) et <strong>Eurenco</strong> (France) — subit deux pressions distinctes. Sur le flanc sécuritaire, le parquet <strong>JTOK</strong> instruit la piste du sabotage (28 %, face à 52 % pour l’emballement thermique au séchage) en lien avec l’incendie simultané de <strong>Zastava TERVO</strong> et la présence d’un attaché militaire russe déjà expulsé de Bulgarie en 2021. Sur le flanc juridique, des <strong>ONG</strong> ciblent Nitro-Chem et la <strong>Liste étudiante</strong> conteste les ventes serbes vers Israël.</p>
+        </article>
+
+        <article class="figure-card didactic-card">
+          <div class="didactic-card-head">
+            <span class="index-num">04</span>
+            <h3>La bataille de la reconstruction (UE vs Chine) et l’échéance du 27 déc.</h3>
+          </div>
+          <p>À l’issue de la crise, deux trajectoires s’opposent pour les <strong>40 à 60 M€</strong> nécessaires au relèvement de Barič. L’<strong>Union européenne</strong> (aide d’urgence promise par Ursula von der Leyen, plaidoyer du think tank EPC, enveloppe ASAP de 500 M€) propose un financement conditionné aux normes <em>Seveso III</em> et à un rapprochement politique, tandis que la <strong>Chine</strong> — déjà implantée à Barič via l’usine sinistrée <strong>Mei Ta</strong> — peut offrir une reconstruction clé en main sans conditionnalité, sur fond de verrou énergétique russe via <strong>NIS</strong>.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Sources & Methodology Footer -->
+    <footer class="aside-box">
+      <p class="sources-title">Sources documentaires &amp; méthodologie du graphe</p>
+      <p class="sources-text">
+        <strong>Sources croisées :</strong> Bulletin Revue de Presse J+2 (14 déc. 2026 : Deutsche Welle, BBC, CBS/AP, The Guardian, RFE/RL, European Policy Centre, MUP Serbie) ; Rapport consolidé sur la catastrophe de Barič (V3/V14/V15) et Note stratégique Prva Iskra-Namenska BITD v2 ; dépêches Reuters, RFI, Libération, Franceinfo, Al Jazeera, Danas, N1 Info et Wikipedia FR ; éléments sur Nitro-Chem (Warsaw Business Journal, Breaking Defense, Al Jazeera, plainte pénale de la coalition LDH/HHC/ICCL). Conformément aux vérifications de la base consolidée V14, l’enveloppe du règlement européen ASAP retenue est de 500 M€ (règlement UE 2023/1525) et le bilan humain consolidé à J+2 s’élève à 14 morts et plus de 1 770 blessés.
+        <br><strong>Calculs Gephi embarqués :</strong> la taille des nœuds reflète leur <em>centralité de degré pondéré</em> (somme des intensités des liens entrants et sortants). Les scores d’<em>intermédiarité (betweenness centrality)</em>, de densité du graphe et de degré moyen sont calculés dynamiquement en temps réel à partir des filtres actifs.
+      </p>
+    </footer>
+
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATASET (100% grounded in user sources, using backticks for all strings)
+    // =========================================================================
+
+    const CLUSTER_META = {
+      bitd: {
+        id: `bitd`,
+        label: `BITD & Industrie serbe`,
+        colorVar: `--data-1`,
+        badgeClass: `badge-bitd`,
+        quad: { x: 0.25, y: 0.27 }
+      },
+      eu_nato: {
+        id: `eu_nato`,
+        label: `Alliés UE/OTAN & Ukraine`,
+        colorVar: `--data-3`,
+        badgeClass: `badge-eu_nato`,
+        quad: { x: 0.75, y: 0.27 }
+      },
+      state_civil: {
+        id: `state_civil`,
+        label: `État serbe, Justice, Secours & ONG`,
+        colorVar: `--data-2`,
+        badgeClass: `badge-state_civil`,
+        quad: { x: 0.25, y: 0.73 }
+      },
+      hybrid_ext: {
+        id: `hybrid_ext`,
+        label: `Menaces hybrides & Extra-UE`,
+        colorVar: `--data-4`,
+        badgeClass: `badge-hybrid_ext`,
+        quad: { x: 0.75, y: 0.73 }
+      }
+    };
+
+    const LINK_META = {
+      flux: {
+        id: `flux`,
+        label: `Flux explosifs (TNT/RDX)`,
+        colorVar: `--data-1`,
+        badgeClass: `badge-flux`,
+        dash: `none`
+      },
+      dependance: {
+        id: `dependance`,
+        label: `Dépendances industrielles`,
+        colorVar: `--data-2`,
+        badgeClass: `badge-dependance`,
+        dash: `7 4`
+      },
+      contrat: {
+        id: `contrat`,
+        label: `Contrats d’armement`,
+        colorVar: `--data-3`,
+        badgeClass: `badge-contrat`,
+        dash: `none`
+      },
+      judiciaire: {
+        id: `judiciaire`,
+        label: `Plaintes & enquêtes JTOK`,
+        colorVar: `--data-legal`,
+        badgeClass: `badge-judiciaire`,
+        dash: `2.5 4`
+      },
+      hybride: {
+        id: `hybride`,
+        label: `Menaces hybrides & sabotage`,
+        colorVar: `--data-4`,
+        badgeClass: `badge-hybride`,
+        dash: `10 4`
+      },
+      reconstruction: {
+        id: `reconstruction`,
+        label: `Secours & reconstruction`,
+        colorVar: `--data-recon`,
+        badgeClass: `badge-reconstruction`,
+        dash: `none`
+      }
+    };
+
+    const NODES = [
+      {
+        id: `prva_iskra`,
+        label: `Prva Iskra-Namenska`,
+        shortSub: `Barič · Épicentre`,
+        cluster: `bitd`,
+        role: `Unique producteur serbe d’explosifs brisants militaires et civils`,
+        location: `Barič, Obrenovac (Belgrade, Serbie)`,
+        flowTier: 1,
+        metrics: [
+          { k: `Chiffre d’affaires 2025`, v: `32,7 M€ (+9,2 %)` },
+          { k: `Capacité TNT/RDX/HMX`, v: `1 500–2 500 t/an` },
+          { k: `Effectifs / Actionnariat`, v: `~170 sal. · 45,6 % État` },
+          { k: `Impact du 12 déc. 2026`, v: `> 80 % détruit · 14 morts` }
+        ],
+        summary: `Fondée en 1938, bombardée par l’OTAN en 1999 et relancée en 2016 sous la direction de Stanoje Biočanin, Prva Iskra maîtrise sans licence la synthèse continue de TNT, RDX, HMX, PETN, HNS et TNR aux normes OTAN et GOST. Dans la nuit du 12 décembre 2026 (03 h 14 HNEC), dix détonations (magnitude 2,8–3,1) détruisent ses ateliers de séchage et de synthèse, paralysant l’amont pyrotechnique des Balkans.`
+      },
+      {
+        id: `krusik`,
+        label: `Krušik`,
+        shortSub: `Valjevo · Obus`,
+        cluster: `bitd`,
+        role: `Assembleur stratégique d’obus, mortiers et roquettes`,
+        location: `Valjevo (Serbie)`,
+        flowTier: 2,
+        metrics: [
+          { k: `Effectifs`, v: `~2 300 salariés` },
+          { k: `Statut post-sinistre`, v: `Arrêt · Congés forcés` },
+          { k: `Dépendance Barič`, v: `Quasi exclusive (TNT/RDX)` },
+          { k: `Rôle export`, v: `Assemblage obus vers Kiev` }
+        ],
+        summary: `Premier assembleur serbe touché par effet domino : dès le 13 décembre, Krušik doit suspendre ses lignes d’assemblage d’obus et placer ses employés en congé payé faute d’approvisionnement en TNT et hexogène. Cité par le Wall Street Journal comme maillon des livraisons indirectes vers l’Ukraine.`
+      },
+      {
+        id: `sloboda`,
+        label: `Sloboda`,
+        shortSub: `Čačak · Artillerie`,
+        cluster: `bitd`,
+        role: `Assembleur de munitions d’artillerie de gros calibre`,
+        location: `Čačak (Serbie)`,
+        flowTier: 2,
+        metrics: [
+          { k: `Spécialité`, v: `Munitions d’artillerie` },
+          { k: `Vulnérabilité`, v: `Stocks tampons critiques` },
+          { k: `Fournisseur amont`, v: `Prva Iskra-Namenska` },
+          { k: `Alternative`, v: `Imports d’urgence` }
+        ],
+        summary: `Usine publique d’artillerie du groupement Odbrambena industrija Srbije (OIS). L’arrêt brutal de Prva Iskra épuise rapidement ses stocks tampons d’explosifs brisants et contraint la filière à chercher des importations coûteuses à l’étranger.`
+      },
+      {
+        id: `prvi_partizan`,
+        label: `Prvi Partizan`,
+        shortSub: `Užice · Petit calibre`,
+        cluster: `bitd`,
+        role: `Fabricant de munitions de petit calibre et d’amorçage`,
+        location: `Užice (Serbie)`,
+        flowTier: 2,
+        metrics: [
+          { k: `Spécialité`, v: `Petit calibre & amorçage` },
+          { k: `Exposition`, v: `Rupture composés primaires` },
+          { k: `Impact sectoriel`, v: `> 10 000 emplois BITD` },
+          { k: `Sous-traitance`, v: `ADR & chimie à l’arrêt` }
+        ],
+        summary: `Acteur majeur de la BITD serbe confronté, aux côtés de Krušik et Sloboda, à la disparition de son fournisseur national de composés énergétiques et d’amorçage (TNR/PETN), amplifiant le choc social sur plus de 10 000 emplois industriels.`
+      },
+      {
+        id: `yugoimport`,
+        label: `Yugoimport-SDPR`,
+        shortSub: `Belgrade · Négociant`,
+        cluster: `bitd`,
+        role: `Intégrateur et courtier d’État à l’exportation (OIS)`,
+        location: `Belgrade (Serbie)`,
+        flowTier: 3,
+        metrics: [
+          { k: `Chiffre d’affaires`, v: `346,7 M€` },
+          { k: `Groupement OIS (17 ent.)`, v: `> 1,12 Md€ (~1,3 % PIB)` },
+          { k: `Clients clés`, v: `Israël, EAU, pays tiers UE` },
+          { k: `Régime`, v: `Moratoire de juin 2025` }
+        ],
+        summary: `Pivot commercial de l’industrie de défense serbe. Yugoimport-SDPR orchestre les contrats internationaux des usines publiques, tant vers les pays tiers européens (réexportations vers l’Ukraine) que vers Israël et les Émirats arabes unis, désormais au cœur des tensions politiques serbes.`
+      },
+      {
+        id: `zastava_tervo`,
+        label: `Zastava TERVO`,
+        shortSub: `Kragujevac · Incendie`,
+        cluster: `bitd`,
+        role: `Constructeur de véhicules blindés militaires et composants`,
+        location: `Kragujevac (Serbie)`,
+        flowTier: 2,
+        metrics: [
+          { k: `Incident connexe`, v: `12 déc. 2026 à 09 h 45` },
+          { k: `Bilan humain`, v: `0 blessé (aile inutilisée)` },
+          { k: `Contrat cité`, v: `Commande française` },
+          { k: `Enquête`, v: `Corrélation sabotage` }
+        ],
+        summary: `Six heures après le drame de Barič, un incendie se déclare dans un bâtiment de Zastava TERVO à Kragujevac. Bien que maîtrisé sans victimes dans une zone non utilisée, la concomitance de deux sinistres en 24 h sur des sites de la BITD alimente l’hypothèse d’un sabotage coordonné.`
+      },
+      {
+        id: `mines_tent`,
+        label: `Mines Kolubara & Bor`,
+        shortSub: `Lignite TENT A & cuivre`,
+        cluster: `bitd`,
+        role: `Secteur extractif et énergétique civil dépendant des explosifs`,
+        location: `Obrenovac / Bor / Majdanpek (Serbie)`,
+        flowTier: 2,
+        metrics: [
+          { k: `Site critique`, v: `Bassin lignite Kolubara` },
+          { k: `Centrale alimentée`, v: `TENT A (Obrenovac)` },
+          { k: `Autres mines`, v: `Cuivre & or (Bor)` },
+          { k: `Conséquence`, v: `Imports d’urgence coûteux` }
+        ],
+        summary: `Prva Iskra fournissait une part majeure d’explosifs civils et détonateurs aux mines de charbon de Kolubara (alimentant la centrale thermique TENT A), aux mines de Bor et aux chantiers autoroutiers, contraints de se tourner en urgence vers la Bulgarie ou la Tchéquie.`
+      },
+      {
+        id: `nitro_chem`,
+        label: `Nitro-Chem`,
+        shortSub: `Bydgoszcz · TNT OTAN`,
+        cluster: `eu_nato`,
+        role: `Plus grand producteur de TNT de l’OTAN et d’Europe`,
+        location: `Bydgoszcz (Pologne)`,
+        flowTier: 1,
+        metrics: [
+          { k: `Statut OTAN`, v: `Seul géant européen du TNT` },
+          { k: `Clients défense`, v: `Armée US & États OTAN` },
+          { k: `Mesure post-Barič`, v: `Sécurité renforcée` },
+          { k: `Contentieux`, v: `Plainte pénale Gaza (nov. 25)` }
+        ],
+        summary: `Principal concurrent européen de Prva Iskra sur le trinitrotoluène. Nitro-Chem fournit le TNT aux États-Unis et aux pays de l’OTAN. Après Barič, la Pologne renforce la protection de ses sites ; parallèlement, des ONG poursuivent l’entreprise en justice pour ses livraisons utilisées dans des bombes exportées vers Israël.`
+      },
+      {
+        id: `eurenco`,
+        label: `Eurenco & BITD France`,
+        shortSub: `Bergerac · Client pré-2025`,
+        cluster: `eu_nato`,
+        role: `Leader européen des poudres et explosifs militaires`,
+        location: `France / Belgique / Suède`,
+        flowTier: 2,
+        metrics: [
+          { k: `Imports Barič pré-2025`, v: `> 350 t/an d’explosifs` },
+          { k: `Relocalisation Bergerac`, v: `1 200 t/an dès 2025` },
+          { k: `Chargement 155 mm`, v: `×2 à La Chapelle-St-Ursin` },
+          { k: `Coopération Belgrade`, v: `12 Rafale (2024) + audit` }
+        ],
+        summary: `Avant le moratoire serbe de juin 2025, la France importait plus de 350 t/an d’explosifs de Barič. La diversification anticipée par Eurenco et KNDS (« économie de guerre ») amortit le choc immédiat ; Paris propose dès le 12 décembre son assistance en sécurité pyrotechnique.`
+      },
+      {
+        id: `ukraine`,
+        label: `Ukraine (Forces armées)`,
+        shortSub: `Front · Obus soviétiques`,
+        cluster: `eu_nato`,
+        role: `Destinataire indirect des munitions et explosifs serbes`,
+        location: `Kiev (Ukraine)`,
+        flowTier: 4,
+        metrics: [
+          { k: `Volume reçu (2022–25)`, v: `~800 M€ (FT / WSJ)` },
+          { k: `Calibres critiques`, v: `Type soviétique, mortiers` },
+          { k: `Convoi révélé (14 déc.)`, v: `16 t via Horgoš (Hongrie)` },
+          { k: `Effet Barič`, v: `Tarissement réservoir tampon` }
+        ],
+        summary: `Les munitions assemblées en Serbie à partir des explosifs de Barič ont constitué un « réservoir tampon » discret mais vital pour l’artillerie ukrainienne. La perte de Prva Iskra tarit ce flux secondaire au moment où l’Europe peine à couvrir la demande en RDX/HMX.`
+      },
+      {
+        id: `intermediaires_ue`,
+        label: `Intermédiaires UE (CZ/BG/ES)`,
+        shortSub: `Transit & Certificats`,
+        cluster: `eu_nato`,
+        role: `Pays tiers et courtiers assurant l’acheminement vers l’Ukraine`,
+        location: `Tchéquie, Bulgarie, Espagne`,
+        flowTier: 3,
+        metrics: [
+          { k: `Initiative tchèque`, v: `Achat de munitions pour Kiev` },
+          { k: `Courtiers cités`, v: `Eling, Sofag, Zenitprom` },
+          { k: `Concurrents RDX/TNT`, v: `Explosia (CZ), EMCO (BG)` },
+          { k: `Corridor révélé`, v: `Frontière Horgoš (Hongrie)` }
+        ],
+        summary: `Des entreprises tierces et certificats d’utilisateur final établis en Bulgarie, République tchèque ou Espagne ont permis d’exporter ~800 M€ d’obus serbes vers Kiev. L’ex-chef d’état-major Zdravko Ponoš a révélé qu’un convoi de 16 t d’explosifs devait quitter Barič le 14 déc. vers la Hongrie.`
+      },
+      {
+        id: `ue_otan`,
+        label: `UE / OTAN & Think Tank EPC`,
+        shortSub: `ASAP 500 M€ · Aide`,
+        cluster: `eu_nato`,
+        role: `Cadre stratégique, financement munitionnaire et aide d’urgence`,
+        location: `Bruxelles (Belgique)`,
+        flowTier: 4,
+        metrics: [
+          { k: `Règlement ASAP (UE)`, v: `500 M€ (31 projets)` },
+          { k: `Objectif européen`, v: `2 millions d’obus/an` },
+          { k: `Aide d’urgence`, v: `Offerte par U. von der Leyen` },
+          { k: `Plaidoyer EPC`, v: `Visite avant le 27 déc.` }
+        ],
+        summary: `La Commission européenne a promis une aide d’urgence immédiate. Le think tank European Policy Centre (EPC) exhorte Ursula von der Leyen à se rendre à Barič avant la présidentielle du 27 décembre pour ne pas laisser le champ libre à Pékin et Moscou, alors que le déficit en explosifs brisants s’aggrave.`
+      },
+      {
+        id: `etat_polonais`,
+        label: `Ministères Pologne`,
+        shortSub: `Sécurité TNT · 662 M$`,
+        cluster: `eu_nato`,
+        role: `Autorités polonaises de défense et de sécurisation industrielle`,
+        location: `Varsovie (Pologne)`,
+        flowTier: 1,
+        metrics: [
+          { k: `Décision post-Barič`, v: `Alerte sur usines de TNT` },
+          { k: `Investissement 155 mm`, v: `662 M$ (Breaking Defense)` },
+          { k: `Contexte hybride`, v: `Incident Skarżysko (août 26)` },
+          { k: `Exposition`, v: `Pression judiciaire Nitro-Chem` }
+        ],
+        summary: `En réaction immédiate aux explosions meurtrières de Barič, Varsovie renforce les mesures de sécurité dans ses usines d’explosifs (Nitro-Chem), tout en déployant 662 M$ pour accroître la production de munitions de 155 mm.`
+      },
+      {
+        id: `etat_serbe`,
+        label: `Ministères & Exécutif serbes`,
+        shortSub: `Défense · MUP · VBA`,
+        cluster: `state_civil`,
+        role: `Tutelle politique, militaire et sécuritaire de la BITD`,
+        location: `Belgrade (Serbie)`,
+        flowTier: 1,
+        metrics: [
+          { k: `Min. Défense / Rens.`, v: `B. Gašić / N. Nešović (VBA)` },
+          { k: `Président intérim`, v: `Aleksandar Čupić` },
+          { k: `Scrutin critique`, v: `Présidentielle le 27 déc.` },
+          { k: `Mesure immédiate`, v: `Garde renforcée (17 sites)` }
+        ],
+        summary: `La présidence par intérim a ordonné le déploiement militaire renforcé autour des 17 sites de la BITD et décrété trois jours de deuil national (13–15 déc.). Le ministre Bratislav Gašić n’écarte pas le sabotage, tout en faisant face à l’approche de l’élection présidentielle du 27 décembre.`
+      },
+      {
+        id: `jtok_parlement`,
+        label: `Parquet JTOK & Parlement`,
+        shortSub: `Art. 288 CP · Auditions`,
+        cluster: `state_civil`,
+        role: `Instruction pénale antiterroriste/crime organisé et contrôle public`,
+        location: `Belgrade / Subotica (Serbie)`,
+        flowTier: 3,
+        metrics: [
+          { k: `Piste accidentelle`, v: `52 % (séchage RDX/HMX)` },
+          { k: `Piste sabotage`, v: `28 % (analyse forensique)` },
+          { k: `Base pénale`, v: `Art. 288 CP (sûreté publique)` },
+          { k: `Transparence`, v: `Auditions en direct (YouTube)` }
+        ],
+        summary: `Le Parquet pour le crime organisé (JTOK) a repris l’enquête sur la direction de Prva Iskra (respect des plafonds Seveso III dans l’atelier T3) et l’hypothèse du sabotage. Parallèlement, la Skupština diffuse en direct les auditions de crise et le parquet de Subotica inculpe 7 suspects pour trafic d’explosifs/drones russes vers l’UE.`
+      },
+      {
+        id: `secours_sante`,
+        label: `Secours MUP & Hôpitaux`,
+        shortSub: `900 pompiers · 1 772 triés`,
+        cluster: `state_civil`,
+        role: `Primo-intervenants, évacuation civile et médecine d’urgence`,
+        location: `Barič / Obrenovac / Belgrade`,
+        flowTier: 3,
+        metrics: [
+          { k: `Effectifs engagés`, v: `900 pompiers & secouristes` },
+          { k: `Rescapés extraits`, v: `48 à 50 personnes` },
+          { k: `Flux hospitalier`, v: `1 patient / 26 sec. (~240 hosp.)` },
+          { k: `Alerte sanitaire`, v: `Eau courante interdite (Obrenovac)` }
+        ],
+        summary: `Sous la coordination de Luka Čaušić (MUP), les secours ont maîtrisé le bloc B et évacué 6 610 habitants. Faute d’alerte initiale sur les explosifs, un pompier et un policier ont péri lors de la détonation secondaire. Les hôpitaux ont examiné plus de 1 770 blessés.`
+      },
+      {
+        id: `ong_societe`,
+        label: `ONG, Liste Étudiante & Djokovic`,
+        shortSub: `Plaintes · Solidarité · Audit`,
+        cluster: `state_civil`,
+        role: `Société civile, collectifs juridiques et nouvelle majorité parlementaire`,
+        location: `Serbie / Monténégro / Europe`,
+        flowTier: 4,
+        metrics: [
+          { k: `Coalition ONG (UE)`, v: `LDH, HHC, ICCL, HLHR…` },
+          { k: `Fonds d’urgence`, v: `Fondation Novak Djokovic` },
+          { k: `Deuil régional`, v: `Monténégro (14–15 déc.)` },
+          { k: `Liste étudiante`, v: `Audit OIS & arrêt ventes Israël` }
+        ],
+        summary: `Acteur double : en Pologne, des ONG portent plainte au pénal contre Nitro-Chem pour complicité présumée à Gaza ; en Serbie, la Liste étudiante réclame la vérité, un audit complet des 17 usines OIS et le gel des livraisons vers Israël, tandis que Novak Djokovic lance un fonds d’urgence pour les familles de Barič.`
+      },
+      {
+        id: `russie_gru`,
+        label: `Russie / GRU / SVR & NIS`,
+        shortSub: `A. Krasi · Levier gaz/pétrole`,
+        cluster: `hybrid_ext`,
+        role: `Pression géopolitique, renseignement et verrou énergétique`,
+        location: `Moscou / Belgrade`,
+        flowTier: 0,
+        metrics: [
+          { k: `Attaché à Belgrade`, v: `A. Krasi (expulsé BG 2021)` },
+          { k: `Unité suspectée`, v: `GRU Unité 29155 (série 2014–26)` },
+          { k: `Accusation SVR`, v: `« Coup dans le dos » (2025)` },
+          { k: `Verrou énergétique`, v: `Contrôle pétrolier NIS` }
+        ],
+        summary: `Le SVR a publiquement accusé Belgrade en 2025 d’armer Kiev. DW et RFE/RL soulignent la présence à Belgrade de l’attaché militaire adjoint russe Aleksandr Krasi, expulsé de Bulgarie en 2021 après des explosions d’usines d’armement. Moscou détient aussi un levier structurel sur la Serbie via NIS (Gazprom Neft).`
+      },
+      {
+        id: `chine_meita`,
+        label: `Chine (Pékin & Usine Mei Ta)`,
+        shortSub: `Sinistrée · Offre alternative`,
+        cluster: `hybrid_ext`,
+        role: `Investisseur industriel voisin et acteur de reconstruction potentiel`,
+        location: `Barič / Pékin`,
+        flowTier: 4,
+        metrics: [
+          { k: `Usine Mei Ta (Barič)`, v: `> 14–20 ouvriers chinois blessés` },
+          { k: `Partenariat défense`, v: `Drones CH-92A, missiles FK-3` },
+          { k: `Atout diplomatique`, v: `Reconstruction sans Seveso III` },
+          { k: `Enjeu pour l’UE`, v: `Concurrence directe avant 27 déc.` }
+        ],
+        summary: `L’équipementier chinois Mei Ta, implanté juste à côté de Prva Iskra, a été ravagé par l’onde de choc. Au-delà de l’impact humain, Pékin dispose de la capacité financière et industrielle pour proposer une reconstruction clé en main de Barič sans conditionnalité environnementale européenne.`
+      },
+      {
+        id: `israel_golfe`,
+        label: `Israël & Monarchies du Golfe`,
+        shortSub: `Débouchés OIS & TNT`,
+        cluster: `hybrid_ext`,
+        role: `Clients majeurs des exportations munitionnaires serbes et TNT OTAN`,
+        location: `Tel-Aviv / Abou Dabi`,
+        flowTier: 4,
+        metrics: [
+          { k: `Canal serbe`, v: `Via Yugoimport-SDPR` },
+          { k: `Canal polonais`, v: `TNT Nitro-Chem via US` },
+          { k: `Blocage annoncé`, v: `Gel exigé par Liste étudiante` },
+          { k: `Réorientation`, v: `Bascules vers le Golfe / Afrique` }
+        ],
+        summary: `Israël et les Émirats arabes unis figurent parmi les principaux débouchés non européens de la BITD serbe. La promesse de la Liste étudiante de geler les contrats vers Tel-Aviv et les plaintes visant le TNT polonais fourni via les États-Unis reconfigurent ces flux.`
+      }
+    ];
+
+    const EDGES = [
+      // 1. FLUX EXPLOSIFS (TNT/RDX/HMX)
+      {
+        id: `e1`, source: `prva_iskra`, target: `krusik`, type: `flux`, weight: 5,
+        label: `Fourniture amont TNT/RDX/HMX`,
+        detail: `Prva Iskra est le fournisseur quasi exclusif de Krušik (Valjevo) en explosifs brisants destinés au chargement d’obus de mortier, d’artillerie et de roquettes.`
+      },
+      {
+        id: `e2`, source: `prva_iskra`, target: `sloboda`, type: `flux`, weight: 4,
+        label: `Livraison explosifs brisants`,
+        detail: `Approvisionnement régulier de l’usine d’artillerie Sloboda (Čačak) en charges brisantes TNT/RDX aux normes militaires.`
+      },
+      {
+        id: `e3`, source: `prva_iskra`, target: `eurenco`, type: `flux`, weight: 4,
+        label: `> 350 t/an d’explosifs (pré-2025)`,
+        detail: `Avant le moratoire de juin 2025, Barič exportait plus de 350 tonnes/an d’explosifs brisants vers la France (Eurenco, KNDS), représentant ~35 % du CA à l’export UE.`
+      },
+      {
+        id: `e4`, source: `prva_iskra`, target: `intermediaires_ue`, type: `flux`, weight: 4,
+        label: `Convoi 16 t (Horgoš) & transit UE`,
+        detail: `Zdravko Ponoš révèle documents à l’appui qu’un convoi de 16 tonnes d’explosifs devait quitter Barič le 14 déc. vers la frontière hongroise (Horgoš), corridor vers l’Ukraine.`
+      },
+      {
+        id: `e5`, source: `nitro_chem`, target: `ue_otan`, type: `flux`, weight: 5,
+        label: `Approvisionnement TNT OTAN & USA`,
+        detail: `Seul grand producteur européen de TNT restant, Nitro-Chem (Bydgoszcz) alimente de façon critique l’armée américaine et les assembleurs de l’OTAN.`
+      },
+      {
+        id: `e6`, source: `ue_otan`, target: `ukraine`, type: `flux`, weight: 5,
+        label: `Munitions & plan ASAP (500 M€)`,
+        detail: `L’UE mobilise 500 M€ via le règlement ASAP (objectif 2 M d’obus/an) et l’initiative tchèque pour alimenter le front ukrainien en obus.`
+      },
+
+      // 2. DÉPENDANCES INDUSTRIELLES & RUPTURES
+      {
+        id: `e7`, source: `prva_iskra`, target: `krusik`, type: `dependance`, weight: 5,
+        label: `Rupture critique & chômage technique`,
+        detail: `Dès le 13 décembre, l’arrêt de Barič contraint Krušik à fermer ses ateliers d’assemblage et à placer son personnel en congé payé.`
+      },
+      {
+        id: `e8`, source: `prva_iskra`, target: `sloboda`, type: `dependance`, weight: 4,
+        label: `Épuisement des stocks tampons`,
+        detail: `La paralysie de Prva Iskra expose Sloboda à l’épuisement rapide de ses réserves de TNT/RDX et à un recours forcé aux importations.`
+      },
+      {
+        id: `e9`, source: `prva_iskra`, target: `prvi_partizan`, type: `dependance`, weight: 3,
+        label: `Rupture composés d’amorçage`,
+        detail: `Prvi Partizan (Užice) subit la tension sur les matières énergétiques et d’amorçage (TNR/PETN), propageant l’onde de choc sur > 10 000 emplois de la BITD.`
+      },
+      {
+        id: `e10`, source: `prva_iskra`, target: `mines_tent`, type: `dependance`, weight: 4,
+        label: `Paralysie explosifs civils (Kolubara/Bor)`,
+        detail: `L’arrêt des détonateurs et explosifs industriels menace l’extraction de lignite à Kolubara (centrale thermique TENT A) et les mines de cuivre de Bor.`
+      },
+      {
+        id: `e11`, source: `etat_serbe`, target: `prva_iskra`, type: `dependance`, weight: 5,
+        label: `Actionnariat 45,6 % & tutelle OIS`,
+        detail: `L’État serbe détient directement 45,6 % du capital et encadre le site au sein des 17 entreprises stratégiques ; alerte militaire maximale décrétée le 14 déc.`
+      },
+      {
+        id: `e12`, source: `etat_polonais`, target: `nitro_chem`, type: `dependance`, weight: 4,
+        label: `Sécurisation TNT & plan 155 mm (662 M$)`,
+        detail: `Varsovie renforce immédiatement la sécurité des usines Nitro-Chem après Barič et investit 662 M$ pour augmenter la production d’obus de 155 mm.`
+      },
+      {
+        id: `e13`, source: `eurenco`, target: `ue_otan`, type: `dependance`, weight: 4,
+        label: `Souveraineté pyrotechnique (Bergerac)`,
+        detail: `La relocalisation par Eurenco de 1 200 t/an de poudres propulsives à Bergerac et le doublement du chargement 155 mm à La Chapelle-Saint-Ursin amortissent le choc.`
+      },
+
+      // 3. CONTRATS D'ARMEMENT & EXPORTATIONS
+      {
+        id: `e14`, source: `krusik`, target: `intermediaires_ue`, type: `contrat`, weight: 5,
+        label: `Obus & mortiers via pays tiers`,
+        detail: `Krušik assemble des obus de type soviétique, mortiers et roquettes exportés via des intermédiaires européens (Tchéquie, Bulgarie, Espagne).`
+      },
+      {
+        id: `e15`, source: `yugoimport`, target: `intermediaires_ue`, type: `contrat`, weight: 4,
+        label: `Contrats via Eling, Sofag, Zenitprom`,
+        detail: `L’intégrateur public Yugoimport-SDPR (346,7 M€ de CA) centralise les contrats d’exportation adossés à des certificats d’utilisateur final tiers.`
+      },
+      {
+        id: `e16`, source: `intermediaires_ue`, target: `ukraine`, type: `contrat`, weight: 5,
+        label: `~800 M€ de munitions serbes (2022–25)`,
+        detail: `Selon le Financial Times et le WSJ, environ 800 M€ d’armements serbes ont atteint l’Ukraine via des circuits européens tiers, chiffre jugé globalement exact par Belgrade.`
+      },
+      {
+        id: `e17`, source: `yugoimport`, target: `israel_golfe`, type: `contrat`, weight: 4,
+        label: `Livraisons vers Israël et les EAU`,
+        detail: `Israël et les Émirats arabes unis comptent parmi les principaux clients non européens de la BITD serbe en obus, roquettes et véhicules.`
+      },
+      {
+        id: `e18`, source: `nitro_chem`, target: `israel_golfe`, type: `contrat`, weight: 4,
+        label: `TNT polonais via industriels US → Israël`,
+        detail: `Un rapport de novembre 2025 documente la fourniture de TNT de Nitro-Chem à des firmes américaines fabriquant bombes et obus exportés vers Israël.`
+      },
+      {
+        id: `e19`, source: `eurenco`, target: `zastava_tervo`, type: `contrat`, weight: 2,
+        label: `Commande française en cours`,
+        detail: `Des sources soulignent que Zastava TERVO honorait une commande française au moment où l’incendie du 12 décembre s’est déclaré à Kragujevac.`
+      },
+      {
+        id: `e20`, source: `eurenco`, target: `etat_serbe`, type: `contrat`, weight: 3,
+        label: `Contrat 12 Rafale (2024) & lien défense`,
+        detail: `Dans le sillage de la vente de 12 avions Rafale en 2024, Paris renforce son dialogue industriel et sécuritaire avec Belgrade.`
+      },
+      {
+        id: `e21`, source: `etat_serbe`, target: `yugoimport`, type: `contrat`, weight: 4,
+        label: `Moratoire export (23 juin 2025)`,
+        detail: `Belgrade décrète en juin 2025 un arrêt officiel des exportations d’armes et exige l’aval du Conseil de sécurité nationale, provoquant -40 % de ventes UE à Barič.`
+      },
+
+      // 4. PLAINTES JUDICIAIRES, ENQUÊTES & CONTRÔLE
+      {
+        id: `e22`, source: `etat_serbe`, target: `jtok_parlement`, type: `judiciaire`, weight: 4,
+        label: `Saisine JTOK & auditions Skupština`,
+        detail: `Dessaisissement des parquets locaux au profit du parquet spécialisé pour le crime organisé (JTOK) et convocation parlementaire des responsables militaires.`
+      },
+      {
+        id: `e23`, source: `jtok_parlement`, target: `prva_iskra`, type: `judiciaire`, weight: 5,
+        label: `Instruction pénale (art. 288 CP)`,
+        detail: `Audition du directeur Stanoje Biočanin et des cadres des ateliers T3/T4 sur les plafonds de stockage Seveso III ; évaluation accident (52 %) vs sabotage (28 %).`
+      },
+      {
+        id: `e24`, source: `jtok_parlement`, target: `russie_gru`, type: `judiciaire`, weight: 3,
+        label: `Piste sabotage & procès de Subotica`,
+        detail: `Enquête sur la piste d’une ingérence étrangère ; parallèlement, le parquet de Subotica inculpe 7 suspects pour trafic d’explosifs et de drones russes vers l’UE.`
+      },
+      {
+        id: `e25`, source: `ong_societe`, target: `nitro_chem`, type: `judiciaire`, weight: 4,
+        label: `Plaintes pénales ONG (Gaza)`,
+        detail: `Une coalition d’ONG de droits humains (LDH, HHC, ICCL, HLHR…) porte plainte au pénal contre Nitro-Chem pour son rôle dans l’approvisionnement en TNT.`
+      },
+      {
+        id: `e26`, source: `ong_societe`, target: `etat_serbe`, type: `judiciaire`, weight: 4,
+        label: `Exigence d’audit OIS & vérité`,
+        detail: `La nouvelle majorité / Liste étudiante exige l’audit complet des 17 entreprises OIS et la transparence sur les failles d’inspection antérieures.`
+      },
+      {
+        id: `e27`, source: `ong_societe`, target: `israel_golfe`, type: `judiciaire`, weight: 3,
+        label: `Moratoire demandé sur ventes Israël`,
+        detail: `La Liste étudiante annonce vouloir geler toutes les exportations d’armes serbes vers Israël, créant une forte tension politique intérieure.`
+      },
+
+      // 5. MENACES HYBRIDES, SABOTAGE & PRESSIONS
+      {
+        id: `e28`, source: `russie_gru`, target: `etat_serbe`, type: `hybride`, weight: 5,
+        label: `Pression SVR & verrou pétrolier NIS`,
+        detail: `Le SVR dénonce un « coup dans le dos » serbe vers Kiev ; Moscou conserve un levier énergétique majeur sur Belgrade via Gazprom Neft (raffinerie NIS).`
+      },
+      {
+        id: `e29`, source: `russie_gru`, target: `prva_iskra`, type: `hybride`, weight: 4,
+        label: `Suspicion sabotage (attaché A. Krasi)`,
+        detail: `DW et RFE/RL relèvent la présence à Belgrade de l’attaché militaire adjoint A. Krasi, expulsé de Bulgarie en 2021 après des explosions d’usines d’armement.`
+      },
+      {
+        id: `e30`, source: `russie_gru`, target: `zastava_tervo`, type: `hybride`, weight: 3,
+        label: `Coïncidence incendie Kragujevac`,
+        detail: `L’incendie survenu à Zastava TERVO le matin même de Barič alimente l’hypothèse d’une campagne hybride visant la BITD serbe.`
+      },
+      {
+        id: `e31`, source: `russie_gru`, target: `ue_otan`, type: `hybride`, weight: 4,
+        label: `Série d’attaques flanc Est (2014–26)`,
+        detail: `La revue Conflits relie Barič aux incidents d’usines en Europe centrale et orientale (Vrbětice 2014, Pardubice & Skarżysko-Kamienna 2026, EMCO Bulgarie 2026).`
+      },
+      {
+        id: `e32`, source: `prva_iskra`, target: `chine_meita`, type: `hybride`, weight: 3,
+        label: `Dévastation collatérale usine Mei Ta`,
+        detail: `L’onde de choc sismique souffle l’usine voisine de l’équipementier chinois Mei Ta à Barič, blessant entre 14 et plus de 20 travailleurs chinois.`
+      },
+
+      // 6. SECOURS, SOLIDARITÉ & PROJETS DE RECONSTRUCTION
+      {
+        id: `e33`, source: `prva_iskra`, target: `secours_sante`, type: `reconstruction`, weight: 5,
+        label: `Réponse urgence : 900 pompiers & 1 772 triés`,
+        detail: `Extinction du bloc B, sauvetage de 48–50 personnes, 6 610 évacués ; un pompier et un policier tués par la 2e détonation faute d’alerte sur les explosifs.`
+      },
+      {
+        id: `e34`, source: `secours_sante`, target: `ong_societe`, type: `reconstruction`, weight: 4,
+        label: `Fonds Djokovic & deuil régional`,
+        detail: `Novak Djokovic lance un fonds d’urgence pour les familles de Barič ; deuil national en Serbie (13–15 déc.) et au Monténégro (14–15 déc.).`
+      },
+      {
+        id: `e35`, source: `ue_otan`, target: `prva_iskra`, type: `reconstruction`, weight: 4,
+        label: `Aide UE & reconstruction Seveso III (40–60 M€)`,
+        detail: `Ursula von der Leyen promet l’aide de l’UE ; l’EPC appelle à financer une reconstruction sécurisée (40–60 M€) et la France propose son expertise pyrotechnique.`
+      },
+      {
+        id: `e36`, source: `chine_meita`, target: `prva_iskra`, type: `reconstruction`, weight: 3,
+        label: `Offre potentielle clé en main (Pékin)`,
+        detail: `La Chine peut proposer un financement et une reconstruction rapide de Barič sans imposer le cadre environnemental européen Seveso III.`
+      }
+    ];
+
+    const GUIDED_TOUR = [
+      {
+        step: 1,
+        title: `1/5 · L’épicentre de Barič`,
+        text: `<strong>Prva Iskra-Namenska :</strong> seul producteur serbe d’explosifs brisants (TNT/RDX/HMX). Le sinistre du 12 déc. (14 morts, &gt; 1 770 blessés) détruit &gt; 80 % de ses lignes et mobilise 900 pompiers.`,
+        focusNode: `prva_iskra`,
+        preset: `all`,
+        layout: `concentric`
+      },
+      {
+        step: 2,
+        title: `2/5 · L’effet domino industriel`,
+        text: `<strong>Filière TNT &amp; ruptures :</strong> l’arrêt de Barič paralyse <strong>Krušik</strong> (chômage technique), menace <strong>Sloboda</strong> et <strong>Prvi Partizan</strong>, coupe les mines de <strong>Kolubara/Bor</strong> et accroît la pression sur <strong>Nitro-Chem</strong> (OTAN).`,
+        focusNode: `krusik`,
+        preset: `tnt`,
+        layout: `flow`
+      },
+      {
+        step: 3,
+        title: `3/5 · Le corridor vers l’Ukraine`,
+        text: `<strong>Exportations indirectes (~800 M€) :</strong> malgré le moratoire de juin 2025, les obus de Krušik et Yugoimport transitent via Tchéquie, Bulgarie et Espagne, avec un convoi de 16 t révélé vers la Hongrie (Horgoš).`,
+        focusNode: `intermediaires_ue`,
+        preset: `tnt`,
+        layout: `flow`
+      },
+      {
+        step: 4,
+        title: `4/5 · Menaces hybrides &amp; front judiciaire`,
+        text: `<strong>Double pression :</strong> le parquet <strong>JTOK</strong> enquête sur la piste du sabotage (28 %, lien <strong>Zastava TERVO</strong> et attaché russe A. Krasi), tandis que des <strong>ONG</strong> poursuivent Nitro-Chem (Gaza) et ciblent les ventes vers Israël.`,
+        focusNode: `russie_gru`,
+        preset: `hybrid`,
+        layout: `cluster`
+      },
+      {
+        step: 5,
+        title: `5/5 · La bataille de la reconstruction`,
+        text: `<strong>40–60 M€ en jeu avant le 27 déc. :</strong> l’<strong>UE</strong> (von der Leyen, EPC, ASAP 500 M€) rivalise avec la <strong>Chine</strong> (usine voisine Mei Ta) pour rebâtir Barič, sous contrainte du verrou énergétique russe <strong>NIS</strong>.`,
+        focusNode: `ue_otan`,
+        preset: `recon`,
+        layout: `force`
+      }
+    ];
+
+    // =========================================================================
+    // 2. GRAPH ANALYTICS (Weighted Degree & Betweenness Centrality)
+    // =========================================================================
+
+    function computeGraphMetrics(nodesList, edgesList) {
+      const nodeMap = new Map();
+      nodesList.forEach(n => {
+        nodeMap.set(n.id, {
+          inDegree: 0,
+          outDegree: 0,
+          weightedDegree: 0,
+          betweenness: 0
+        });
+      });
+
+      const adj = new Map();
+      nodesList.forEach(n => adj.set(n.id, []));
+
+      edgesList.forEach(e => {
+        const sId = typeof e.source === `object` ? e.source.id : e.source;
+        const tId = typeof e.target === `object` ? e.target.id : e.target;
+        const sStats = nodeMap.get(sId);
+        const tStats = nodeMap.get(tId);
+        if (sStats && tStats) {
+          sStats.outDegree += 1;
+          tStats.inDegree += 1;
+          sStats.weightedDegree += e.weight;
+          tStats.weightedDegree += e.weight;
+          adj.get(sId).push(tId);
+          adj.get(tId).push(sId); // Undirected shortest paths for structural bridging
+        }
+      });
+
+      // Brandes' algorithm (undirected unweighted) for betweenness centrality
+      nodesList.forEach(sNode => {
+        const s = sNode.id;
+        const stack = [];
+        const P = new Map();
+        const sigma = new Map();
+        const dist = new Map();
+        nodesList.forEach(v => {
+          P.set(v.id, []);
+          sigma.set(v.id, 0);
+          dist.set(v.id, -1);
+        });
+        sigma.set(s, 1);
+        dist.set(s, 0);
+        const queue = [s];
+
+        while (queue.length > 0) {
+          const v = queue.shift();
+          stack.push(v);
+          const neighbors = adj.get(v) || [];
+          neighbors.forEach(w => {
+            if (dist.get(w) < 0) {
+              queue.push(w);
+              dist.set(w, dist.get(v) + 1);
+            }
+            if (dist.get(w) === dist.get(v) + 1) {
+              sigma.set(w, sigma.get(w) + sigma.get(v));
+              P.get(w).push(v);
+            }
+          });
+        }
+
+        const delta = new Map();
+        nodesList.forEach(v => delta.set(v.id, 0));
+        while (stack.length > 0) {
+          const w = stack.pop();
+          const preds = P.get(w);
+          preds.forEach(v => {
+            const c = (sigma.get(v) / sigma.get(w)) * (1 + delta.get(w));
+            delta.set(v, delta.get(v) + c);
+          });
+          if (w !== s) {
+            const stats = nodeMap.get(w);
+            if (stats) stats.betweenness += delta.get(w) / 2;
+          }
+        }
+      });
+
+      return nodeMap;
+    }
+
+    // =========================================================================
+    // 3. APPLICATION STATE & GEPHI INITIALIZATION
+    // =========================================================================
+
+    const state = {
+      layout: `force`,
+      preset: `all`,
+      activeLinkTypes: new Set(Object.keys(LINK_META)),
+      activeClusters: new Set(Object.keys(CLUSTER_META)),
+      minIntensity: 1,
+      repulsion: 150,
+      searchQuery: ``,
+      showLabels: true,
+      animateFlows: true,
+      selectedNodeId: null,
+      selectedEdgeId: null,
+      hoveredNodeId: null,
+      tourStep: 0 // 0 = off, 1..5 = guided tour
+    };
+
+    // Clone nodes & edges for D3 simulation
+    const simNodes = NODES.map(n => Object.assign({}, n));
+    const simEdges = EDGES.map(e => Object.assign({}, e));
+
+    // Precompute pair counts for curved parallel edges
+    const pairCounts = new Map();
+    const pairIndex = new Map();
+    simEdges.forEach(e => {
+      const a = e.source < e.target ? e.source : e.target;
+      const b = e.source < e.target ? e.target : e.source;
+      const key = `${a}__${b}`;
+      pairCounts.set(key, (pairCounts.get(key) || 0) + 1);
+      pairIndex.set(e.id, pairCounts.get(key));
+    });
+
+    // Global metrics
+    let metricsMap = computeGraphMetrics(simNodes, simEdges);
+    const maxWeightedDegree = Math.max(...Array.from(metricsMap.values()).map(m => m.weightedDegree), 1);
+
+    function nodeRadius(id) {
+      const m = metricsMap.get(id);
+      const wd = m ? m.weightedDegree : 4;
+      return 12 + (wd / maxWeightedDegree) * 20;
+    }
+
+    // D3 SVG setup
+    const stageEl = document.getElementById(`graph-stage`);
+    const svg = d3.select(`#gephi-svg`);
+    let width = stageEl ? stageEl.clientWidth : 820;
+    let height = stageEl ? stageEl.clientHeight : 620;
+    if (width < 300) width = 820;
+    if (height < 400) height = 620;
+
+    // Seed clean initial positions around center
+    simNodes.forEach((n, i) => {
+      const q = CLUSTER_META[n.cluster].quad;
+      const angle = (i / simNodes.length) * Math.PI * 2;
+      n.x = q.x * width + Math.cos(angle) * 55;
+      n.y = q.y * height + Math.sin(angle) * 55;
+    });
+
+    // Defs: Arrowheads per link type
+    const defs = svg.append(`defs`);
+    Object.values(LINK_META).forEach(lm => {
+      defs.append(`marker`)
+        .attr(`id`, `arrow-${lm.id}`)
+        .attr(`viewBox`, `0 -5 10 10`)
+        .attr(`refX`, 9)
+        .attr(`refY`, 0)
+        .attr(`markerWidth`, 6)
+        .attr(`markerHeight`, 6)
+        .attr(`orient`, `auto`)
+        .append(`path`)
+        .attr(`d`, `M0,-4.5L9,0L0,4.5Z`)
+        .attr(`class`, `arrow-${lm.id}`);
+    });
+
+    // Zoom container
+    const viewport = svg.append(`g`).attr(`class`, `viewport`);
+    const guidesLayer = viewport.append(`g`).attr(`class`, `guides-layer`);
+    const edgesLayer = viewport.append(`g`).attr(`class`, `edges-layer`);
+    const nodesLayer = viewport.append(`g`).attr(`class`, `nodes-layer`);
+    const labelsLayer = viewport.append(`g`).attr(`class`, `labels-layer`);
+
+    const zoomBehavior = d3.zoom()
+      .scaleExtent([0.45, 2.8])
+      .on(`zoom`, (event) => {
+        viewport.attr(`transform`, event.transform);
+      });
+
+    svg.call(zoomBehavior);
+
+    // Click background to clear selection
+    svg.on(`click`, (event) => {
+      if (event.target === svg.node()) {
+        clearSelection();
+      }
+    });
+
+    // Render Edges
+    const edgeGroups = edgesLayer.selectAll(`g.edge-group`)
+      .data(simEdges, d => d.id)
+      .enter()
+      .append(`g`)
+      .attr(`class`, `edge-group`);
+
+    const edgePaths = edgeGroups.append(`path`)
+      .attr(`class`, d => `edge-path edge-${d.type} flow-active`)
+      .attr(`stroke-width`, d => 1 + d.weight * 0.85)
+      .attr(`marker-end`, d => `url(#arrow-${d.type})`);
+
+    const edgeHits = edgeGroups.append(`path`)
+      .attr(`class`, `edge-hit`)
+      .on(`mouseenter`, (event, d) => showTooltip(event, renderEdgeTooltip(d)))
+      .on(`mousemove`, (event) => moveTooltip(event))
+      .on(`mouseleave`, () => hideTooltip())
+      .on(`click`, (event, d) => {
+        event.stopPropagation();
+        selectEdge(d.id);
+      });
+
+    // Render Nodes
+    const nodeGroups = nodesLayer.selectAll(`g.node-group`)
+      .data(simNodes, d => d.id)
+      .enter()
+      .append(`g`)
+      .attr(`class`, `node-group`)
+      .attr(`tabindex`, `0`)
+      .attr(`role`, `button`)
+      .attr(`aria-label`, d => `${d.label} — ${d.role}`)
+      .call(d3.drag()
+        .on(`start`, dragStarted)
+        .on(`drag`, dragged)
+        .on(`end`, dragEnded))
+      .on(`mouseenter`, (event, d) => {
+        state.hoveredNodeId = d.id;
+        applyHighlight();
+        showTooltip(event, renderNodeTooltip(d));
+      })
+      .on(`mousemove`, (event) => moveTooltip(event))
+      .on(`mouseleave`, () => {
+        state.hoveredNodeId = null;
+        applyHighlight();
+        hideTooltip();
+      })
+      .on(`click`, (event, d) => {
+        event.stopPropagation();
+        selectNode(d.id);
+      })
+      .on(`keydown`, (event, d) => {
+        if (event.key === `Enter` || event.key === ` `) {
+          event.preventDefault();
+          selectNode(d.id);
+        }
+      });
+
+    nodeGroups.append(`circle`)
+      .attr(`class`, `node-ring`)
+      .attr(`r`, d => nodeRadius(d.id) + 5);
+
+    nodeGroups.append(`circle`)
+      .attr(`class`, d => `node-circle cluster-${d.cluster}`)
+      .attr(`r`, d => nodeRadius(d.id));
+
+    // Render Labels in separate top layer for Gephi legibility
+    const labelGroups = labelsLayer.selectAll(`g.label-group`)
+      .data(simNodes, d => d.id)
+      .enter()
+      .append(`g`)
+      .attr(`class`, `label-group`);
+
+    labelGroups.append(`text`)
+      .attr(`class`, `node-label`)
+      .attr(`text-anchor`, `middle`)
+      .attr(`dy`, d => nodeRadius(d.id) + 14)
+      .text(d => d.label);
+
+    labelGroups.append(`text`)
+      .attr(`class`, `node-sublabel`)
+      .attr(`text-anchor`, `middle`)
+      .attr(`dy`, d => nodeRadius(d.id) + 25)
+      .text(d => d.shortSub);
+
+    // D3 Force Simulation
+    const simulation = d3.forceSimulation(simNodes)
+      .force(`link`, d3.forceLink(simEdges).id(d => d.id).distance(d => 145 - d.weight * 10).strength(0.38))
+      .force(`charge`, d3.forceManyBody().strength(-state.repulsion * 3.4))
+      .force(`center`, d3.forceCenter(width / 2, height / 2))
+      .force(`collide`, d3.forceCollide().radius(d => nodeRadius(d.id) + 28).iterations(2))
+      .force(`x`, d3.forceX(d => CLUSTER_META[d.cluster].quad.x * width).strength(0.14))
+      .force(`y`, d3.forceY(d => CLUSTER_META[d.cluster].quad.y * height).strength(0.14))
+      .on(`tick`, ticked);
+
+    function computeEdgePath(d) {
+      const sx = d.source.x;
+      const sy = d.source.y;
+      const tx = d.target.x;
+      const ty = d.target.y;
+      const dx = tx - sx;
+      const dy = ty - sy;
+      const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+
+      const sId = d.source.id;
+      const tId = d.target.id;
+      const a = sId < tId ? sId : tId;
+      const b = sId < tId ? tId : sId;
+      const total = pairCounts.get(`${a}__${b}`) || 1;
+      const idx = pairIndex.get(d.id) || 1;
+
+      // Curvature offset so parallel or opposing edges never overlap
+      let curveOffset = 22;
+      if (total > 1) {
+        const sign = idx % 2 === 0 ? 1 : -1;
+        const mag = 30 + Math.floor((idx - 1) / 2) * 24;
+        curveOffset = sign * mag;
+        if (sId > tId) curveOffset = -curveOffset;
+      }
+
+      const mx = (sx + tx) / 2 - (dy / dist) * curveOffset;
+      const my = (sy + ty) / 2 + (dx / dist) * curveOffset;
+
+      // Trim end at target node perimeter so arrowhead sits cleanly outside node circle
+      const targetR = nodeRadius(tId) + 4;
+      const endDx = tx - mx;
+      const endDy = ty - my;
+      const endDist = Math.sqrt(endDx * endDx + endDy * endDy) || 1;
+      const endX = tx - (endDx / endDist) * targetR;
+      const endY = ty - (endDy / endDist) * targetR;
+
+      const startR = nodeRadius(sId) + 1;
+      const startDx = mx - sx;
+      const startDy = my - sy;
+      const startDist = Math.sqrt(startDx * startDx + startDy * startDy) || 1;
+      const startX = sx + (startDx / startDist) * startR;
+      const startY = sy + (startDy / startDist) * startR;
+
+      return `M${startX},${startY}Q${mx},${my} ${endX},${endY}`;
+    }
+
+    function ticked() {
+      edgePaths.attr(`d`, computeEdgePath);
+      edgeHits.attr(`d`, computeEdgePath);
+      nodeGroups.attr(`transform`, d => `translate(${d.x},${d.y})`);
+      labelGroups.attr(`transform`, d => `translate(${d.x},${d.y})`);
+    }
+
+    function dragStarted(event, d) {
+      if (state.layout === `force` && !event.active) {
+        simulation.alphaTarget(0.25).restart();
+      }
+      d.fx = d.x;
+      d.fy = d.y;
+    }
+
+    function dragged(event, d) {
+      d.fx = event.x;
+      d.fy = event.y;
+      if (state.layout !== `force`) {
+        d.x = event.x;
+        d.y = event.y;
+        ticked();
+      }
+    }
+
+    function dragEnded(event, d) {
+      if (state.layout === `force` && !event.active) {
+        simulation.alphaTarget(0);
+      }
+      // Keep pinned only if dragged deliberately far; release on normal click
+      if (state.layout === `force`) {
+        d.fx = null;
+        d.fy = null;
+      }
+    }
+
+    // =========================================================================
+    // 4. GEPHI LAYOUT MODES
+    // =========================================================================
+
+    function setLayout(mode) {
+      state.layout = mode;
+      [`force`, `concentric`, `cluster`, `flow`].forEach(m => {
+        const btn = document.getElementById(`layout-${m}`);
+        if (btn) btn.classList.toggle(`btn-active`, m === mode);
+      });
+
+      const hudMode = document.getElementById(`hud-mode`);
+      guidesLayer.selectAll(`*`).remove();
+
+      // Release fixed positions first
+      simNodes.forEach(n => {
+        n.fx = null;
+        n.fy = null;
+      });
+
+      const cx = width / 2;
+      const cy = height / 2;
+
+      if (mode === `force`) {
+        if (hudMode) hudMode.textContent = `Layout : ForceAtlas2 · Taille = centralité pondérée`;
+        simulation
+          .force(`link`, d3.forceLink(simEdges).id(d => d.id).distance(d => 145 - d.weight * 10).strength(0.38))
+          .force(`charge`, d3.forceManyBody().strength(-state.repulsion * 3.4))
+          .force(`x`, d3.forceX(d => CLUSTER_META[d.cluster].quad.x * width).strength(0.14))
+          .force(`y`, d3.forceY(d => CLUSTER_META[d.cluster].quad.y * height).strength(0.14))
+          .alpha(0.85)
+          .restart();
+      } else if (mode === `concentric`) {
+        if (hudMode) hudMode.textContent = `Layout : Anneaux de centralité (degré pondéré décroissant)`;
+        const sorted = [...simNodes].sort((a, b) => {
+          const da = metricsMap.get(a.id).weightedDegree;
+          const db = metricsMap.get(b.id).weightedDegree;
+          return db - da;
+        });
+
+        const ringRadii = [0, 125, 225, 295];
+        ringRadii.slice(1).forEach(r => {
+          guidesLayer.append(`circle`)
+            .attr(`class`, `concentric-ring`)
+            .attr(`cx`, cx)
+            .attr(`cy`, cy)
+            .attr(`r`, r);
+        });
+
+        // Ring 0: top 1 hub; Ring 1: next 5; Ring 2: next 7; Ring 3: remaining 7
+        const rings = [
+          sorted.slice(0, 1),
+          sorted.slice(1, 6),
+          sorted.slice(6, 13),
+          sorted.slice(13)
+        ];
+
+        rings.forEach((group, rIdx) => {
+          const r = ringRadii[rIdx];
+          group.forEach((n, idx) => {
+            const angle = (idx / Math.max(group.length, 1)) * Math.PI * 2 - Math.PI / 2;
+            const tx = cx + Math.cos(angle) * r;
+            const ty = cy + Math.sin(angle) * r;
+            n.fx = tx;
+            n.fy = ty;
+          });
+        });
+
+        simulation
+          .force(`x`, d3.forceX(d => d.fx).strength(0.8))
+          .force(`y`, d3.forceY(d => d.fy).strength(0.8))
+          .alpha(0.65)
+          .restart();
+      } else if (mode === `cluster`) {
+        if (hudMode) hudMode.textContent = `Layout : Partition modulaire en 4 pôles géopolitiques`;
+        const pad = 26;
+        const qw = width / 2 - pad * 1.5;
+        const qh = height / 2 - pad * 1.5;
+
+        const boxes = [
+          { key: `bitd`, x: pad, y: pad, lx: pad + 10, ly: pad + 18 },
+          { key: `eu_nato`, x: width / 2 + pad / 2, y: pad, lx: width / 2 + pad / 2 + 10, ly: pad + 18 },
+          { key: `state_civil`, x: pad, y: height / 2 + pad / 2, lx: pad + 10, ly: height / 2 + pad / 2 + 18 },
+          { key: `hybrid_ext`, x: width / 2 + pad / 2, y: height / 2 + pad / 2, lx: width / 2 + pad / 2 + 10, ly: height / 2 + pad / 2 + 18 }
+        ];
+
+        boxes.forEach(b => {
+          guidesLayer.append(`rect`)
+            .attr(`class`, `quadrant-box`)
+            .attr(`x`, b.x)
+            .attr(`y`, b.y)
+            .attr(`width`, qw)
+            .attr(`height`, qh)
+            .attr(`rx`, 6);
+          guidesLayer.append(`text`)
+            .attr(`class`, `quadrant-label`)
+            .attr(`x`, b.lx)
+            .attr(`y`, b.ly)
+            .text(CLUSTER_META[b.key].label);
+        });
+
+        simulation
+          .force(`link`, d3.forceLink(simEdges).id(d => d.id).distance(115).strength(0.12))
+          .force(`charge`, d3.forceManyBody().strength(-220))
+          .force(`x`, d3.forceX(d => CLUSTER_META[d.cluster].quad.x * width).strength(0.55))
+          .force(`y`, d3.forceY(d => CLUSTER_META[d.cluster].quad.y * height).strength(0.55))
+          .alpha(0.8)
+          .restart();
+      } else if (mode === `flow`) {
+        if (hudMode) hudMode.textContent = `Layout : Chaîne orientée (Pressions → Synthèse → Assembleurs → Transit → Fronts)`;
+        const tierNames = [
+          `0 · Pressions`,
+          `1 · Synthèse & Tutelle`,
+          `2 · Assembleurs & Mines`,
+          `3 · Transit, Justice & Secours`,
+          `4 · Fronts & Reconstruction`
+        ];
+        const marginX = 90;
+        const stepX = (width - marginX * 2) / 4;
+
+        tierNames.forEach((name, idx) => {
+          const x = marginX + idx * stepX;
+          guidesLayer.append(`line`)
+            .attr(`class`, `quadrant-box`)
+            .attr(`x1`, x).attr(`y1`, 36)
+            .attr(`x2`, x).attr(`y2`, height - 24);
+          guidesLayer.append(`text`)
+            .attr(`class`, `quadrant-label`)
+            .attr(`x`, x)
+            .attr(`y`, 24)
+            .attr(`text-anchor`, `middle`)
+            .text(name);
+        });
+
+        const byTier = [[], [], [], [], []];
+        simNodes.forEach(n => byTier[n.flowTier].push(n));
+        byTier.forEach((group, tier) => {
+          const x = marginX + tier * stepX;
+          const usableH = height - 100;
+          group.forEach((n, idx) => {
+            const y = 65 + ((idx + 0.5) / group.length) * usableH;
+            n.fx = x;
+            n.fy = y;
+          });
+        });
+
+        simulation
+          .force(`x`, d3.forceX(d => d.fx).strength(0.9))
+          .force(`y`, d3.forceY(d => d.fy).strength(0.9))
+          .alpha(0.65)
+          .restart();
+      }
+    }
+
+    // =========================================================================
+    // 5. FILTERING, SEARCH, PRESETS & HIGHLIGHTING
+    // =========================================================================
+
+    function isNodeVisible(n) {
+      if (!state.activeClusters.has(n.cluster)) return false;
+      if (state.searchQuery) {
+        const q = state.searchQuery.toLowerCase();
+        const hay = `${n.label} ${n.shortSub} ${n.role} ${n.location}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    }
+
+    function isEdgeVisible(e) {
+      if (!state.activeLinkTypes.has(e.type)) return false;
+      if (e.weight < state.minIntensity) return false;
+      const s = typeof e.source === `object` ? e.source : simNodes.find(n => n.id === e.source);
+      const t = typeof e.target === `object` ? e.target : simNodes.find(n => n.id === e.target);
+      if (!s || !t) return false;
+      return state.activeClusters.has(s.cluster) && state.activeClusters.has(t.cluster);
+    }
+
+    function updateVisibilityAndCounts() {
+      const visibleEdges = simEdges.filter(isEdgeVisible);
+      const visibleEdgeIds = new Set(visibleEdges.map(e => e.id));
+
+      // Nodes matching search or connected to visible edges if search empty
+      const searchActive = state.searchQuery.trim().length > 0;
+      const connectedNodeIds = new Set();
+      visibleEdges.forEach(e => {
+        const sId = typeof e.source === `object` ? e.source.id : e.source;
+        const tId = typeof e.target === `object` ? e.target.id : e.target;
+        connectedNodeIds.add(sId);
+        connectedNodeIds.add(tId);
+      });
+
+      let visibleNodeCount = 0;
+      nodeGroups.each(function(d) {
+        let show = state.activeClusters.has(d.cluster);
+        if (show && visibleEdges.length > 0 && state.preset !== `all`) {
+          show = connectedNodeIds.has(d.id);
+        }
+        if (searchActive) {
+          show = isNodeVisible(d);
+        }
+        d._visible = show;
+        if (show) visibleNodeCount++;
+        d3.select(this).style(`display`, show ? null : `none`);
+      });
+
+      labelGroups.style(`display`, d => (d._visible && state.showLabels) ? null : `none`);
+
+      let visibleEdgeCount = 0;
+      edgeGroups.each(function(d) {
+        const s = typeof d.source === `object` ? d.source : simNodes.find(n => n.id === d.source);
+        const t = typeof d.target === `object` ? d.target : simNodes.find(n => n.id === d.target);
+        const show = visibleEdgeIds.has(d.id) && s && t && s._visible && t._visible;
+        d._visible = show;
+        if (show) visibleEdgeCount++;
+        d3.select(this).style(`display`, show ? null : `none`);
+      });
+
+      const hudCounts = document.getElementById(`hud-counts`);
+      if (hudCounts) {
+        hudCounts.textContent = `${visibleNodeCount} nœuds · ${visibleEdgeCount} arêtes actives`;
+      }
+
+      applyHighlight();
+    }
+
+    function applyHighlight() {
+      const focusNodeId = state.hoveredNodeId || state.selectedNodeId;
+      const focusEdgeId = state.selectedEdgeId;
+
+      if (focusEdgeId) {
+        const edge = simEdges.find(e => e.id === focusEdgeId);
+        const sId = edge ? (typeof edge.source === `object` ? edge.source.id : edge.source) : null;
+        const tId = edge ? (typeof edge.target === `object` ? edge.target.id : edge.target) : null;
+
+        nodeGroups
+          .classed(`selected`, d => d.id === sId || d.id === tId)
+          .classed(`dimmed`, d => d.id !== sId && d.id !== tId);
+        labelGroups.classed(`dimmed`, d => d.id !== sId && d.id !== tId);
+        edgePaths
+          .classed(`edge-selected`, d => d.id === focusEdgeId)
+          .classed(`dimmed`, d => d.id !== focusEdgeId);
+        return;
+      }
+
+      if (focusNodeId) {
+        const neighborIds = new Set([focusNodeId]);
+        const activeEdgeIds = new Set();
+
+        simEdges.forEach(e => {
+          if (!e._visible) return;
+          const sId = typeof e.source === `object` ? e.source.id : e.source;
+          const tId = typeof e.target === `object` ? e.target.id : e.target;
+          if (sId === focusNodeId || tId === focusNodeId) {
+            neighborIds.add(sId);
+            neighborIds.add(tId);
+            activeEdgeIds.add(e.id);
+          }
+        });
+
+        nodeGroups
+          .classed(`selected`, d => d.id === state.selectedNodeId)
+          .classed(`dimmed`, d => !neighborIds.has(d.id));
+        labelGroups.classed(`dimmed`, d => !neighborIds.has(d.id));
+        edgePaths
+          .classed(`edge-selected`, false)
+          .classed(`dimmed`, d => !activeEdgeIds.has(d.id));
+        return;
+      }
+
+      nodeGroups.classed(`selected`, false).classed(`dimmed`, false);
+      labelGroups.classed(`dimmed`, false);
+      edgePaths.classed(`edge-selected`, false).classed(`dimmed`, false);
+    }
+
+    // =========================================================================
+    // 6. INTERACTION HANDLERS (Hoisted Functions)
+    // =========================================================================
+
+    function handleSearch(val) {
+      state.searchQuery = val || ``;
+      updateVisibilityAndCounts();
+    }
+
+    function handleIntensityChange(val) {
+      state.minIntensity = parseInt(val, 10) || 1;
+      const lbl = document.getElementById(`intensity-val`);
+      if (lbl) lbl.textContent = `≥ ${state.minIntensity} / 5`;
+      updateVisibilityAndCounts();
+    }
+
+    function handleRepulsionChange(val) {
+      state.repulsion = parseInt(val, 10) || 150;
+      const lbl = document.getElementById(`repulsion-val`);
+      if (lbl) lbl.textContent = `${state.repulsion}`;
+      if (state.layout === `force`) {
+        simulation.force(`charge`, d3.forceManyBody().strength(-state.repulsion * 3.4));
+        simulation.alpha(0.45).restart();
+      }
+    }
+
+    function toggleLabels(checked) {
+      state.showLabels = !!checked;
+      updateVisibilityAndCounts();
+    }
+
+    function toggleFlowAnim(checked) {
+      state.animateFlows = !!checked;
+      if (stageEl) {
+        stageEl.classList.toggle(`animate-flows`, state.animateFlows);
+      }
+    }
+
+    function toggleLinkType(typeId) {
+      if (state.activeLinkTypes.has(typeId)) {
+        if (state.activeLinkTypes.size > 1) state.activeLinkTypes.delete(typeId);
+      } else {
+        state.activeLinkTypes.add(typeId);
+      }
+      renderLegendChips();
+      updateVisibilityAndCounts();
+    }
+
+    function toggleCluster(clusterId) {
+      if (state.activeClusters.has(clusterId)) {
+        if (state.activeClusters.size > 1) state.activeClusters.delete(clusterId);
+      } else {
+        state.activeClusters.add(clusterId);
+      }
+      renderLegendChips();
+      updateVisibilityAndCounts();
+    }
+
+    function applyPreset(presetKey) {
+      state.preset = presetKey;
+      [`all`, `tnt`, `hybrid`, `legal`, `recon`].forEach(p => {
+        const btn = document.getElementById(`preset-${p}`);
+        if (btn) btn.classList.toggle(`btn-active`, p === presetKey);
+      });
+
+      state.activeClusters = new Set(Object.keys(CLUSTER_META));
+      if (presetKey === `all`) {
+        state.activeLinkTypes = new Set(Object.keys(LINK_META));
+        state.minIntensity = 1;
+      } else if (presetKey === `tnt`) {
+        state.activeLinkTypes = new Set([`flux`, `dependance`, `contrat`]);
+        state.minIntensity = 2;
+      } else if (presetKey === `hybrid`) {
+        state.activeLinkTypes = new Set([`hybride`, `judiciaire`]);
+        state.minIntensity = 1;
+      } else if (presetKey === `legal`) {
+        state.activeLinkTypes = new Set([`judiciaire`, `reconstruction`]);
+        state.minIntensity = 1;
+      } else if (presetKey === `recon`) {
+        state.activeLinkTypes = new Set([`reconstruction`, `dependance`]);
+        state.minIntensity = 3;
+      }
+
+      const slider = document.getElementById(`intensity-slider`);
+      const sliderVal = document.getElementById(`intensity-val`);
+      if (slider) slider.value = String(state.minIntensity);
+      if (sliderVal) sliderVal.textContent = `≥ ${state.minIntensity} / 5`;
+
+      renderLegendChips();
+      updateVisibilityAndCounts();
+      if (!state.tourStep) renderInspector();
+    }
+
+    function zoomBy(factor) {
+      svg.transition().duration(240).call(zoomBehavior.scaleBy, factor);
+    }
+
+    function fitGraph() {
+      svg.transition().duration(320).call(zoomBehavior.transform, d3.zoomIdentity);
+    }
+
+    function resetAll() {
+      state.searchQuery = ``;
+      const searchEl = document.getElementById(`node-search`);
+      if (searchEl) searchEl.value = ``;
+      state.selectedNodeId = null;
+      state.selectedEdgeId = null;
+      state.tourStep = 0;
+      updateTourBanner();
+      applyPreset(`all`);
+      setLayout(`force`);
+      fitGraph();
+      renderInspector();
+    }
+
+    function selectNode(nodeId) {
+      state.selectedEdgeId = null;
+      state.selectedNodeId = nodeId;
+      applyHighlight();
+      renderInspector();
+    }
+
+    function selectEdge(edgeId) {
+      state.selectedNodeId = null;
+      state.selectedEdgeId = edgeId;
+      applyHighlight();
+      renderInspector();
+    }
+
+    function clearSelection() {
+      state.selectedNodeId = null;
+      state.selectedEdgeId = null;
+      applyHighlight();
+      renderInspector();
+    }
+
+    function jumpToEdgeFromTable(edgeId) {
+      applyPreset(`all`);
+      selectEdge(edgeId);
+      const stage = document.getElementById(`graph-stage`);
+      if (stage) stage.scrollIntoView({ behavior: `smooth`, block: `center` });
+    }
+
+    // =========================================================================
+    // 7. GUIDED TOUR LOGIC
+    // =========================================================================
+
+    function stepTour(delta) {
+      if (state.tourStep === 0 && delta > 0) {
+        state.tourStep = 1;
+      } else {
+        state.tourStep = Math.max(1, Math.min(GUIDED_TOUR.length, state.tourStep + delta));
+      }
+      const seq = GUIDED_TOUR[state.tourStep - 1];
+      applyPreset(seq.preset);
+      setLayout(seq.layout);
+      selectNode(seq.focusNode);
+      updateTourBanner();
+    }
+
+    function exitTour() {
+      state.tourStep = 0;
+      updateTourBanner();
+      applyPreset(`all`);
+      clearSelection();
+    }
+
+    function updateTourBanner() {
+      const badge = document.getElementById(`tour-step-badge`);
+      const text = document.getElementById(`tour-text`);
+      const prevBtn = document.getElementById(`tour-prev-btn`);
+      const nextBtn = document.getElementById(`tour-next-btn`);
+      const exitBtn = document.getElementById(`tour-exit-btn`);
+
+      if (state.tourStep === 0) {
+        if (badge) badge.textContent = `PARCOURS LIBRE`;
+        if (text) text.innerHTML = `<strong>Exploration directe :</strong> survolez ou cliquez sur un nœud ou un lien pour isoler son réseau d’influence, ou activez le parcours didactique en 5 séquences.`;
+        if (prevBtn) prevBtn.disabled = true;
+        if (nextBtn) {
+          nextBtn.disabled = false;
+          nextBtn.textContent = `Démarrer le parcours (1/5) →`;
+        }
+        if (exitBtn) exitBtn.style.display = `none`;
+        return;
+      }
+
+      const seq = GUIDED_TOUR[state.tourStep - 1];
+      if (badge) badge.textContent = seq.title;
+      if (text) text.innerHTML = seq.text;
+      if (prevBtn) prevBtn.disabled = state.tourStep <= 1;
+      if (nextBtn) {
+        nextBtn.disabled = state.tourStep >= GUIDED_TOUR.length;
+        nextBtn.textContent = state.tourStep >= GUIDED_TOUR.length ? `Fin du parcours` : `Étape suivante (${state.tourStep + 1}/5) →`;
+      }
+      if (exitBtn) exitBtn.style.display = `inline-flex`;
+    }
+
+    // =========================================================================
+    // 8. TOOLTIP & INSPECTOR RENDERING
+    // =========================================================================
+
+    const tooltipEl = document.getElementById(`graph-tooltip`);
+
+    function renderNodeTooltip(d) {
+      const m = metricsMap.get(d.id);
+      const cm = CLUSTER_META[d.cluster];
+      return `
+        <div class="graph-tooltip-meta">${cm.label}</div>
+        <strong>${d.label}</strong><br>
+        <span>${d.role}</span><br>
+        <span style="opacity:0.85;">Degré pondéré : ${m ? m.weightedDegree : 0} · ${m ? m.inDegree + m.outDegree : 0} liens</span>
+      `;
+    }
+
+    function renderEdgeTooltip(d) {
+      const lm = LINK_META[d.type];
+      const sLabel = typeof d.source === `object` ? d.source.label : d.source;
+      const tLabel = typeof d.target === `object` ? d.target.label : d.target;
+      return `
+        <div class="graph-tooltip-meta">${lm.label} · Intensité ${d.weight}/5</div>
+        <strong>${sLabel} → ${tLabel}</strong><br>
+        <span>${d.label}</span>
+      `;
+    }
+
+    function showTooltip(event, html) {
+      if (!tooltipEl || !stageEl) return;
+      tooltipEl.innerHTML = html;
+      tooltipEl.classList.add(`visible`);
+      moveTooltip(event);
+    }
+
+    function moveTooltip(event) {
+      if (!tooltipEl || !stageEl) return;
+      const rect = stageEl.getBoundingClientRect();
+      let left = event.clientX - rect.left + 14;
+      let top = event.clientY - rect.top + 14;
+      if (left + 260 > rect.width) left = event.clientX - rect.left - 270;
+      if (top + 110 > rect.height) top = event.clientY - rect.top - 110;
+      tooltipEl.style.left = `${Math.max(8, left)}px`;
+      tooltipEl.style.top = `${Math.max(8, top)}px`;
+    }
+
+    function hideTooltip() {
+      if (tooltipEl) tooltipEl.classList.remove(`visible`);
+    }
+
+    function renderInspector() {
+      const bodyEl = document.getElementById(`inspector-body`);
+      const modeTag = document.getElementById(`inspector-mode-tag`);
+      const clearBtn = document.getElementById(`inspector-clear-btn`);
+      if (!bodyEl) return;
+
+      // Case A: Node selected
+      if (state.selectedNodeId) {
+        const node = simNodes.find(n => n.id === state.selectedNodeId);
+        if (!node) return;
+        const cm = CLUSTER_META[node.cluster];
+        const m = metricsMap.get(node.id);
+        if (modeTag) modeTag.textContent = `Fiche acteur · Nœud Gephi`;
+        if (clearBtn) clearBtn.style.display = `inline-flex`;
+
+        const connectedEdges = simEdges
+          .filter(e => {
+            const sId = typeof e.source === `object` ? e.source.id : e.source;
+            const tId = typeof e.target === `object` ? e.target.id : e.target;
+            return sId === node.id || tId === node.id;
+          })
+          .sort((a, b) => b.weight - a.weight);
+
+        const metricsHtml = node.metrics.map(item => `
+          <div class="metric-mini-box">
+            <div class="metric-mini-k">${item.k}</div>
+            <div class="metric-mini-v">${item.v}</div>
+          </div>
+        `).join(``);
+
+        const connHtml = connectedEdges.map(e => {
+          const sId = typeof e.source === `object` ? e.source.id : e.source;
+          const tId = typeof e.target === `object` ? e.target.id : e.target;
+          const isOutgoing = sId === node.id;
+          const peerId = isOutgoing ? tId : sId;
+          const peerNode = simNodes.find(n => n.id === peerId);
+          const lm = LINK_META[e.type];
+          return `
+            <button type="button" class="conn-item" onclick="selectEdge('${e.id}')">
+              <div class="conn-item-top">
+                <span class="conn-peer">${isOutgoing ? `→` : `←`} ${peerNode ? peerNode.label : peerId}</span>
+                <span class="badge-pill ${lm.badgeClass}">${e.weight}/5</span>
+              </div>
+              <div class="conn-desc"><strong>${lm.label} :</strong> ${e.label}</div>
+            </button>
+          `;
+        }).join(``);
+
+        bodyEl.innerHTML = `
+          <div>
+            <span class="badge-pill ${cm.badgeClass}">${cm.label}</span>
+            <h3 class="inspector-name" style="margin-top:var(--space-sm);">${node.label}</h3>
+            <p class="inspector-sub">${node.role} · ${node.location}</p>
+          </div>
+
+          <div class="gephi-scores-row">
+            <div class="gephi-score-cell">
+              <div class="gephi-score-num">${m.inDegree} / ${m.outDegree}</div>
+              <div class="gephi-score-lbl">Entrants / Sortants</div>
+            </div>
+            <div class="gephi-score-cell">
+              <div class="gephi-score-num">${m.weightedDegree}</div>
+              <div class="gephi-score-lbl">Degré pondéré</div>
+            </div>
+            <div class="gephi-score-cell">
+              <div class="gephi-score-num">${m.betweenness.toFixed(1)}</div>
+              <div class="gephi-score-lbl">Intermédiarité</div>
+            </div>
+          </div>
+
+          <p style="margin:0; font-size:0.9rem; line-height:1.55; color:var(--on-surface);">${node.summary}</p>
+
+          <div class="metrics-mini-grid">${metricsHtml}</div>
+
+          <div>
+            <div class="control-label" style="margin-bottom:var(--space-xs);">
+              <span>Connexions directes (${connectedEdges.length})</span>
+            </div>
+            <div class="conn-list">${connHtml}</div>
+          </div>
+        `;
+        return;
+      }
+
+      // Case B: Edge selected
+      if (state.selectedEdgeId) {
+        const edge = simEdges.find(e => e.id === state.selectedEdgeId);
+        if (!edge) return;
+        const sNode = typeof edge.source === `object` ? edge.source : simNodes.find(n => n.id === edge.source);
+        const tNode = typeof edge.target === `object` ? edge.target : simNodes.find(n => n.id === edge.target);
+        const lm = LINK_META[edge.type];
+        if (modeTag) modeTag.textContent = `Fiche relation · Lien orienté`;
+        if (clearBtn) clearBtn.style.display = `inline-flex`;
+
+        const pipsHtml = [1, 2, 3, 4, 5].map(i => `<span class="pip ${i <= edge.weight ? `on` : ``}"></span>`).join(``);
+
+        bodyEl.innerHTML = `
+          <div>
+            <span class="badge-pill ${lm.badgeClass}">${lm.label}</span>
+            <h3 class="inspector-name" style="margin-top:var(--space-sm);">${sNode.label} → ${tNode.label}</h3>
+            <p class="inspector-sub">${edge.label}</p>
+          </div>
+
+          <div class="metric-mini-box" style="display:flex; align-items:center; justify-content:space-between;">
+            <div>
+              <div class="metric-mini-k">Intensité du lien</div>
+              <div class="metric-mini-v">${edge.weight} / 5</div>
+            </div>
+            <div class="intensity-pips" aria-label="Intensité ${edge.weight} sur 5">${pipsHtml}</div>
+          </div>
+
+          <p style="margin:0; font-size:0.9375rem; line-height:1.6; color:var(--on-surface);">${edge.detail}</p>
+
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:var(--space-sm);">
+            <button type="button" class="btn" onclick="selectNode('${sNode.id}')">Inspecter ${sNode.label}</button>
+            <button type="button" class="btn" onclick="selectNode('${tNode.id}')">Inspecter ${tNode.label}</button>
+          </div>
+        `;
+        return;
+      }
+
+      // Case C: Global Gephi Network Overview
+      if (modeTag) modeTag.textContent = `Vue globale du graphe`;
+      if (clearBtn) clearBtn.style.display = `none`;
+
+      const totalWeight = simEdges.reduce((acc, e) => acc + e.weight, 0);
+      const density = (simEdges.length / (simNodes.length * (simNodes.length - 1))).toFixed(3);
+      const avgWeighted = (totalWeight * 2 / simNodes.length).toFixed(1);
+
+      const topDegree = [...simNodes]
+        .sort((a, b) => metricsMap.get(b.id).weightedDegree - metricsMap.get(a.id).weightedDegree)
+        .slice(0, 6);
+
+      const topBetweenness = [...simNodes]
+        .sort((a, b) => metricsMap.get(b.id).betweenness - metricsMap.get(a.id).betweenness)
+        .slice(0, 4);
+
+      const maxBetw = Math.max(...topBetweenness.map(n => metricsMap.get(n.id).betweenness), 1);
+
+      const degreeRankHtml = topDegree.map((n, idx) => {
+        const wd = metricsMap.get(n.id).weightedDegree;
+        const pct = Math.round((wd / maxWeightedDegree) * 100);
+        return `
+          <button type="button" class="ranking-item" onclick="selectNode('${n.id}')">
+            <span class="ranking-left">
+              <span class="index-num">0${idx + 1}</span>
+              <span style="font-weight:600; font-size:0.875rem; color:var(--on-surface);">${n.label}</span>
+            </span>
+            <span style="display:flex; align-items:center; gap:var(--space-sm);">
+              <span class="ranking-bar-wrap"><span class="ranking-bar-fill" style="width:${pct}%;"></span></span>
+              <span class="index-num">${wd}</span>
+            </span>
+          </button>
+        `;
+      }).join(``);
+
+      const betwRankHtml = topBetweenness.map((n, idx) => {
+        const bw = metricsMap.get(n.id).betweenness;
+        const pct = Math.round((bw / maxBetw) * 100);
+        return `
+          <button type="button" class="ranking-item" onclick="selectNode('${n.id}')">
+            <span class="ranking-left">
+              <span class="index-num">0${idx + 1}</span>
+              <span style="font-weight:600; font-size:0.875rem; color:var(--on-surface);">${n.label}</span>
+            </span>
+            <span style="display:flex; align-items:center; gap:var(--space-sm);">
+              <span class="ranking-bar-wrap"><span class="ranking-bar-fill" style="width:${pct}%;"></span></span>
+              <span class="index-num">${bw.toFixed(1)}</span>
+            </span>
+          </button>
+        `;
+      }).join(``);
+
+      bodyEl.innerHTML = `
+        <div class="gephi-scores-row" style="border-top:none; padding-top:0;">
+          <div class="gephi-score-cell">
+            <div class="gephi-score-num">${density}</div>
+            <div class="gephi-score-lbl">Densité</div>
+          </div>
+          <div class="gephi-score-cell">
+            <div class="gephi-score-num">${avgWeighted}</div>
+            <div class="gephi-score-lbl">Degré pond. moy.</div>
+          </div>
+          <div class="gephi-score-cell">
+            <div class="gephi-score-num">4</div>
+            <div class="gephi-score-lbl">Communautés</div>
+          </div>
+        </div>
+
+        <p style="margin:0; font-size:0.875rem; color:var(--on-surface-variant);">
+          Cliquez sur un acteur dans les classements ci-dessous ou directement sur la carte pour isoler son égo-réseau et consulter ses métriques et preuves sourcées.
+        </p>
+
+        <div>
+          <div class="control-label" style="margin-bottom:var(--space-xs);">
+            <span>Top hubs · Centralité de degré pondéré</span>
+          </div>
+          <div class="ranking-list">${degreeRankHtml}</div>
+        </div>
+
+        <div>
+          <div class="control-label" style="margin-bottom:var(--space-xs);">
+            <span>Acteurs-ponts · Intermédiarité (Betweenness)</span>
+          </div>
+          <div class="ranking-list">${betwRankHtml}</div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. LEGEND CHIPS & MATRIX TABLE RENDERING
+    // =========================================================================
+
+    function renderLegendChips() {
+      const edgeContainer = document.getElementById(`edge-legend-container`);
+      const clusterContainer = document.getElementById(`cluster-legend-container`);
+
+      if (edgeContainer) {
+        const heading = `<span class="legend-heading">Nature &amp; intensité des liens :</span>`;
+        const chips = Object.values(LINK_META).map(lm => {
+          const count = simEdges.filter(e => e.type === lm.id).length;
+          const active = state.activeLinkTypes.has(lm.id);
+          const bgStyle = lm.dash === `none`
+            ? `background: var(${lm.colorVar});`
+            : `background: repeating-linear-gradient(90deg, var(${lm.colorVar}) 0 5px, transparent 5px 8px);`;
+          return `
+            <button type="button" class="filter-chip ${active ? `` : `inactive`}" onclick="toggleLinkType('${lm.id}')">
+              <span class="chip-line" style="${bgStyle}"></span>
+              <span>${lm.label}</span>
+              <span class="chip-count">${count}</span>
+            </button>
+          `;
+        }).join(``);
+        edgeContainer.innerHTML = heading + chips;
+      }
+
+      if (clusterContainer) {
+        const heading = `<span class="legend-heading">Communautés modulaires :</span>`;
+        const chips = Object.values(CLUSTER_META).map(cm => {
+          const count = simNodes.filter(n => n.cluster === cm.id).length;
+          const active = state.activeClusters.has(cm.id);
+          return `
+            <button type="button" class="filter-chip ${active ? `` : `inactive`}" onclick="toggleCluster('${cm.id}')">
+              <span class="chip-dot" style="background: var(${cm.colorVar});"></span>
+              <span>${cm.label}</span>
+              <span class="chip-count">${count}</span>
+            </button>
+          `;
+        }).join(``);
+        clusterContainer.innerHTML = heading + chips;
+      }
+    }
+
+    function renderMatrixTable() {
+      const tbody = document.getElementById(`matrix-tbody`);
+      const typeFilterEl = document.getElementById(`table-type-filter`);
+      const sortEl = document.getElementById(`table-sort`);
+      if (!tbody) return;
+
+      const typeFilter = typeFilterEl ? typeFilterEl.value : `all`;
+      const sortMode = sortEl ? sortEl.value : `weight-desc`;
+
+      let rows = simEdges.filter(e => typeFilter === `all` || e.type === typeFilter);
+      rows.sort((a, b) => {
+        const sa = typeof a.source === `object` ? a.source.label : a.source;
+        const sb = typeof b.source === `object` ? b.source.label : b.source;
+        if (sortMode === `weight-desc`) return b.weight - a.weight || sa.localeCompare(sb);
+        if (sortMode === `source-asc`) return sa.localeCompare(sb);
+        return a.type.localeCompare(b.type) || b.weight - a.weight;
+      });
+
+      tbody.innerHTML = rows.map(e => {
+        const sNode = typeof e.source === `object` ? e.source : simNodes.find(n => n.id === e.source);
+        const tNode = typeof e.target === `object` ? e.target : simNodes.find(n => n.id === e.target);
+        const lm = LINK_META[e.type];
+        const pips = [1, 2, 3, 4, 5].map(i => `<span class="pip ${i <= e.weight ? `on` : ``}"></span>`).join(``);
+        return `
+          <tr tabindex="0" onclick="jumpToEdgeFromTable('${e.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();jumpToEdgeFromTable('${e.id}');}">
+            <td style="font-weight:600; white-space:nowrap;">${sNode.label} → ${tNode.label}</td>
+            <td><span class="badge-pill ${lm.badgeClass}">${lm.label}</span></td>
+            <td style="white-space:nowrap;">
+              <span class="intensity-pips" aria-label="${e.weight} sur 5">${pips}</span>
+              <span class="index-num" style="margin-left:4px;">${e.weight}/5</span>
+            </td>
+            <td><strong>${e.label} :</strong> <span style="color:var(--on-surface-variant);">${e.detail}</span></td>
+          </tr>
+        `;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // 10. BOOTSTRAP
+    // =========================================================================
+
+    if (stageEl) {
+      stageEl.classList.add(`animate-flows`);
+      if (typeof ResizeObserver !== `undefined`) {
+        const ro = new ResizeObserver(() => {
+          const newW = stageEl.clientWidth;
+          const newH = stageEl.clientHeight;
+          if (newW > 200 && newH > 200 && (Math.abs(newW - width) > 20 || Math.abs(newH - height) > 20)) {
+            width = newW;
+            height = newH;
+            simulation.force(`center`, d3.forceCenter(width / 2, height / 2));
+            if (state.layout !== `force`) {
+              setLayout(state.layout);
+            } else {
+              simulation.alpha(0.3).restart();
+            }
+          }
+        });
+        ro.observe(stageEl);
+      }
+    }
+    renderLegendChips();
+    renderInspector();
+    renderMatrixTable();
+    updateVisibilityAndCounts();
+  </script>
+</body>
+</html>

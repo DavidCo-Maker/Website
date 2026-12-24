@@ -1,0 +1,2753 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="briefing">
+  <title>Réseau d’acteurs des minerais stratégiques — Cartographie Gephi</title>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces: warm stone-white paper (Briefing) */
+      --background: #faf9f5;
+      --surface-container-low: #ffffff;
+      --surface-container: #f1efe8;
+      --surface-container-high: #e6e2d6;
+
+      /* Ink */
+      --on-surface: #17181a;
+      --on-surface-variant: #56585c;
+
+      /* Rules */
+      --outline: #17181a;
+      --outline-variant: #dedad0;
+      --border-control: #c8c4b8;
+
+      /* Accents */
+      --primary: #17181a;
+      --on-primary: #faf9f5;
+      --primary-container: #f2b705;
+      --on-primary-container: #17181a;
+      --secondary: #1f4e5f;
+      --tertiary: #785008;
+      --tag-bg: #f5e6c4;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #1f4e5f;
+      --data-2: #d99000;
+      --data-3: #2b6e52;
+      --data-4: #b84a39;
+      --data-5: #7c2d6d;
+      --data-context: #c4bfb2;
+
+      /* Actor node colors */
+      --actor-entreprise: #1f4e5f;
+      --actor-etat: #b84a39;
+      --actor-institution: #2b6e52;
+      --actor-banque: #c98200;
+      --actor-hybride: #7c2d6d;
+
+      /* Relation edge colors */
+      --rel-dependance: #1f4e5f;
+      --rel-armement: #9e2a2b;
+      --rel-procedure: #4a5568;
+      --rel-hybride: #7c2d6d;
+      --rel-projet: #2b6e52;
+      --rel-financement: #b87400;
+
+      /* Semantic & focus */
+      --positive: #2b6e52;
+      --warning: #9a5b00;
+      --focus: #1f4e5f;
+
+      /* Fonts */
+      --font-headline: 'Source Serif 4', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --section-rule: 1.5px solid var(--outline);
+      --card-border: 1px solid var(--outline-variant);
+      --badge-radius: 2px;
+      --heading-tracking: -0.02em;
+      --label-tracking: 0.08em;
+      --tint-active: color-mix(in srgb, var(--secondary) 10%, transparent);
+      --tint-alert: color-mix(in srgb, var(--data-5) 10%, transparent);
+      --tint-gold: color-mix(in srgb, var(--primary-container) 20%, transparent);
+      --canvas-dot: color-mix(in srgb, var(--on-surface-variant) 18%, transparent);
+
+      /* Type scale (Dashboard) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1340px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Briefing Dossier Header */
+    .dossier-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--section-rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .dossier-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .dossier-pill {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      font-family: var(--font-body);
+      font-weight: 700;
+      font-size: 0.6875rem;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      padding: 0.1875rem 0.5rem;
+      border-radius: var(--badge-radius);
+    }
+    .dossier-meta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--display-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .standfirst {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      color: var(--secondary);
+      margin: var(--space-xs) 0 0 0;
+      max-width: 78ch;
+      line-height: 1.4;
+    }
+
+    .section-heading {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+
+    /* Crisp white figure cards */
+    .figure-card {
+      background: var(--surface-container-low);
+      border: var(--card-border);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      padding: var(--space-md);
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+      line-height: 1.1;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+    }
+    .kpi-sub {
+      font-size: 0.8125rem;
+      color: var(--secondary);
+      font-weight: 500;
+    }
+
+    /* Controls Card */
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .controls-top-row {
+      display: grid;
+      grid-template-columns: minmax(200px, 1.3fr) minmax(180px, 1fr) minmax(200px, 1.1fr) auto;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+    .text-input, .select-input {
+      height: 44px;
+      padding: 0 var(--space-md);
+      border: 1px solid var(--border-control);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      transition: border-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .select-input {
+      padding-right: var(--space-xl);
+    }
+    .text-input:hover, .select-input:hover {
+      border-color: var(--on-surface);
+    }
+    .range-wrap {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      padding: 0 var(--space-sm);
+      border: 1px solid var(--border-control);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+    .range-input {
+      width: 100%;
+      accent-color: var(--secondary);
+      cursor: pointer;
+    }
+    .range-readout {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--secondary);
+      min-width: 2.5ch;
+      text-align: right;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: 0 var(--space-md);
+      border-radius: var(--rounded);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background: var(--secondary);
+    }
+    .btn-secondary {
+      background: var(--surface-container-low);
+      border-color: var(--border-control);
+      color: var(--on-surface);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container);
+    }
+    .btn-compact {
+      min-height: 36px;
+      padding: 0 var(--space-sm);
+      font-size: 0.8125rem;
+    }
+
+    /* Filter Chip Rows */
+    .filter-sections {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-md);
+      padding-top: var(--space-sm);
+      border-top: var(--card-border);
+    }
+    .filter-block {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      min-height: 36px;
+      padding: 0.25rem 0.625rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--border-control);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .filter-chip:hover {
+      background: var(--surface-container);
+    }
+    .filter-chip.is-inactive {
+      opacity: 0.48;
+      background: var(--background);
+    }
+    .filter-chip[aria-pressed="true"] {
+      box-shadow: inset 0 0 0 1px var(--on-surface);
+    }
+    .swatch-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .swatch-line {
+      width: 16px;
+      height: 3px;
+      border-radius: 1px;
+      flex-shrink: 0;
+    }
+    .swatch-line.is-dashed {
+      background: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 7px);
+      height: 2px;
+    }
+
+    /* Shock Scenario Strip */
+    .scenario-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--card-border);
+    }
+    .scenario-btn {
+      min-height: 36px;
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--rounded);
+      border: 1px solid var(--border-control);
+      background: var(--background);
+      color: var(--on-surface);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .scenario-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .scenario-btn.is-active {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--outline);
+    }
+
+    /* Main Workstation: Gephi Canvas + Inspector */
+    .workstation-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.85fr) minmax(320px, 1fr);
+      gap: var(--space-lg);
+      align-items: stretch;
+    }
+
+    .graph-card {
+      position: relative;
+      padding: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 640px;
+    }
+    .graph-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container);
+      border-bottom: var(--card-border);
+    }
+    .graph-toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .graph-stage {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 540px;
+      background-color: var(--surface-container-low);
+      background-image: radial-gradient(var(--canvas-dot) 1px, transparent 1px);
+      background-size: 20px 20px;
+      cursor: grab;
+    }
+    .graph-stage:active {
+      cursor: grabbing;
+    }
+    #gephi-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-height: 540px;
+      user-select: none;
+    }
+
+    .graph-legend-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border-top: var(--card-border);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+
+    .hover-readout {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      max-width: min(440px, calc(100% - 2rem));
+      background: var(--surface-container-low);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-4px);
+      transition: opacity var(--dur-micro) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+      z-index: 5;
+    }
+    .hover-readout.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .hover-readout-title {
+      font-weight: 700;
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+    }
+    .hover-readout-sub {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      color: var(--secondary);
+    }
+
+    /* SVG Graph Styles */
+    .node-group {
+      cursor: pointer;
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .node-label {
+      font-family: var(--font-body);
+      font-weight: 600;
+      fill: var(--on-surface);
+      paint-order: stroke;
+      stroke: var(--surface-container-low);
+      stroke-width: 3.5px;
+      stroke-linejoin: round;
+      pointer-events: none;
+    }
+    .edge-path {
+      fill: none;
+      cursor: pointer;
+      transition: opacity var(--dur-short) var(--ease-out);
+    }
+    .edge-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 14px;
+      cursor: pointer;
+    }
+    .cluster-label {
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      fill: var(--on-surface-variant);
+      pointer-events: none;
+    }
+
+    /* Inspector Panel */
+    .inspector-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      max-height: 700px;
+      overflow-y: auto;
+    }
+    .inspector-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--section-rule);
+    }
+    .inspector-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.375rem;
+      line-height: 1.15;
+      margin: var(--space-xs) 0 0 0;
+    }
+    .tag-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      background: var(--tag-bg);
+      color: var(--tertiary);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--rounded);
+    }
+    .tag-chip.is-neutral {
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+    }
+
+    .inspector-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+    .mini-metric {
+      background: var(--background);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+    }
+    .mini-metric-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .mini-metric-val {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 1.125rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .inspector-prose {
+      font-size: 0.9125rem;
+      line-height: 1.55;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .hub-list, .connection-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .hub-item, .conn-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+      width: 100%;
+      text-align: left;
+      padding: var(--space-sm);
+      border: var(--card-border);
+      border-radius: var(--rounded);
+      background: var(--background);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .hub-item:hover, .conn-item:hover {
+      background: var(--surface-container);
+      border-color: var(--on-surface);
+    }
+    .hub-row-top, .conn-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .hub-name, .conn-target {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+    }
+    .hub-score {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+    .hub-bar-track {
+      height: 4px;
+      width: 100%;
+      background: var(--surface-container-high);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .hub-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+    }
+    .conn-desc {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    /* Scenario Banner inside Inspector or above Charts */
+    .scenario-banner {
+      background: var(--tint-gold);
+      border-left: 3px solid var(--primary-container);
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.875rem;
+    }
+
+    /* Impact Visualizations Grid */
+    .analytics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .chart-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .chart-box {
+      width: 100%;
+      min-height: 310px;
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-weight: 600;
+      font-size: var(--label-size);
+      color: var(--secondary);
+    }
+
+    /* Sortable Register Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: var(--space-sm);
+    }
+    table.dossier-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    table.dossier-table thead th {
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      padding: var(--space-sm);
+      border-bottom: var(--section-rule);
+      white-space: nowrap;
+    }
+    .sort-btn {
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      color: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .sort-btn:hover {
+      color: var(--on-surface);
+    }
+    table.dossier-table tbody tr {
+      border-bottom: var(--card-border);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    table.dossier-table tbody tr:hover {
+      background: var(--surface-container);
+    }
+    table.dossier-table tbody tr.is-selected {
+      background: var(--tint-active);
+    }
+    table.dossier-table td {
+      padding: var(--space-sm);
+      vertical-align: top;
+    }
+    .num-cell {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Methodology Aside */
+    .aside-box {
+      background: var(--surface-container);
+      border-top: var(--section-rule);
+      padding: var(--space-md) var(--space-lg);
+      border-radius: var(--rounded);
+    }
+    .aside-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-sm);
+    }
+    .aside-box p, .aside-box li {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.55;
+    }
+
+    @media (max-width: 1024px) {
+      .workstation-grid {
+        grid-template-columns: 1fr;
+      }
+      .inspector-card {
+        max-height: none;
+      }
+      .controls-top-row {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .filter-sections {
+        grid-template-columns: 1fr;
+      }
+      .analytics-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-sm);
+        gap: var(--space-md);
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .controls-top-row {
+        grid-template-columns: 1fr;
+      }
+      .aside-grid {
+        grid-template-columns: 1fr;
+      }
+      .graph-card {
+        min-height: 460px;
+      }
+      .graph-stage, #gephi-svg {
+        min-height: 420px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Dossier Masthead -->
+    <header>
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">CARTOGRAPHIE SYSTÉMIQUE</span>
+          <span class="dossier-meta">MINERAIS CRITIQUES · APPROVISIONNEMENT, DÉFENSE &amp; GUERRE COGNITIVE</span>
+        </div>
+        <span class="dossier-meta">29 ACTEURS · 50 INTERACTIONS · HORIZON 2026–2050</span>
+      </div>
+      <h1 class="title">Réseau d’acteurs et vulnérabilités des minerais stratégiques</h1>
+      <p class="standfirst">Modélisation relationnelle inspirée de Gephi des chaînes de valeur du lithium, du tungstène, des terres rares et des métaux de défense : dépendances de raffinage, contrats militaires, procédures minières, financements publics et opérations hybrides.</p>
+    </header>
+
+    <!-- KPI Strip -->
+    <section aria-label="Indicateurs clés du réseau filtré" class="kpi-grid">
+      <div class="figure-card kpi-card">
+        <span class="kpi-label">Acteurs actifs (Nœuds)</span>
+        <span class="kpi-value" id="kpi-nodes">29 / 29</span>
+        <span class="kpi-sub" id="kpi-nodes-sub">5 catégories d’acteurs</span>
+      </div>
+      <div class="figure-card kpi-card">
+        <span class="kpi-label">Liens qualifiés (Arêtes)</span>
+        <span class="kpi-value" id="kpi-edges">50 / 50</span>
+        <span class="kpi-sub" id="kpi-edges-sub">Intensité moyenne : 4,0 / 5</span>
+      </div>
+      <div class="figure-card kpi-card">
+        <span class="kpi-label">Nœuds de rupture (Intensité ≥ 4)</span>
+        <span class="kpi-value" id="kpi-critical">37</span>
+        <span class="kpi-sub" id="kpi-critical-sub">74 % des liens actifs à risque élevé</span>
+      </div>
+      <div class="figure-card kpi-card">
+        <span class="kpi-label">Pôle de centralité n° 1</span>
+        <span class="kpi-value" id="kpi-top-hub">Chine</span>
+        <span class="kpi-sub" id="kpi-top-sub">Score pondéré : 34 pts</span>
+      </div>
+    </section>
+
+    <!-- Filter & Scenario Workstation Controls -->
+    <section class="figure-card controls-panel" aria-label="Filtres et paramètres du graphe">
+      <div class="controls-top-row">
+        <div class="field-group">
+          <label class="field-label" for="search-actor">Rechercher un acteur ou une substance</label>
+          <input type="search" id="search-actor" class="text-input" placeholder="Ex. : Imerys, tungstène, DRAGONBRIDGE…" oninput="handleSearchInput(this.value)">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="min-intensity">Intensité minimale du lien</label>
+          <div class="range-wrap">
+            <input type="range" id="min-intensity" class="range-input" min="1" max="5" step="1" value="1" oninput="handleIntensityChange(this.value)">
+            <span class="range-readout" id="intensity-readout">1/5</span>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="layout-mode">Spatialisation du graphe</label>
+          <select id="layout-mode" class="select-input" onchange="handleLayoutChange(this.value)">
+            <option value="force">Force Atlas (Réseau organique)</option>
+            <option value="geopolitics">Pôles géopolitiques (Ouest / Chine / Russie / Hybride)</option>
+            <option value="valuechain">Chaîne de valeur (Amont → Raffinage → Défense)</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-secondary" onclick="resetAllFilters()">Réinitialiser</button>
+      </div>
+
+      <div class="filter-sections">
+        <div class="filter-block">
+          <span class="field-label">Filtrer par type d’acteur</span>
+          <div class="chip-row" id="actor-filter-row"></div>
+        </div>
+        <div class="filter-block">
+          <span class="field-label">Filtrer par nature de relation</span>
+          <div class="chip-row" id="relation-filter-row"></div>
+        </div>
+      </div>
+
+      <div class="scenario-strip">
+        <span class="field-label">Scénarios d’impact :</span>
+        <button type="button" class="scenario-btn is-active" data-scenario="none" onclick="applyScenario('none')">Vue intégrale</button>
+        <button type="button" class="scenario-btn" data-scenario="china_choke" onclick="applyScenario('china_choke')">1. Verrou chinois (Ga / Ge / W / Aimants)</button>
+        <button type="button" class="scenario-btn" data-scenario="forge_vault" onclick="applyScenario('forge_vault')">2. Bloc allié FORGE &amp; Project Vault</button>
+        <button type="button" class="scenario-btn" data-scenario="cognitive_war" onclick="applyScenario('cognitive_war')">3. Guerre cognitive &amp; acceptabilité locale</button>
+        <button type="button" class="scenario-btn" data-scenario="sovereign_chain" onclick="applyScenario('sovereign_chain')">4. Filière souveraine française (Li / ETR / BITD)</button>
+      </div>
+      <div id="scenario-note" class="scenario-banner" hidden></div>
+    </section>
+
+    <!-- Main Gephi Canvas + Node Inspector -->
+    <section class="workstation-grid" aria-label="Espace exploratoire du graphe Gephi">
+      <div class="figure-card graph-card">
+        <div class="graph-toolbar">
+          <div class="graph-toolbar-group">
+            <button type="button" class="btn btn-secondary btn-compact" onclick="zoomGraph(1.25)" aria-label="Zoomer sur le graphe">+ Zoom</button>
+            <button type="button" class="btn btn-secondary btn-compact" onclick="zoomGraph(0.8)" aria-label="Dézoomer le graphe">− Dézoom</button>
+            <button type="button" class="btn btn-secondary btn-compact" onclick="fitGraph()">Recentrer</button>
+            <button type="button" class="btn btn-secondary btn-compact" id="physics-toggle-btn" onclick="togglePhysics()">Figer la simulation</button>
+          </div>
+          <span class="dossier-meta" id="graph-status-label">Cliquer sur un nœud ou une arête · Glisser pour réorganiser</span>
+        </div>
+
+        <div class="graph-stage" id="graph-stage">
+          <div class="hover-readout" id="hover-readout" aria-live="polite">
+            <div class="hover-readout-title" id="hover-readout-title"></div>
+            <div class="hover-readout-sub" id="hover-readout-sub"></div>
+          </div>
+          <svg id="gephi-svg" role="img" aria-label="Graphe relationnel des acteurs des minerais stratégiques"></svg>
+        </div>
+
+        <div class="graph-legend-bar">
+          <span>Taille du nœud = centralité pondérée · Épaisseur du lien = intensité (1 à 5) · Trait pointillé = menace hybride ou procédure contestée</span>
+          <span id="selection-indicator">Aucune sélection active</span>
+        </div>
+      </div>
+
+      <!-- Detail Inspector Panel -->
+      <aside class="figure-card inspector-card" id="inspector-panel" aria-label="Fiche détaillée de l’acteur ou du lien sélectionné">
+        <!-- Populated dynamically by JS -->
+      </aside>
+    </section>
+
+    <!-- Impact & Centrality Visualizations -->
+    <section aria-label="Visualisations d’impact et de centralité">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="dossier-pill">ANALYSE STRUCTURELLE</span>
+          <span class="dossier-meta">CENTRALITÉ DE DEGRÉ PONDÉRÉE &amp; EXPOSITION PAR TYPOLOGIE DE LIEN</span>
+        </div>
+      </div>
+
+      <div class="analytics-grid">
+        <div class="figure-card chart-card">
+          <div class="hub-row-top">
+            <div>
+              <span class="index-num">01 ·</span>
+              <h2 class="section-heading" style="display:inline;">Acteurs les plus centraux du réseau</h2>
+            </div>
+            <span class="dossier-meta">CLASSEMENT DYNAMIQUE</span>
+          </div>
+          <p class="standfirst" style="font-size:0.875rem; margin:0;">Somme des intensités des liens actifs (entrants et sortants). Cliquer sur une barre pour inspecter le nœud dans le graphe.</p>
+          <div class="chart-box" id="centrality-chart"></div>
+        </div>
+
+        <div class="figure-card chart-card">
+          <div class="hub-row-top">
+            <div>
+              <span class="index-num">02 ·</span>
+              <h2 class="section-heading" style="display:inline;">Distribution des liens par nature et criticité</h2>
+            </div>
+            <span class="dossier-meta">INTENSITÉ 1 À 5</span>
+          </div>
+          <p class="standfirst" style="font-size:0.875rem; margin:0;">Répartition des interactions actives selon leur criticité : faible (1–2), élevée (3) ou critique (4–5).</p>
+          <div class="chart-box" id="relation-chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Full Filterable & Sortable Interaction Table -->
+    <section class="figure-card" aria-label="Registre complet des liens qualifiés">
+      <div class="dossier-bar">
+        <div class="dossier-bar-left">
+          <span class="index-num">03 ·</span>
+          <h2 class="section-heading">Registre des relations et points de friction</h2>
+        </div>
+        <span class="dossier-meta" id="table-count-meta">50 LIGNES AFFICHÉES</span>
+      </div>
+      <div class="table-wrap">
+        <table class="dossier-table">
+          <thead>
+            <tr>
+              <th><button type="button" class="sort-btn" onclick="sortTable('source')">Acteur source ↕</button></th>
+              <th><button type="button" class="sort-btn" onclick="sortTable('type')">Typologie ↕</button></th>
+              <th><button type="button" class="sort-btn" onclick="sortTable('target')">Acteur cible ↕</button></th>
+              <th><button type="button" class="sort-btn" onclick="sortTable('intensity')">Intensité ↕</button></th>
+              <th>Substances / Objet</th>
+              <th>Mécanisme factuel</th>
+            </tr>
+          </thead>
+          <tbody id="links-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Methodology & Grounded Sources -->
+    <footer class="aside-box">
+      <div class="dossier-bar-left">
+        <span class="dossier-pill">MÉTHODOLOGIE &amp; SOURCES</span>
+        <span class="dossier-meta">CADRE D’ANALYSE DOUBLE CRITICITÉ MATÉRIELLE ET COGNITIVE</span>
+      </div>
+      <div class="aside-grid">
+        <div>
+          <p><strong>Modélisation Gephi :</strong> chaque nœud représente un acteur documenté du dossier (État, entreprise minière ou industrielle, agence publique, banque de développement, menace hybride ou collectif citoyen). Sa taille reflète sa <em>centralité pondérée</em> (somme des intensités des liens actifs). L’épaisseur et la couleur des courbes encodent la nature du lien et son intensité de 1 (faible) à 5 (critique).</p>
+        </div>
+        <div>
+          <p><strong>Sources du dossier :</strong> Rapport OSFME / IRIS / DGRIS sur les stocks stratégiques (2023) ; Compte rendu de réunion publique CNDP / CPDP sur le projet lithium d’Imerys ; Étude de prospective « Vers 2050 : quelles stratégies pour les métaux critiques » ; Arnaud de Morgny sur la double criticité et la campagne DRAGONBRIDGE (2026) ; Conférence Sorbonne AFD / DIAMMS ; Thèse PEPR Sous-sol bien commun (Salau / Échassières) ; Avis CESE (2019) ; Synthèse CNRS sur le cycle de vie des terres rares ; Guide IGF / IISD.</p>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. TAXONOMY & METADATA
+    // =========================================================================
+    const ACTOR_TYPES = {
+      etat: {
+        label: `États & Blocs`,
+        colorVar: `var(--actor-etat)`,
+        shape: `diamond`
+      },
+      entreprise: {
+        label: `Entreprises & BITD`,
+        colorVar: `var(--actor-entreprise)`,
+        shape: `circle`
+      },
+      institution: {
+        label: `Institutions & Agences`,
+        colorVar: `var(--actor-institution)`,
+        shape: `square`
+      },
+      banque: {
+        label: `Banques publiques`,
+        colorVar: `var(--actor-banque)`,
+        shape: `triangle`
+      },
+      hybride: {
+        label: `Menaces hybrides & Société civile`,
+        colorVar: `var(--actor-hybride)`,
+        shape: `hexagon`
+      }
+    };
+
+    const RELATION_TYPES = {
+      dependance: {
+        label: `Dépendance industrielle`,
+        shortLabel: `Dépendance`,
+        colorVar: `var(--rel-dependance)`,
+        dashed: false
+      },
+      armement: {
+        label: `Contrat d’armement & défense`,
+        shortLabel: `Armement`,
+        colorVar: `var(--rel-armement)`,
+        dashed: false
+      },
+      procedure: {
+        label: `Procédure judiciaire & régulation`,
+        shortLabel: `Procédure`,
+        colorVar: `var(--rel-procedure)`,
+        dashed: true
+      },
+      hybride: {
+        label: `Menace hybride & cognitive`,
+        shortLabel: `Hybride`,
+        colorVar: `var(--rel-hybride)`,
+        dashed: true
+      },
+      projet: {
+        label: `Projet minier ou d’usine`,
+        shortLabel: `Projet / Usine`,
+        colorVar: `var(--rel-projet)`,
+        dashed: false
+      },
+      financement: {
+        label: `Financement & alliance`,
+        shortLabel: `Financement`,
+        colorVar: `var(--rel-financement)`,
+        dashed: false
+      }
+    };
+
+    // =========================================================================
+    // 2. GROUNDED DATASET: 29 NODES & 50 EDGES
+    // =========================================================================
+    const NODES_DATA = [
+      {
+        id: `chn`,
+        label: `Chine (Pékin)`,
+        type: `etat`,
+        pole: `chine`,
+        stage: `raffinage`,
+        minerals: [`Terres rares`, `Tungstène`, `Gallium`, `Germanium`],
+        summary: `Superpuissance du raffinage et « martialisation du contrôle » sur les flux critiques.`,
+        dossier: `La Chine assure plus de 80 % de la production minière et près de 85 % de la capacité mondiale d’affinage du tungstène, ainsi qu’une position dominante historique sur les oxydes de terres rares. Elle module l’accès par licences d’exportation (gallium et germanium en 2023), entrepôts de stockage de 100 000 t de terres rares et incertitude réglementaire. Son catalogue de 2016–2020 comptait 24 minéraux stratégiques (36 items évoqués pour 2021).`
+      },
+      {
+        id: `fra`,
+        label: `État français`,
+        type: `etat`,
+        pole: `ouest`,
+        stage: `aval`,
+        minerals: [`Lithium`, `Tungstène`, `Terres rares`, `Aimants`],
+        summary: `Stratégie de réindustrialisation souveraine sous forte dépendance aux importations.`,
+        dossier: `La France importe la totalité de son tungstène (essentiellement de Chine) et extrait 450 Mt/an dans 4 000 carrières (hors mines métalliques). Elle a réformé son Code minier en 2021, créé le statut de Projet d’Intérêt National Majeur (PINM), prévu jusqu’à 250 M€ de crédit d’impôt pour Imerys, mobilisé ~1 Md€ via ses opérateurs et proposé au G7 un mécanisme de stabilisation des cours du lithium. Elle dispose du 2e domaine maritime mondial (11 millions km²).`
+      },
+      {
+        id: `usa`,
+        label: `États-Unis (DoD)`,
+        type: `etat`,
+        pole: `ouest`,
+        stage: `aval`,
+        minerals: [`Terres rares`, `Tungstène`, `Aimants`, `60 minéraux USGS`],
+        summary: `Réindustrialisation militaire mine-aimant, stocks stratégiques et discipline d’alliance.`,
+        dossier: `L’USGS recense 60 minéraux critiques en 2025 (dont 15 terres rares). Washington mobilise le Defense Production Act (mars 2022), la procédure Section 232, le Strategic and Critical Materials Stock Piling Act (DLA) et lance en février 2026 les initiatives FORGE et Project Vault pour transformer la sécurité économique en discipline d’alliance (Quad).`
+      },
+      {
+        id: `ue`,
+        label: `Union européenne`,
+        type: `etat`,
+        pole: `ouest`,
+        stage: `aval`,
+        minerals: [`CRMA`, `Lithium`, `Terres rares`, `Circularité`],
+        summary: `Cadre réglementaire CRMA, plan RESourceEU et droit naissant de la circularité.`,
+        dossier: `L’UE articule sa réponse autour du Critical Raw Materials Act (CRMA) et du plan RESourceEU. Sur le plan environnemental, l’article 191 §1 du TFUE et le règlement écoconception posent des exigences de sobriété, bien qu’aucun régime spécifique n’encadre encore la traçabilité des terres rares dans les produits finis.`
+      },
+      {
+        id: `rus`,
+        label: `Russie`,
+        type: `etat`,
+        pole: `russie`,
+        stage: `amont`,
+        minerals: [`Palladium`, `Nickel classe 1`, `Uranium`, `Titane`],
+        summary: `Fournisseur sous sanctions concentrant des maillons critiques pour l’aéronautique et le nucléaire.`,
+        dossier: `La Russie détient près de 44 % de la capacité mondiale d’enrichissement de l’uranium, domine le palladium et le nickel de classe 1 via Norilsk Nickel, le titane aéronautique via VSMPO-Avisma, et détenait 55 % du projet guyanais Montagne d’Or via Nordgold.`
+      },
+      {
+        id: `ukr`,
+        label: `Ukraine`,
+        type: `etat`,
+        pole: `russie`,
+        stage: `amont`,
+        minerals: [`Néon`, `Gisements critiques`],
+        summary: `Théâtre de gisements disputés et maillon clé du néon pour la lithographie.`,
+        dossier: `La guerre russo-ukrainienne installe une criticité durable de stock et de fournisseur : outre les gisements disputés, l’Ukraine constitue un intrant majeur du néon indispensable à la lithographie des semi-conducteurs.`
+      },
+      {
+        id: `diamms`,
+        label: `DIAMMS`,
+        type: `institution`,
+        pole: `ouest`,
+        stage: `raffinage`,
+        minerals: [`Lithium`, `Terres rares`, `Graphite`, `Cathodes`],
+        summary: `Délégation interministérielle aux minerais et métaux stratégiques (B. Gallezot).`,
+        dossier: `Rattachée au Premier ministre, la DIAMMS pilote l’observatoire des filières, l’appui en fonds propres et quasi-fonds propres aux projets stratégiques (Eramet, Imerys, Carester, matériaux de cathodes et graphite), la relance de l’inventaire minier et la traçabilité des chaînes.`
+      },
+      {
+        id: `brgm`,
+        label: `BRGM & OFREMI`,
+        type: `institution`,
+        pole: `ouest`,
+        stage: `amont`,
+        minerals: [`Tungstène`, `Lithium`, `Antimoine`, `Ga/Ge`],
+        summary: `Expertise géologique nationale, observatoire OFREMI et programme PEPR Sous-sol.`,
+        dossier: `Le BRGM anime l’Observatoire français des ressources minérales (OFREMI) et le chantier Massif central du PEPR Sous-sol bien commun. Dès 2012, il avait classé en priorité 1 les cibles tungstifères de Salau (Ariège), Fumade (Tarn) et Échassières (Allier).`
+      },
+      {
+        id: `cndp`,
+        label: `CNDP / CPDP`,
+        type: `institution`,
+        pole: `ouest`,
+        stage: `amont`,
+        minerals: [`Acceptabilité`, `Débat public`],
+        summary: `Autorité indépendante garante de la participation citoyenne sur les projets miniers.`,
+        dossier: `La CNDP a rendu en septembre 2018 un bilan bloquant pour Montagne d’Or en l’état, organise via la CPDP (M. Bourrissoux, D. Simon) le débat public sur le projet Imerys à Échassières, et encadrera le débat public obligatoire sur Salau.`
+      },
+      {
+        id: `dgris`,
+        label: `DGRIS / OSFME`,
+        type: `institution`,
+        pole: `ouest`,
+        stage: `aval`,
+        minerals: [`Stocks stratégiques`, `BITD`],
+        summary: `Veille géopolitique du ministère des Armées sur la sécurité des flux et des stocks.`,
+        dossier: `L’Observatoire de la sécurité des flux et des matières énergétiques (IRIS, Enerdata, Cassini pour la DGRIS) évalue les politiques de stockage de la Chine, des États-Unis et de la Russie, ainsi que la vulnérabilité de la BITD française (EcoDef n° 143) et le précédent du Stock national de 1975.`
+      },
+      {
+        id: `jogmec`,
+        label: `JOGMEC (Japon)`,
+        type: `institution`,
+        pole: `ouest`,
+        stage: `raffinage`,
+        minerals: [`Terres rares`, `Métaux rares`],
+        summary: `Agence japonaise administrant des stocks stratégiques depuis 1983 (système créé en 1963).`,
+        dossier: `Sous l’autorité japonaise, la JOGMEC sécurise les approvisionnements en métaux rares et explore une mutualisation de ses inventaires stratégiques avec les États-Unis en cas de crise militaire.`
+      },
+      {
+        id: `irma`,
+        label: `Standard IRMA`,
+        type: `institution`,
+        pole: `ouest`,
+        stage: `amont`,
+        minerals: [`Audit ESG`, `Transparence`],
+        summary: `Initiative multi-acteurs d’audit minier indépendant fondée sur la transparence publique.`,
+        dossier: `Processus volontaire regroupant six groupes d’intérêts : 10 rapports d’audit publiés depuis 2021, 10 en cours et environ 60 sites en phase préliminaire. Sans pouvoir de sanction directe, IRMA expose publiquement les manquements des exploitants et complète l’inspection publique.`
+      },
+      {
+        id: `ademe_ifremer`,
+        label: `ADEME & Ifremer`,
+        type: `institution`,
+        pole: `ouest`,
+        stage: `raffinage`,
+        minerals: [`Mine urbaine`, `Grands fonds`, `ETR`],
+        summary: `Recherche sur l’économie circulaire, la logistique inversée et les ressources offshore.`,
+        dossier: `L’ADEME documente les cinq freins au recyclage des terres rares (dispersion, variabilité, hibernation, disparités régionales, infrastructures). L’Ifremer évalue les gisements marins à basse concentration (< 0,2 %) dans les 11 M km² ultramarins français, technique fortement controversée pour ses panaches sédimentaires.`
+      },
+      {
+        id: `afd`,
+        label: `AFD & Proparco`,
+        type: `banque`,
+        pole: `ouest`,
+        stage: `amont`,
+        minerals: [`Partenariats Sud`, `Co-investissements`],
+        summary: `Bras financier français du développement (T. Melonio) face aux banques d’État rivales.`,
+        dossier: `Avec un portefeuille en développement d’environ 1 milliard d’euros, le groupe AFD intervient par prises de participation dans le secteur privé (Proparco), prêts souverains et assistance technique (Expertise France) pour réduire les vulnérabilités tout en évitant la « malédiction des ressources ».`
+      },
+      {
+        id: `cdb`,
+        label: `China Exim Bank & CDB`,
+        type: `banque`,
+        pole: `chine`,
+        stage: `amont`,
+        minerals: [`Dette minière`, `Infrastructures`],
+        summary: `Premier financeur mondial par dette des mines et infrastructures extractives.`,
+        dossier: `La China Exim Bank, la China Development Bank et les banques commerciales publiques chinoises déploient des financements massifs par dette dans les pays producteurs (Afrique, Amérique latine), créant une asymétrie majeure face aux acteurs européens.`
+      },
+      {
+        id: `dfc`,
+        label: `U.S. DFC`,
+        type: `banque`,
+        pole: `ouest`,
+        stage: `amont`,
+        minerals: [`Minerais stratégiques`, `Alliances`],
+        summary: `Banque de développement américaine au plafond d’intervention quintuplé.`,
+        dossier: `La DFC américaine opère un réveil financier spectaculaire avec un plafond d’intervention multiplié par cinq afin de cibler prioritairement les chaînes d’approvisionnement en minerais critiques hors contrôle chinois.`
+      },
+      {
+        id: `imerys`,
+        label: `Imerys (Projet EMILI)`,
+        type: `entreprise`,
+        pole: `ouest`,
+        stage: `amont`,
+        minerals: [`Lithium`, `Kaolins`],
+        summary: `Projet minier et de raffinage de lithium à Échassières (Allier) : 2 Mt/an de minerai.`,
+        dossier: `Titulaire d’un permis exclusif de recherche (PER), Imerys vise une production pouvant couvrir un tiers à la moitié des besoins français/européens en lithium. Qualifié PINM et soutenu jusqu’à 250 M€ en crédit d’impôt, le projet reste suspendu à l’octroi de la concession (Code minier 2021), aux autorisations travaux et au dossier ferroviaire.`
+      },
+      {
+        id: `eramet`,
+        label: `Eramet`,
+        type: `entreprise`,
+        pole: `ouest`,
+        stage: `raffinage`,
+        minerals: [`Lithium (DLE)`, `Saumures`],
+        summary: `Pionnier français de l’extraction directe de lithium en Argentine et en Alsace.`,
+        dossier: `Eramet exploite en Amérique du Sud (Argentine) l’une des premières usines d’extraction directe et raffinage de lithium sur saumures (30 000 t/an de carbonate de lithium) et étudie la transposition de ce procédé dans la plaine d’Alsace malgré des conditions géologiques plus profondes et moins salines.`
+      },
+      {
+        id: `carester`,
+        label: `Carester`,
+        type: `entreprise`,
+        pole: `ouest`,
+        stage: `raffinage`,
+        minerals: [`Terres rares`, `Aimants permanents`],
+        summary: `Relance industrielle française du raffinage d’aimants permanents et terres rares.`,
+        dossier: `Engagé depuis 2017 et appuyé par les services régaliens français, le projet Carester porte sur la relance en France d’une capacité métallurgique de quelques milliers de tonnes d’aimants permanents et de terres rares séparées.`
+      },
+      {
+        id: `almonty`,
+        label: `Almonty Industries`,
+        type: `entreprise`,
+        pole: `ouest`,
+        stage: `amont`,
+        minerals: [`Tungstène`],
+        summary: `Réouverture stratégique de la mine de Sangdong (Corée du Sud) pour la défense occidentale.`,
+        dossier: `Entrée en production fin 2025 et mise en service en mars 2026, Sangdong vise ~40 % de la demande occidentale de tungstène avec des contrats d’enlèvement pour la défense américaine. Almonty a transféré son siège à Dillon (Montana) en avril 2026 (+221 % de chiffre d’affaires au T1 2026).`
+      },
+      {
+        id: `neometal`,
+        label: `Néométal & Apollo Minerals`,
+        type: `entreprise`,
+        pole: `ouest`,
+        stage: `amont`,
+        minerals: [`Tungstène`],
+        summary: `Demandes concurrentes de PER sur l’ancien gisement de Salau (Ariège).`,
+        dossier: `Exploité de 1971 à 1986, le site de Salau (Couflens) fait l’objet de demandes concurrentes de permis de recherches (Néométal en juin 2024 et Apollo Minerals / Variscan Mines), décision attendue fin 2026. Le site est grevé de centaines de milliers de m³ de résidus chargés d’amiante, d’arsenic et de plomb.`
+      },
+      {
+        id: `lynas`,
+        label: `Lynas / Appia / USA Rare Earth`,
+        type: `entreprise`,
+        pole: `ouest`,
+        stage: `raffinage`,
+        minerals: [`Terres rares`, `Séparation`],
+        summary: `Trio de transformateurs occidentaux ciblés par l’astroturfing souverain.`,
+        dossier: `L’australien Lynas Rare Earths (usine de séparation au Texas issue d’un accord 2021 avec le DoD), le canadien Appia (Saskatchewan) et l’américain USA Rare Earth (Oklahoma) incarnent la tentative occidentale de briser le monopole chinois de séparation.`
+      },
+      {
+        id: `naval`,
+        label: `Naval Group (BITD)`,
+        type: `entreprise`,
+        pole: `ouest`,
+        stage: `aval`,
+        minerals: [`Aciers spéciaux`, `Aimants`, `Titane`],
+        summary: `Industriel de défense dépendant des chaînes aval d’alliages et aciers spécialisés.`,
+        dossier: `Pour construire les coques épaisses des sous-marins nucléaires lanceurs d’engins (SNLE), Naval Group n’a pas besoin de minerai brut mais d’aciers très spécialisés et de composants transformés : la souveraineté se joue dans la maîtrise capitalistique et contractuelle de toute la chaîne de valeur.`
+      },
+      {
+        id: `stellantis`,
+        label: `Stellantis`,
+        type: `entreprise`,
+        pole: `ouest`,
+        stage: `aval`,
+        minerals: [`Lithium`, `Nickel`, `Terres rares`],
+        summary: `Constructeur automobile exposé aux asymétries des marchés asiatiques et américains.`,
+        dossier: `Sous la direction d’Antonio Filosa (résultats T3 2026), Stellantis affiche des résultats commerciaux favorables en Europe mais perd du terrain face à la pression des marchés chinois et américains et à la structuration des chaînes batteries.`
+      },
+      {
+        id: `montagne_or`,
+        label: `Consortium Montagne d’Or`,
+        type: `entreprise`,
+        pole: `russie`,
+        stage: `amont`,
+        minerals: [`Or`],
+        summary: `Méga-projet aurifère guyanais (44 % Canada, 55 % Russie) stoppé après débat public.`,
+        dossier: `Porté par Colombus Gold (44 %) et le russe Nordgold (55 %), le projet a cristallisé les oppositions locales et environnementales en Guyane ; le rapport CNDP de septembre 2018 a jugé le projet irréalisable en l’état malgré le Schéma départemental d’orientation minière (SDOM 2011).`
+      },
+      {
+        id: `dragonbridge`,
+        label: `Campagne DRAGONBRIDGE`,
+        type: `hybride`,
+        pole: `hybride`,
+        stage: `raffinage`,
+        minerals: [`Désinformation minérale`, `Astroturfing`],
+        summary: `Opération pro-chinoise de milliers de comptes inauthentiques (Mandiant).`,
+        dossier: `Suivie depuis 2019 par Mandiant (Google Cloud Threat Intelligence), la campagne a usurpé l’identité de riverains à l’été 2022 pour dénoncer des « dommages environnementaux irréversibles » et une « contamination radioactive » contre Lynas (Texas), Appia et USA Rare Earth, tout en attaquant le Defense Production Act.`
+      },
+      {
+        id: `espionnage`,
+        label: `Espionnage 5.0 & Flux clandestins`,
+        type: `hybride`,
+        pole: `hybride`,
+        stage: `raffinage`,
+        minerals: [`Cyberespionnage`, `Fuites internes`, `Or de conflit`],
+        summary: `Acquisition clandestine de données industrielles et contournement d’embargos.`,
+        dossier: `L’« Energy Espionage 5.0 » cible le lithium, le cobalt, le nickel et les terres rares par cyberespionnage, fuites de personnels internes et méthodes clandestines. En parallèle, l’or et les métaux précieux alimentent des réseaux criminels contournant les embargos occidentaux via des circuits parallèles.`
+      },
+      {
+        id: `collectifs`,
+        label: `Collectifs locaux & ONG`,
+        type: `hybride`,
+        pole: `hybride`,
+        stage: `amont`,
+        minerals: [`Eau`, `Résidus miniers`, `Fret ferroviaire`],
+        summary: `Contestation locale authentique : Stop Mine Salau et Shifters Auvergne.`,
+        dossier: `Une mobilisation riveraine authentique s’exprime en France : Stop Mine Salau (manifestation du 24 mai 2025 contre les résidus d’arsenic, plomb et amiante) et les Shifters Auvergne (questionnement sur l’équité entre 250 M€ pour Imerys et la rénovation de la ligne ferroviaire). L’enjeu analytique est de distinguer débat démocratique légitime et astroturfing.`
+      },
+      {
+        id: `prives_non_etat`,
+        label: `Méga-acteurs privés (SpaceX…)`,
+        type: `hybride`,
+        pole: `ouest`,
+        stage: `aval`,
+        minerals: [`Spatial`, `Énergie`, `Chaînes hors-État`],
+        summary: `Acteurs non étatiques à forte tolérance au risque redessinant les chaînes critiques.`,
+        dossier: `L’émergence de fortunes privées hors norme (premier trilliardaire évoqué lors de l’atelier prospectif 2026) permet des investissements hors champ tactique national (satellites en Ukraine, spatial, énergie) qui s’imbriquent dans des chaînes d’innovation que les États ne contrôlent pas.`
+      }
+    ];
+
+    const LINKS_DATA = [
+      // --- Dépendances industrielles ---
+      { id: `L01`, source: `chn`, target: `fra`, type: `dependance`, intensity: 5, object: `Tungstène (100 % importé), aimants & ETR`, detail: `La France importe la totalité de sa consommation de tungstène, principalement de Chine, et reste dépendante de l’affinage chinois pour les terres rares et aimants permanents.` },
+      { id: `L02`, source: `chn`, target: `usa`, type: `dependance`, intensity: 5, object: `Séparation ETR & ~85 % affinage tungstène`, detail: `Même les minerais alternatifs doivent recourir aux usines chinoises pour devenir du paratungstate d’ammonium commercialisable ; la capacité de séparation occidentale reste le goulot critique.` },
+      { id: `L03`, source: `chn`, target: `stellantis`, type: `dependance`, intensity: 4, object: `Chaînes VE, batteries & marchés asiatiques`, detail: `Stellantis subit le poids du marché asiatique et des tensions commerciales sino-américaines au T3 2026 malgré des résultats favorables en Europe.` },
+      { id: `L04`, source: `rus`, target: `ue`, type: `dependance`, intensity: 4, object: `Palladium, nickel cl. 1, uranium (44 %), titane`, detail: `Dépendance structurelle résiduelle de l’industrie européenne et aéronautique envers Norilsk Nickel, Rosatom (enrichissement) et VSMPO-Avisma.` },
+      { id: `L05`, source: `ukr`, target: `usa`, type: `dependance`, intensity: 3, object: `Néon pour lithographie semi-conducteurs`, detail: `Le conflit russo-ukrainien perturbe l’approvisionnement en néon ukrainien, intrant critique de la fabrication des puces électroniques.` },
+      { id: `L06`, source: `naval`, target: `fra`, type: `dependance`, intensity: 4, object: `Aciers très spécialisés & alliages SNLE`, detail: `La souveraineté de Naval Group dépend moins de la mine primaire que du maintien d’une chaîne métallurgique spécialisée sur le territoire.` },
+      { id: `L07`, source: `chn`, target: `naval`, type: `dependance`, intensity: 3, object: `Intrants raffinés de la métallurgie défense`, detail: `Exposition indirecte des sous-traitants métallurgiques européens aux métaux d’alliage et terres rares transformés en Asie.` },
+      { id: `L08`, source: `eramet`, target: `stellantis`, type: `dependance`, intensity: 3, object: `Carbonate de lithium européen / sud-américain`, detail: `Les 30 000 t/an du projet argentin et le potentiel alsacien offrent une diversification critique pour la filière batteries européenne.` },
+      { id: `L09`, source: `carester`, target: `naval`, type: `dependance`, intensity: 3, object: `Aimants permanents souverains`, detail: `La relance d’une production nationale de terres rares séparées sécurise à terme les moteurs et capteurs de la défense et de l’industrie.` },
+      { id: `L10`, source: `ademe_ifremer`, target: `ue`, type: `dependance`, intensity: 3, object: `Freins au recyclage ETR (mine urbaine)`, detail: `Dispersion, hibernation des objets et manque d’infrastructures de logistique inversée empêchent le recyclage de compenser la demande primaire avant 2035.` },
+
+      // --- Contrats d’armement & défense ---
+      { id: `L11`, source: `almonty`, target: `usa`, type: `armement`, intensity: 5, object: `Contrats d’enlèvement défense US (tungstène)`, detail: `La mine de Sangdong (Corée du Sud, mise en service mars 2026) est adossée à des engagements d’offtake pour la défense américaine et un transfert de siège au Montana.` },
+      { id: `L12`, source: `usa`, target: `lynas`, type: `armement`, intensity: 4, object: `Contrat DoD 2021 (séparation terres rares Texas)`, detail: `Accord stratégique du Department of Defense visant à établir une chaîne mine-aimant domestique sur le sol américain.` },
+      { id: `L13`, source: `dgris`, target: `fra`, type: `armement`, intensity: 4, object: `Sécurité des flux & BITD (EcoDef 143)`, detail: `La DGRIS et l’OSFME cartographient les vulnérabilités d’approvisionnement de la base industrielle et technologique de défense française et le rôle des stocks.` },
+      { id: `L14`, source: `usa`, target: `jogmec`, type: `armement`, intensity: 4, object: `Mutualisation des stocks stratégiques`, detail: `Discussions nippo-américaines pour coordonner et mutualiser la réactivité des réserves de métaux critiques en cas d’entrée en guerre.` },
+      { id: `L15`, source: `fra`, target: `naval`, type: `armement`, intensity: 5, object: `Programme SNLE & objectifs Armées 2035–2050`, detail: `La planification de défense à long terme (2035–2050) exige la sécurisation continue des alliages et composants critiques face au temps long minier (15–25 ans).` },
+      { id: `L16`, source: `prives_non_etat`, target: `ukr`, type: `armement`, intensity: 4, object: `Constellations satellitaires en zone de conflit`, detail: `L’infrastructure privée (Starlink) a directement modifié l’équilibre tactique du conflit en Ukraine en dehors du contrôle souverain classique.` },
+
+      // --- Procédures judiciaires & réglementaires ---
+      { id: `L17`, source: `fra`, target: `imerys`, type: `procedure`, intensity: 5, object: `Concession minière, Code minier 2021 & décret PINM`, detail: `Le décret PINM ne préempte pas l’autorisation finale : la concession exige désormais des études environnementales, économiques et sociales strictes et des autorisations travaux au cas par cas.` },
+      { id: `L18`, source: `cndp`, target: `imerys`, type: `procedure`, intensity: 4, object: `Débat public CPDP Échassières`, detail: `Animation contradictoire sur les besoins en eau, le transport ferroviaire et l’équilibre des aides publiques avant toute décision de concession.` },
+      { id: `L19`, source: `cndp`, target: `montagne_or`, type: `procedure`, intensity: 5, object: `Bilan négatif sept. 2018 (rejet en l’état)`, detail: `À la demande d’associations environnementales, le rapport CNDP conclut que le projet guyanais ne peut se réaliser en l’état malgré le SDOM.` },
+      { id: `L20`, source: `fra`, target: `neometal`, type: `procedure`, intensity: 4, object: `Instruction PER Salau (décision fin 2026)`, detail: `Concurrence entre Néométal et Apollo Minerals pour le permis de recherches à Couflens ; décision préfectorale et ministérielle attendue fin 2026.` },
+      { id: `L21`, source: `cndp`, target: `neometal`, type: `procedure`, intensity: 3, object: `Obligation légale de débat public`, detail: `Tout projet d’extraction sur l’ancien site de Salau est soumis à une procédure obligatoire de débat public encadrée par la CNDP.` },
+      { id: `L22`, source: `chn`, target: `usa`, type: `procedure`, intensity: 5, object: `Licences d’exportation Ga/Ge & sanctions d’août`, detail: `Instauration de licences d’exportation (été 2023) et sanctions contre l’Alliance pour une conduite responsable des entreprises, créant une contrainte juridique extraterritoriale.` },
+      { id: `L23`, source: `usa`, target: `chn`, type: `procedure`, intensity: 4, object: `Section 232 & Defense Production Act`, detail: `Activation du DPA (31 mars 2022) et procédure tarifaire Section 232 pour protéger les filières critiques américaines.` },
+      { id: `L24`, source: `ue`, target: `fra`, type: `procedure`, intensity: 4, object: `CRMA, art. 191 TFUE & devoir de vigilance`, detail: `Le Critical Raw Materials Act fixe des objectifs contraignants de transformation et de recyclage européens articulés avec le droit environnemental.` },
+      { id: `L25`, source: `irma`, target: `imerys`, type: `procedure`, intensity: 3, object: `Audit indépendant volontaire & transparence`, detail: `Complément volontaire à l’action publique : publication intégrale du score et des manquements éventuels sans mécanisme de sanction juridique.` },
+
+      // --- Menaces hybrides & contestation cognitive ---
+      { id: `L26`, source: `dragonbridge`, target: `lynas`, type: `hybride`, intensity: 5, object: `Astroturfing souverain (usine Texas / Saskatchewan)`, detail: `Des milliers de faux comptes se sont fait passer pour des riverains en 2022, alléguant une « contamination radioactive » pour bloquer Lynas, Appia et USA Rare Earth.` },
+      { id: `L27`, source: `chn`, target: `dragonbridge`, type: `hybride`, intensity: 4, object: `Appareil d’influence informationnelle pro-RPC`, detail: `Campagne documentée par Mandiant visant à instrumentaliser la légitimité écologique pour enrayer la relocalisation amont occidentale.` },
+      { id: `L28`, source: `espionnage`, target: `imerys`, type: `hybride`, intensity: 3, object: `Energy Espionage 5.0 (données lithium)`, detail: `Exposition des entreprises stratégiques au cyberespionnage, fuites de personnels internes et captation clandestine de données géologiques et de procédés.` },
+      { id: `L29`, source: `espionnage`, target: `eramet`, type: `hybride`, intensity: 4, object: `Ciblage technologique du procédé DLE`, detail: `Les technologies de pointe d’extraction directe de lithium et la maîtrise des contrats deviennent des cibles prioritaires d’espionnage industriel.` },
+      { id: `L30`, source: `espionnage`, target: `rus`, type: `hybride`, intensity: 4, object: `Circuits parallèles & contournement d’embargos`, detail: `Flux opaques, réseaux criminels (notamment sur l’or) et mécanismes de contournement compliquant la traçabilité exigée par les Occidentaux.` },
+      { id: `L31`, source: `chn`, target: `ue`, type: `hybride`, intensity: 4, object: `Guerre économique par l’incertitude réglementaire`, detail: `Pékin contraint les fournisseurs à l’autocensure par peur de mesures punitives internes, fermant les livraisons sans décréter de blocus officiel.` },
+      { id: `L32`, source: `collectifs`, target: `neometal`, type: `hybride`, intensity: 4, object: `Contestation locale Stop Mine Salau (mai 2025)`, detail: `Mobilisation riveraine authentique alertant sur la remobilisation de centaines de milliers de m³ de résidus d’amiante, d’arsenic et de plomb.` },
+      { id: `L33`, source: `collectifs`, target: `imerys`, type: `hybride`, intensity: 3, object: `Surface de controverse locale (rail & aides)`, detail: `Les Shifters Auvergne et riverains pointent le « deux poids, deux mesures » entre les 250 M€ pour Imerys et l’incertitude sur la ligne ferroviaire.` },
+
+      // --- Projets miniers ou d’usines ---
+      { id: `L34`, source: `imerys`, target: `fra`, type: `projet`, intensity: 5, object: `Mine & raffinerie EMILI à Échassières (2 Mt/an)`, detail: `Projet d’extraction de 2 millions de tonnes de minerai/an dans l’Allier pour couvrir 33 à 50 % des besoins nationaux en lithium.` },
+      { id: `L35`, source: `eramet`, target: `fra`, type: `projet`, intensity: 4, object: `Projet géothermal & lithium en plaine d’Alsace`, detail: `Transposition du savoir-faire DLE sur le territoire français, dans des saumures plus profondes et à salinité moindre qu’en Amérique du Sud.` },
+      { id: `L36`, source: `eramet`, target: `ue`, type: `projet`, intensity: 4, object: `Usine DLE en Argentine (30 000 t/an Li₂CO₃)`, detail: `Quasi-première mondiale d’extraction directe de lithium sur saumure, conçue comme source d’approvisionnement stratégique pour l’Europe.` },
+      { id: `L37`, source: `carester`, target: `fra`, type: `projet`, intensity: 4, object: `Usine d’aimants permanents & terres rares`, detail: `Annonce de relance d’une production métallurgique de quelques milliers de tonnes d’aimants et terres rares en France (dossier initié en 2017).` },
+      { id: `L38`, source: `almonty`, target: `ue`, type: `projet`, intensity: 4, object: `Mine de tungstène de Sangdong (~40 % demande Ouest)`, detail: `Mise en service en mars 2026 offrant une alternative majeure hors Chine pour l’industrie et la défense occidentales.` },
+      { id: `L39`, source: `neometal`, target: `brgm`, type: `projet`, intensity: 3, object: `Exploration tungstène Salau (cible BRGM 2012)`, detail: `Reprise d’exploration sur l’un des trois sites tungstifères français classés priorité 1 par le BRGM.` },
+      { id: `L40`, source: `montagne_or`, target: `fra`, type: `projet`, intensity: 3, object: `Projet aurifère industriel en Guyane (gelé)`, detail: `Tentative de méga-mine industrielle en Guyane illustrant l’impasse de projets technico-économiques avancés sans concertation élargie.` },
+      { id: `L41`, source: `prives_non_etat`, target: `usa`, type: `projet`, intensity: 3, object: `Infrastructures spatiales & énergétiques privées`, detail: `Projets industriels à haute prise de risque (SpaceX) restructurant les besoins en alliages et composants critiques hors programmation étatique.` },
+
+      // --- Financement & alliances stratégiques ---
+      { id: `L42`, source: `fra`, target: `imerys`, type: `financement`, intensity: 5, object: `Crédit d’impôt jusqu’à 250 M€`, detail: `Soutien fiscal majeur de l’État pour ancrer l’extraction et le raffinage du lithium en Auvergne face à la volatilité des cours.` },
+      { id: `L43`, source: `diamms`, target: `carester`, type: `financement`, intensity: 4, object: `Fonds propres & appui interministériel`, detail: `Intervention financière publique (fonds propres / quasi-fonds propres) pour dérisquer le développement industriel d’aimants permanents.` },
+      { id: `L44`, source: `diamms`, target: `eramet`, type: `financement`, intensity: 4, object: `Appui stratégique DLE Argentine & Alsace`, detail: `Accompagnement public combinant expérience internationale et redéploiement des compétences sur le territoire national.` },
+      { id: `L45`, source: `afd`, target: `fra`, type: `financement`, intensity: 4, object: `Portefeuille ~1 Md€ (AFD / Proparco / France)`, detail: `Mobilisation conjointe de prêts souverains, prises de participation Proparco et assistance technique Expertise France dans les pays producteurs.` },
+      { id: `L46`, source: `cdb`, target: `afd`, type: `financement`, intensity: 4, object: `Compétition financière dans le Sud global`, detail: `Confrontation directe (Guinée, Amérique latine) entre le « rouleau compresseur » des banques d’État chinoises et l’offre de partenariats équitables européenne.` },
+      { id: `L47`, source: `cdb`, target: `rus`, type: `financement`, intensity: 3, object: `Financements parallèles & infrastructures`, detail: `Capacité de financement hors marchés occidentaux permettant de maintenir des actifs miniers et énergétiques alternatifs.` },
+      { id: `L48`, source: `dfc`, target: `afd`, type: `financement`, intensity: 4, object: `Co-investissement occidental (plafond DFC ×5)`, detail: `Montée en puissance coordonnée des institutions financières occidentales pour financer l’extraction et le raffinage chez les alliés.` },
+      { id: `L49`, source: `usa`, target: `ue`, type: `financement`, intensity: 4, object: `FORGE, Project Vault & mécanismes G7`, detail: `Architecture transatlantique et G7 lancée en 2026 pour constituer des stocks alliés et stabiliser les cours face aux surcapacités chinoises (yoyo lithium 60 k$ → 10 k$).` },
+      { id: `L50`, source: `brgm`, target: `diamms`, type: `financement`, intensity: 4, object: `Inventaire minier & prospective 2050`, detail: `Base scientifique et cartographique guidant les arbitrages financiers publics sur la chaîne de valeur nationale et européenne.` }
+    ];
+
+    // =========================================================================
+    // 3. SCENARIOS & STATE
+    // =========================================================================
+    const SCENARIOS = {
+      none: {
+        title: ``,
+        text: ``,
+        nodes: null,
+        types: null
+      },
+      china_choke: {
+        title: `Scénario 1 — Verrou chinois (Gallium, Germanium, Tungstène, Aimants)`,
+        text: `Pékin active ses licences d’exportation et l’incertitude réglementaire (blocage sans blocus officiel). Les nœuds industriels occidentaux dépendants du raffinage (France, États-Unis, Naval Group, Stellantis) sont immédiatement exposés ; Almonty (Sangdong) et Carester deviennent des soupapes critiques.`,
+        nodes: [`chn`, `fra`, `usa`, `ue`, `naval`, `stellantis`, `almonty`, `carester`, `lynas`],
+        types: [`dependance`, `procedure`, `hybride`, `armement`]
+      },
+      forge_vault: {
+        title: `Scénario 2 — Architecture alliée FORGE & Project Vault (Février 2026)`,
+        text: `Washington et ses partenaires déploient FORGE, Project Vault, le quintuplement de la DFC et la mutualisation des stocks (JOGMEC, DLA) pour sécuriser les filières mine-aimant hors de Chine face à la rivalité de la China Exim Bank.`,
+        nodes: [`usa`, `ue`, `fra`, `jogmec`, `dfc`, `afd`, `cdb`, `almonty`, `lynas`, `dgris`],
+        types: [`armement`, `financement`, `projet`]
+      },
+      cognitive_war: {
+        title: `Scénario 3 — Guerre cognitive, astroturfing & acceptabilité sociale`,
+        text: `Les sites d’extraction et de séparation deviennent des surfaces d’attaque informationnelle. Le graphe met en évidence la frontière critique entre opérations orchestrées (DRAGONBRIDGE contre Lynas) et mobilisations riveraines authentiques (Salau, Échassières via CNDP).`,
+        nodes: [`dragonbridge`, `chn`, `lynas`, `collectifs`, `neometal`, `imerys`, `cndp`, `montagne_or`, `espionnage`, `irma`],
+        types: [`hybride`, `procedure`]
+      },
+      sovereign_chain: {
+        title: `Scénario 4 — Chaîne souveraine française (Lithium, Terres rares, BITD 2035–2050)`,
+        text: `De l’inventaire BRGM au sous-marin Naval Group : la France combine soutien fiscal (250 M€ Échassières), fonds propres DIAMMS (Carester, Eramet DLE en Argentine et Alsace) et expertise AFD/Proparco (~1 Md€) pour réduire les vulnérabilités aval.`,
+        nodes: [`fra`, `diamms`, `brgm`, `imerys`, `eramet`, `carester`, `afd`, `naval`, `dgris`, `ademe_ifremer`],
+        types: [`projet`, `financement`, `dependance`, `armement`]
+      }
+    };
+
+    const appState = {
+      activeActorTypes: new Set(Object.keys(ACTOR_TYPES)),
+      activeRelationTypes: new Set(Object.keys(RELATION_TYPES)),
+      minIntensity: 1,
+      searchQuery: ``,
+      layoutMode: `force`,
+      scenario: `none`,
+      selectedNodeId: null,
+      selectedLinkId: null,
+      physicsRunning: true,
+      sortCol: `intensity`,
+      sortDir: `desc`
+    };
+
+    // Map helpers
+    const nodeById = new Map(NODES_DATA.map(n => [n.id, n]));
+    const linkById = new Map(LINKS_DATA.map(l => [l.id, l]));
+
+    // Simulation state
+    let simulation = null;
+    let svgEl = null;
+    let zoomBehavior = null;
+    let gRoot = null;
+    let gEdges = null;
+    let gNodes = null;
+    let gClusterLabels = null;
+    let currentWidth = 800;
+    let currentHeight = 560;
+
+    // Initialize node coordinates cleanly
+    NODES_DATA.forEach((n, i) => {
+      const angle = (i / NODES_DATA.length) * Math.PI * 2;
+      n.x = 400 + Math.cos(angle) * 200;
+      n.y = 280 + Math.sin(angle) * 160;
+    });
+
+    // Compute curve indices for parallel links between same node pairs
+    function assignLinkCurvature(links) {
+      const pairCounts = new Map();
+      links.forEach(l => {
+        const s = typeof l.source === `object` ? l.source.id : l.source;
+        const t = typeof l.target === `object` ? l.target.id : l.target;
+        const key = s < t ? `${s}__${t}` : `${t}__${s}`;
+        const list = pairCounts.get(key) || [];
+        list.push(l);
+        pairCounts.set(key, list);
+      });
+      pairCounts.forEach(list => {
+        const n = list.length;
+        list.forEach((l, idx) => {
+          if (n === 1) {
+            l.curveFactor = 0.16;
+          } else {
+            const step = idx - (n - 1) / 2;
+            l.curveFactor = step * 0.28 + (step === 0 ? 0.12 : 0);
+          }
+        });
+      });
+    }
+    assignLinkCurvature(LINKS_DATA);
+
+    // =========================================================================
+    // 4. FILTERING & GRAPH METRICS ENGINE
+    // =========================================================================
+    function getFilteredData() {
+      const query = appState.searchQuery.trim().toLowerCase();
+      const scen = SCENARIOS[appState.scenario] || SCENARIOS.none;
+
+      // Filter nodes by type & search (or keep search-connected neighbors visible? Better: match search directly OR neighbor of match)
+      const directMatches = new Set();
+      if (query) {
+        NODES_DATA.forEach(n => {
+          const hay = `${n.label} ${n.summary} ${n.minerals.join(` `)} ${n.dossier}`.toLowerCase();
+          if (hay.includes(query)) directMatches.add(n.id);
+        });
+      }
+
+      // First determine visible edges based on relation filter, intensity, scenario, and actor types
+      const activeLinks = LINKS_DATA.filter(l => {
+        const sId = typeof l.source === `object` ? l.source.id : l.source;
+        const tId = typeof l.target === `object` ? l.target.id : l.target;
+        const sNode = nodeById.get(sId);
+        const tNode = nodeById.get(tId);
+        if (!sNode || !tNode) return false;
+        if (!appState.activeActorTypes.has(sNode.type) || !appState.activeActorTypes.has(tNode.type)) return false;
+        if (!appState.activeRelationTypes.has(l.type)) return false;
+        if (l.intensity < appState.minIntensity) return false;
+
+        if (scen.nodes) {
+          const inScenNodes = scen.nodes.includes(sId) && scen.nodes.includes(tId);
+          const inScenType = !scen.types || scen.types.includes(l.type);
+          if (!inScenNodes || !inScenType) return false;
+        }
+
+        if (query) {
+          const linkHay = `${l.object} ${l.detail} ${RELATION_TYPES[l.type].label}`.toLowerCase();
+          const matchesLink = linkHay.includes(query);
+          if (!matchesLink && !directMatches.has(sId) && !directMatches.has(tId)) return false;
+        }
+        return true;
+      });
+
+      // Active nodes: match actor type filter, and if scenario or search active, filter accordingly
+      const connectedInLinks = new Set();
+      activeLinks.forEach(l => {
+        connectedInLinks.add(typeof l.source === `object` ? l.source.id : l.source);
+        connectedInLinks.add(typeof l.target === `object` ? l.target.id : l.target);
+      });
+
+      const activeNodes = NODES_DATA.filter(n => {
+        if (!appState.activeActorTypes.has(n.type)) return false;
+        if (scen.nodes && !scen.nodes.includes(n.id)) return false;
+        if (query && !directMatches.has(n.id) && !connectedInLinks.has(n.id)) return false;
+        // Hide isolated nodes when user narrows relation filters or intensity > 1
+        if ((appState.minIntensity > 1 || appState.activeRelationTypes.size < Object.keys(RELATION_TYPES).length) && !connectedInLinks.has(n.id)) {
+          return false;
+        }
+        return true;
+      });
+
+      // Compute centrality metrics on active subgraph
+      const degreeMap = new Map();
+      const weightedMap = new Map();
+      const criticalMap = new Map();
+      activeNodes.forEach(n => {
+        degreeMap.set(n.id, 0);
+        weightedMap.set(n.id, 0);
+        criticalMap.set(n.id, 0);
+      });
+
+      activeLinks.forEach(l => {
+        const sId = typeof l.source === `object` ? l.source.id : l.source;
+        const tId = typeof l.target === `object` ? l.target.id : l.target;
+        degreeMap.set(sId, (degreeMap.get(sId) || 0) + 1);
+        degreeMap.set(tId, (degreeMap.get(tId) || 0) + 1);
+        weightedMap.set(sId, (weightedMap.get(sId) || 0) + l.intensity);
+        weightedMap.set(tId, (weightedMap.get(tId) || 0) + l.intensity);
+        if (l.intensity >= 4) {
+          criticalMap.set(sId, (criticalMap.get(sId) || 0) + 1);
+          criticalMap.set(tId, (criticalMap.get(tId) || 0) + 1);
+        }
+      });
+
+      return { activeNodes, activeLinks, degreeMap, weightedMap, criticalMap };
+    }
+
+    // =========================================================================
+    // 5. UI INITIALIZATION (CHIPS, CONTROLS)
+    // =========================================================================
+    function renderFilterChips() {
+      const actorRow = document.getElementById(`actor-filter-row`);
+      const relRow = document.getElementById(`relation-filter-row`);
+      if (!actorRow || !relRow) return;
+
+      actorRow.innerHTML = Object.entries(ACTOR_TYPES).map(([key, cfg]) => {
+        const active = appState.activeActorTypes.has(key);
+        return `
+          <button type="button" class="filter-chip ${active ? `` : `is-inactive`}" aria-pressed="${active}" onclick="toggleActorFilter('${key}')">
+            <span class="swatch-dot" style="background:${cfg.colorVar}"></span>
+            <span>${cfg.label}</span>
+          </button>
+        `;
+      }).join(``);
+
+      relRow.innerHTML = Object.entries(RELATION_TYPES).map(([key, cfg]) => {
+        const active = appState.activeRelationTypes.has(key);
+        return `
+          <button type="button" class="filter-chip ${active ? `` : `is-inactive`}" aria-pressed="${active}" onclick="toggleRelationFilter('${key}')">
+            <span class="swatch-line ${cfg.dashed ? `is-dashed` : ``}" style="color:${cfg.colorVar}; background-color:${cfg.dashed ? `transparent` : cfg.colorVar}"></span>
+            <span>${cfg.shortLabel}</span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // 6. GEPHI SVG ENGINE (D3 FORCE + ZOOM + CURVED EDGES + SHAPES)
+    // =========================================================================
+    function initGraph() {
+      const stage = document.getElementById(`graph-stage`);
+      const svg = d3.select(`#gephi-svg`);
+      if (!stage || svg.empty()) return;
+
+      currentWidth = Math.max(stage.clientWidth || 780, 480);
+      currentHeight = Math.max(stage.clientHeight || 560, 540);
+
+      svg.attr(`viewBox`, `0 0 ${currentWidth} ${currentHeight}`);
+
+      // Arrowhead markers per relation type
+      const defs = svg.append(`defs`);
+      Object.entries(RELATION_TYPES).forEach(([key, cfg]) => {
+        defs.append(`marker`)
+          .attr(`id`, `arrow-${key}`)
+          .attr(`viewBox`, `0 -4 8 8`)
+          .attr(`refX`, 8)
+          .attr(`refY`, 0)
+          .attr(`markerWidth`, 6)
+          .attr(`markerHeight`, 6)
+          .attr(`orient`, `auto`)
+          .append(`path`)
+          .attr(`d`, `M0,-3.5L7,0L0,3.5Z`)
+          .attr(`fill`, cfg.colorVar);
+      });
+
+      // Background click clears selection
+      svg.on(`click`, function(event) {
+        if (event.target === this) {
+          clearSelection();
+        }
+      });
+
+      gRoot = svg.append(`g`).attr(`class`, `gephi-root`);
+      gClusterLabels = gRoot.append(`g`).attr(`class`, `cluster-labels`);
+      gEdges = gRoot.append(`g`).attr(`class`, `edges-layer`);
+      gNodes = gRoot.append(`g`).attr(`class`, `nodes-layer`);
+
+      zoomBehavior = d3.zoom()
+        .scaleExtent([0.35, 3.2])
+        .on(`zoom`, function(event) {
+          if (gRoot) gRoot.attr(`transform`, event.transform);
+        });
+
+      svg.call(zoomBehavior);
+      svgEl = svg;
+
+      simulation = d3.forceSimulation(NODES_DATA)
+        .force(`link`, d3.forceLink(LINKS_DATA).id(d => d.id).distance(d => 145 - d.intensity * 10).strength(0.42))
+        .force(`charge`, d3.forceManyBody().strength(-520))
+        .force(`center`, d3.forceCenter(currentWidth / 2, currentHeight / 2))
+        .force(`collide`, d3.forceCollide().radius(d => getNodeRadius(d) + 18))
+        .on(`tick`, tickGraph);
+
+      applyLayoutForces(`force`);
+      updateAllViews();
+
+      // Fit cleanly once simulation settles slightly
+      setTimeout(() => {
+        fitGraph();
+      }, 650);
+    }
+
+    function getNodeRadius(d, weightedMap) {
+      const score = weightedMap ? (weightedMap.get(d.id) || 2) : 10;
+      return Math.max(10, Math.min(28, 9 + Math.sqrt(score) * 3.1));
+    }
+
+    function nodeSymbolPath(type, r) {
+      if (type === `etat`) {
+        // Diamond
+        return `M 0 ${-r * 1.15} L ${r * 1.15} 0 L 0 ${r * 1.15} L ${-r * 1.15} 0 Z`;
+      }
+      if (type === `institution`) {
+        // Rounded square
+        const s = r * 0.92;
+        return `M ${-s} ${-s} L ${s} ${-s} L ${s} ${s} L ${-s} ${s} Z`;
+      }
+      if (type === `banque`) {
+        // Triangle
+        const h = r * 1.25;
+        return `M 0 ${-h} L ${h * 0.92} ${h * 0.72} L ${-h * 0.92} ${h * 0.72} Z`;
+      }
+      if (type === `hybride`) {
+        // Hexagon
+        const pts = [];
+        for (let i = 0; i < 6; i++) {
+          const a = (Math.PI / 3) * i - Math.PI / 6;
+          pts.push(`${Math.cos(a) * r * 1.08},${Math.sin(a) * r * 1.08}`);
+        }
+        return `M ${pts.join(` L `)} Z`;
+      }
+      // Circle (entreprise)
+      return d3.symbol().type(d3.symbolCircle).size(Math.PI * r * r)();
+    }
+
+    function applyLayoutForces(mode) {
+      if (!simulation) return;
+      const w = currentWidth;
+      const h = currentHeight;
+
+      gClusterLabels.selectAll(`text`).remove();
+
+      if (mode === `force`) {
+        simulation
+          .force(`x`, d3.forceX(w / 2).strength(0.06))
+          .force(`y`, d3.forceY(h / 2).strength(0.06))
+          .force(`charge`, d3.forceManyBody().strength(-520));
+      } else if (mode === `geopolitics`) {
+        const poleCenters = {
+          ouest: { x: w * 0.28, y: h * 0.48, title: `PÔLE OCCIDENTAL & ALLIÉS` },
+          chine: { x: w * 0.78, y: h * 0.36, title: `PÔLE CHINOIS` },
+          russie: { x: w * 0.74, y: h * 0.74, title: `THÉÂTRE RUSSIE / UKRAINE` },
+          hybride: { x: w * 0.50, y: h * 0.17, title: `SPHÈRE HYBRIDE & CIVILE` }
+        };
+        Object.values(poleCenters).forEach(p => {
+          gClusterLabels.append(`text`)
+            .attr(`class`, `cluster-label`)
+            .attr(`x`, p.x)
+            .attr(`y`, p.y - 80)
+            .attr(`text-anchor`, `middle`)
+            .text(p.title);
+        });
+        simulation
+          .force(`x`, d3.forceX(d => (poleCenters[d.pole] ? poleCenters[d.pole].x : w / 2)).strength(0.32))
+          .force(`y`, d3.forceY(d => (poleCenters[d.pole] ? poleCenters[d.pole].y : h / 2)).strength(0.32))
+          .force(`charge`, d3.forceManyBody().strength(-360));
+      } else if (mode === `valuechain`) {
+        const stageX = {
+          amont: { x: w * 0.18, title: `1. AMONT / EXTRACTION` },
+          raffinage: { x: w * 0.50, title: `2. RAFFINAGE & VERROUS` },
+          aval: { x: w * 0.82, title: `3. AVAL / DÉFENSE & ÉTATS` }
+        };
+        Object.values(stageX).forEach(s => {
+          gClusterLabels.append(`text`)
+            .attr(`class`, `cluster-label`)
+            .attr(`x`, s.x)
+            .attr(`y`, 32)
+            .attr(`text-anchor`, `middle`)
+            .text(s.title);
+        });
+        simulation
+          .force(`x`, d3.forceX(d => (stageX[d.stage] ? stageX[d.stage].x : w / 2)).strength(0.42))
+          .force(`y`, d3.forceY(h * 0.52).strength(0.12))
+          .force(`charge`, d3.forceManyBody().strength(-400));
+      }
+
+      if (appState.physicsRunning) {
+        simulation.alpha(0.85).restart();
+      } else {
+        // Compute quick static tick burst when paused
+        simulation.alpha(0.6);
+        for (let i = 0; i < 60; i++) simulation.tick();
+        tickGraph();
+      }
+    }
+
+    function computeCurvedEdgePath(d, weightedMap) {
+      const sx = d.source.x;
+      const sy = d.source.y;
+      const tx = d.target.x;
+      const ty = d.target.y;
+      const dx = tx - sx;
+      const dy = ty - sy;
+      const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+
+      const targetRadius = getNodeRadius(d.target, weightedMap) + 6;
+      const ux = dx / dist;
+      const uy = dy / dist;
+
+      // Shorten endpoint slightly so arrowhead sits cleanly outside target node
+      const endX = tx - ux * targetRadius;
+      const endY = ty - uy * targetRadius;
+
+      const mx = (sx + endX) / 2;
+      const my = (sy + endY) / 2;
+      const nx = -uy;
+      const ny = ux;
+      const offset = dist * (d.curveFactor || 0.16);
+
+      const cx = mx + nx * offset;
+      const cy = my + ny * offset;
+
+      return `M ${sx},${sy} Q ${cx},${cy} ${endX},${endY}`;
+    }
+
+    function renderGraph(filtered) {
+      const { activeNodes, activeLinks, weightedMap } = filtered;
+      const activeNodeIds = new Set(activeNodes.map(n => n.id));
+      const activeLinkIds = new Set(activeLinks.map(l => l.id));
+
+      // Determine focus neighborhood if a node or link is selected
+      const neighborIds = new Set();
+      if (appState.selectedNodeId && activeNodeIds.has(appState.selectedNodeId)) {
+        neighborIds.add(appState.selectedNodeId);
+        activeLinks.forEach(l => {
+          const sId = typeof l.source === `object` ? l.source.id : l.source;
+          const tId = typeof l.target === `object` ? l.target.id : l.target;
+          if (sId === appState.selectedNodeId) neighborIds.add(tId);
+          if (tId === appState.selectedNodeId) neighborIds.add(sId);
+        });
+      } else if (appState.selectedLinkId && activeLinkIds.has(appState.selectedLinkId)) {
+        const selL = linkById.get(appState.selectedLinkId);
+        if (selL) {
+          neighborIds.add(typeof selL.source === `object` ? selL.source.id : selL.source);
+          neighborIds.add(typeof selL.target === `object` ? selL.target.id : selL.target);
+        }
+      }
+      const hasFocus = neighborIds.size > 0;
+
+      // Bind Edges
+      const edgeGroups = gEdges.selectAll(`g.edge-group`)
+        .data(activeLinks, d => d.id);
+
+      edgeGroups.exit().remove();
+
+      const edgeEnter = edgeGroups.enter()
+        .append(`g`)
+        .attr(`class`, `edge-group`)
+        .on(`click`, function(event, d) {
+          event.stopPropagation();
+          selectLink(d.id);
+        })
+        .on(`mouseenter`, function(event, d) {
+          const s = typeof d.source === `object` ? d.source : nodeById.get(d.source);
+          const t = typeof d.target === `object` ? d.target : nodeById.get(d.target);
+          showHoverReadout(
+            `${s ? s.label : ``} → ${t ? t.label : ``}`,
+            `${RELATION_TYPES[d.type].label} · Intensité ${d.intensity}/5 · ${d.object}`
+          );
+        })
+        .on(`mouseleave`, hideHoverReadout);
+
+      edgeEnter.append(`path`).attr(`class`, `edge-path`);
+      edgeEnter.append(`path`).attr(`class`, `edge-hit`);
+
+      const edgeMerge = edgeEnter.merge(edgeGroups);
+      edgeMerge.select(`.edge-path`)
+        .attr(`stroke`, d => RELATION_TYPES[d.type].colorVar)
+        .attr(`stroke-width`, d => {
+          const base = 1 + d.intensity * 0.65;
+          return appState.selectedLinkId === d.id ? base + 1.8 : base;
+        })
+        .attr(`stroke-dasharray`, d => RELATION_TYPES[d.type].dashed ? `5 4` : null)
+        .attr(`marker-end`, d => `url(#arrow-${d.type})`)
+        .attr(`stroke-opacity`, d => {
+          if (!hasFocus) return 0.72;
+          if (appState.selectedLinkId) {
+            return appState.selectedLinkId === d.id ? 0.98 : 0.1;
+          }
+          const sId = typeof d.source === `object` ? d.source.id : d.source;
+          const tId = typeof d.target === `object` ? d.target.id : d.target;
+          return (sId === appState.selectedNodeId || tId === appState.selectedNodeId) ? 0.95 : 0.1;
+        });
+
+      // Bind Nodes
+      const nodeGroups = gNodes.selectAll(`g.node-group`)
+        .data(activeNodes, d => d.id);
+
+      nodeGroups.exit().remove();
+
+      const nodeEnter = nodeGroups.enter()
+        .append(`g`)
+        .attr(`class`, `node-group`)
+        .call(d3.drag()
+          .on(`start`, dragStarted)
+          .on(`drag`, dragged)
+          .on(`end`, dragEnded))
+        .on(`click`, function(event, d) {
+          event.stopPropagation();
+          selectNode(d.id);
+        })
+        .on(`mouseenter`, function(event, d) {
+          const deg = filtered.weightedMap.get(d.id) || 0;
+          showHoverReadout(
+            d.label,
+            `${ACTOR_TYPES[d.type].label} · Centralité pondérée : ${deg} · ${d.minerals.slice(0, 3).join(`, `)}`
+          );
+        })
+        .on(`mouseleave`, hideHoverReadout);
+
+      nodeEnter.append(`path`).attr(`class`, `node-halo`);
+      nodeEnter.append(`path`).attr(`class`, `node-shape`);
+      nodeEnter.append(`text`).attr(`class`, `node-label`);
+
+      const nodeMerge = nodeEnter.merge(nodeGroups);
+
+      nodeMerge
+        .style(`opacity`, d => {
+          if (!hasFocus) return 1;
+          return neighborIds.has(d.id) ? 1 : 0.16;
+        });
+
+      nodeMerge.select(`.node-halo`)
+        .attr(`d`, d => {
+          const r = getNodeRadius(d, weightedMap) + 5;
+          return nodeSymbolPath(d.type, r);
+        })
+        .attr(`fill`, `none`)
+        .attr(`stroke`, d => d.id === appState.selectedNodeId ? `var(--primary-container)` : `var(--on-surface)`)
+        .attr(`stroke-width`, d => d.id === appState.selectedNodeId ? 3 : 0)
+        .attr(`stroke-opacity`, d => d.id === appState.selectedNodeId ? 1 : 0);
+
+      nodeMerge.select(`.node-shape`)
+        .attr(`d`, d => nodeSymbolPath(d.type, getNodeRadius(d, weightedMap)))
+        .attr(`fill`, d => ACTOR_TYPES[d.type].colorVar)
+        .attr(`stroke`, `var(--surface-container-low)`)
+        .attr(`stroke-width`, 2);
+
+      nodeMerge.select(`.node-label`)
+        .attr(`dy`, d => getNodeRadius(d, weightedMap) + 14)
+        .attr(`text-anchor`, `middle`)
+        .attr(`font-size`, d => {
+          const r = getNodeRadius(d, weightedMap);
+          return r > 20 ? `12.5px` : `11px`;
+        })
+        .text(d => d.label);
+
+      // Keep simulation forces synced with active nodes/links
+      simulation.force(`collide`, d3.forceCollide().radius(d => getNodeRadius(d, weightedMap) + 18));
+      tickGraph(weightedMap);
+    }
+
+    function tickGraph(cachedWeightedMap) {
+      if (!gEdges || !gNodes) return;
+      const wMap = cachedWeightedMap || getFilteredData().weightedMap;
+
+      gEdges.selectAll(`g.edge-group`).each(function(d) {
+        const pathStr = computeCurvedEdgePath(d, wMap);
+        d3.select(this).select(`.edge-path`).attr(`d`, pathStr);
+        d3.select(this).select(`.edge-hit`).attr(`d`, pathStr);
+      });
+
+      gNodes.selectAll(`g.node-group`)
+        .attr(`transform`, d => `translate(${d.x},${d.y})`);
+    }
+
+    function dragStarted(event, d) {
+      if (!event.active && appState.physicsRunning) simulation.alphaTarget(0.3).restart();
+      d.fx = d.x;
+      d.fy = d.y;
+    }
+
+    function dragged(event, d) {
+      d.fx = event.x;
+      d.fy = event.y;
+      if (!appState.physicsRunning) {
+        d.x = event.x;
+        d.y = event.y;
+        tickGraph();
+      }
+    }
+
+    function dragEnded(event, d) {
+      if (!event.active && appState.physicsRunning) simulation.alphaTarget(0);
+      d.fx = null;
+      d.fy = null;
+    }
+
+    function showHoverReadout(title, sub) {
+      const box = document.getElementById(`hover-readout`);
+      const tEl = document.getElementById(`hover-readout-title`);
+      const sEl = document.getElementById(`hover-readout-sub`);
+      if (!box || !tEl || !sEl) return;
+      tEl.textContent = title;
+      sEl.textContent = sub;
+      box.classList.add(`is-visible`);
+    }
+
+    function hideHoverReadout() {
+      const box = document.getElementById(`hover-readout`);
+      if (box) box.classList.remove(`is-visible`);
+    }
+
+    // =========================================================================
+    // 7. INSPECTOR PANEL (DEFAULT HUB INDEX / NODE DOSSIER / LINK DOSSIER)
+    // =========================================================================
+    function renderInspector(filtered) {
+      const panel = document.getElementById(`inspector-panel`);
+      const selInd = document.getElementById(`selection-indicator`);
+      if (!panel) return;
+
+      const { activeNodes, activeLinks, degreeMap, weightedMap, criticalMap } = filtered;
+
+      if (appState.selectedNodeId && nodeById.has(appState.selectedNodeId)) {
+        const node = nodeById.get(appState.selectedNodeId);
+        const typeCfg = ACTOR_TYPES[node.type];
+        const deg = degreeMap.get(node.id) || 0;
+        const wScore = weightedMap.get(node.id) || 0;
+        const crit = criticalMap.get(node.id) || 0;
+
+        const connected = activeLinks.filter(l => {
+          const sId = typeof l.source === `object` ? l.source.id : l.source;
+          const tId = typeof l.target === `object` ? l.target.id : l.target;
+          return sId === node.id || tId === node.id;
+        }).sort((a, b) => b.intensity - a.intensity);
+
+        if (selInd) selInd.textContent = `Acteur sélectionné : ${node.label} (${connected.length} liens visibles)`;
+
+        panel.innerHTML = `
+          <div class="inspector-header">
+            <div>
+              <span class="tag-chip" style="background:color-mix(in srgb, ${typeCfg.colorVar} 14%, transparent); color:${typeCfg.colorVar};">${typeCfg.label}</span>
+              <h2 class="inspector-title">${node.label}</h2>
+            </div>
+            <button type="button" class="btn btn-secondary btn-compact" onclick="clearSelection()">Vue globale</button>
+          </div>
+
+          <div class="inspector-metrics">
+            <div class="mini-metric">
+              <div class="mini-metric-label">Liens actifs</div>
+              <div class="mini-metric-val">${deg}</div>
+            </div>
+            <div class="mini-metric">
+              <div class="mini-metric-label">Centralité</div>
+              <div class="mini-metric-val">${wScore} pts</div>
+            </div>
+            <div class="mini-metric">
+              <div class="mini-metric-label">Criticité ≥ 4</div>
+              <div class="mini-metric-val">${crit}</div>
+            </div>
+          </div>
+
+          <div class="chip-row">
+            ${node.minerals.map(m => `<span class="tag-chip is-neutral">${m}</span>`).join(``)}
+          </div>
+
+          <p class="inspector-prose"><strong>${node.summary}</strong></p>
+          <p class="inspector-prose">${node.dossier}</p>
+
+          <div>
+            <span class="field-label">Connexions directes (${connected.length})</span>
+            <div class="connection-list" style="margin-top:var(--space-xs);">
+              ${connected.length === 0 ? `<p class="inspector-prose">Aucun lien actif sous les filtres actuels.</p>` : connected.map(l => {
+                const sId = typeof l.source === `object` ? l.source.id : l.source;
+                const tId = typeof l.target === `object` ? l.target.id : l.target;
+                const isOut = sId === node.id;
+                const other = nodeById.get(isOut ? tId : sId);
+                const rel = RELATION_TYPES[l.type];
+                return `
+                  <button type="button" class="conn-item" onclick="selectNode('${other ? other.id : ``}')">
+                    <div class="conn-row-top">
+                      <span class="conn-target">${isOut ? `→` : `←`} ${other ? other.label : ``}</span>
+                      <span class="hub-score" style="color:${rel.colorVar};">${rel.shortLabel} · ${l.intensity}/5</span>
+                    </div>
+                    <span class="conn-desc">${l.object} — ${l.detail}</span>
+                  </button>
+                `;
+              }).join(``)}
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (appState.selectedLinkId && linkById.has(appState.selectedLinkId)) {
+        const l = linkById.get(appState.selectedLinkId);
+        const s = nodeById.get(typeof l.source === `object` ? l.source.id : l.source);
+        const t = nodeById.get(typeof l.target === `object` ? l.target.id : l.target);
+        const rel = RELATION_TYPES[l.type];
+
+        if (selInd) selInd.textContent = `Lien sélectionné : ${s ? s.label : ``} → ${t ? t.label : ``}`;
+
+        panel.innerHTML = `
+          <div class="inspector-header">
+            <div>
+              <span class="tag-chip" style="background:color-mix(in srgb, ${rel.colorVar} 14%, transparent); color:${rel.colorVar};">${rel.label}</span>
+              <h2 class="inspector-title">${s ? s.label : ``} → ${t ? t.label : ``}</h2>
+            </div>
+            <button type="button" class="btn btn-secondary btn-compact" onclick="clearSelection()">Vue globale</button>
+          </div>
+
+          <div class="inspector-metrics">
+            <div class="mini-metric">
+              <div class="mini-metric-label">Intensité</div>
+              <div class="mini-metric-val">${l.intensity} / 5</div>
+            </div>
+            <div class="mini-metric" style="grid-column: span 2;">
+              <div class="mini-metric-label">Objet / Substance</div>
+              <div class="mini-metric-val" style="font-size:0.95rem; font-family:var(--font-body);">${l.object}</div>
+            </div>
+          </div>
+
+          <p class="inspector-prose">${l.detail}</p>
+
+          <div class="chip-row">
+            ${s ? `<button type="button" class="btn btn-primary btn-compact" onclick="selectNode('${s.id}')">Inspecter ${s.label}</button>` : ``}
+            ${t ? `<button type="button" class="btn btn-secondary btn-compact" onclick="selectNode('${t.id}')">Inspecter ${t.label}</button>` : ``}
+          </div>
+        `;
+        return;
+      }
+
+      // Default Overview: Centrality Ranking & Reading Guide
+      if (selInd) selInd.textContent = `Aucune sélection · Affichage des pôles les plus centraux`;
+
+      const ranked = [...activeNodes]
+        .map(n => ({ node: n, w: weightedMap.get(n.id) || 0, deg: degreeMap.get(n.id) || 0 }))
+        .sort((a, b) => b.w - a.w)
+        .slice(0, 10);
+
+      const maxW = ranked.length > 0 ? Math.max(ranked[0].w, 1) : 1;
+
+      panel.innerHTML = `
+        <div class="inspector-header">
+          <div>
+            <span class="dossier-pill">FICHE D’INSPECTION</span>
+            <h2 class="inspector-title">Pôles centraux du réseau</h2>
+          </div>
+        </div>
+        <p class="inspector-prose">Sélectionnez un nœud ou une courbe sur le graphe (ou ci-dessous) pour ouvrir son dossier stratégique, ses vulnérabilités et ses liens directs.</p>
+        <div class="hub-list">
+          ${ranked.length === 0 ? `<p class="inspector-prose">Aucun acteur ne correspond aux filtres actifs.</p>` : ranked.map((item, idx) => {
+            const cfg = ACTOR_TYPES[item.node.type];
+            const pct = Math.round((item.w / maxW) * 100);
+            return `
+              <button type="button" class="hub-item" onclick="selectNode('${item.node.id}')">
+                <div class="hub-row-top">
+                  <span class="hub-name"><span class="index-num">${String(idx + 1).padStart(2, `0`)}</span> ${item.node.label}</span>
+                  <span class="hub-score">${item.w} pts · ${item.deg} liens</span>
+                </div>
+                <div class="hub-bar-track">
+                  <div class="hub-bar-fill" style="width:${pct}%; background:${cfg.colorVar};"></div>
+                </div>
+              </button>
+            `;
+          }).join(``)}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. KPI & ANALYTICS CHARTS (D3 SVG)
+    // =========================================================================
+    function updateKPIs(filtered) {
+      const { activeNodes, activeLinks, weightedMap } = filtered;
+      const kpiNodes = document.getElementById(`kpi-nodes`);
+      const kpiEdges = document.getElementById(`kpi-edges`);
+      const kpiEdgesSub = document.getElementById(`kpi-edges-sub`);
+      const kpiCrit = document.getElementById(`kpi-critical`);
+      const kpiCritSub = document.getElementById(`kpi-critical-sub`);
+      const kpiHub = document.getElementById(`kpi-top-hub`);
+      const kpiHubSub = document.getElementById(`kpi-top-sub`);
+
+      if (kpiNodes) kpiNodes.textContent = `${activeNodes.length} / ${NODES_DATA.length}`;
+      if (kpiEdges) kpiEdges.textContent = `${activeLinks.length} / ${LINKS_DATA.length}`;
+
+      const avgInt = activeLinks.length > 0
+        ? (activeLinks.reduce((acc, l) => acc + l.intensity, 0) / activeLinks.length).toFixed(1).replace(`.`, `,`)
+        : `0,0`;
+      if (kpiEdgesSub) kpiEdgesSub.textContent = `Intensité moyenne : ${avgInt} / 5`;
+
+      const critCount = activeLinks.filter(l => l.intensity >= 4).length;
+      const critPct = activeLinks.length > 0 ? Math.round((critCount / activeLinks.length) * 100) : 0;
+      if (kpiCrit) kpiCrit.textContent = `${critCount}`;
+      if (kpiCritSub) kpiCritSub.textContent = `${critPct} % des liens actifs à risque élevé`;
+
+      let topNode = null;
+      let topScore = -1;
+      activeNodes.forEach(n => {
+        const s = weightedMap.get(n.id) || 0;
+        if (s > topScore) {
+          topScore = s;
+          topNode = n;
+        }
+      });
+      if (kpiHub) kpiHub.textContent = topNode ? topNode.label.split(` (`)[0] : `—`;
+      if (kpiHubSub) kpiHubSub.textContent = topNode ? `Score pondéré : ${topScore} pts` : `Aucun acteur actif`;
+    }
+
+    function renderCentralityChart(filtered) {
+      const container = document.getElementById(`centrality-chart`);
+      if (!container) return;
+      container.innerHTML = ``;
+
+      const data = [...filtered.activeNodes]
+        .map(n => ({
+          id: n.id,
+          label: n.label,
+          type: n.type,
+          score: filtered.weightedMap.get(n.id) || 0
+        }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 10);
+
+      if (data.length === 0) {
+        container.innerHTML = `<p class="inspector-prose" style="padding:var(--space-md);">Aucune donnée active pour le classement.</p>`;
+        return;
+      }
+
+      const width = Math.max(container.clientWidth || 500, 320);
+      const height = 310;
+      const margin = { top: 10, right: 44, bottom: 24, left: 175 };
+
+      const svg = d3.select(container)
+        .append(`svg`)
+        .attr(`viewBox`, `0 0 ${width} ${height}`)
+        .style(`width`, `100%`)
+        .style(`height`, `${height}px`);
+
+      const x = d3.scaleLinear()
+        .domain([0, d3.max(data, d => d.score) || 10])
+        .range([margin.left, width - margin.right]);
+
+      const y = d3.scaleBand()
+        .domain(data.map(d => d.id))
+        .range([margin.top, height - margin.bottom])
+        .padding(0.28);
+
+      // Gridlines
+      svg.append(`g`)
+        .selectAll(`line`)
+        .data(x.ticks(5))
+        .join(`line`)
+        .attr(`x1`, d => x(d))
+        .attr(`x2`, d => x(d))
+        .attr(`y1`, margin.top)
+        .attr(`y2`, height - margin.bottom)
+        .attr(`stroke`, `var(--outline-variant)`)
+        .attr(`stroke-dasharray`, `2 2`);
+
+      // Bars
+      svg.selectAll(`rect.bar`)
+        .data(data)
+        .join(`rect`)
+        .attr(`class`, `bar`)
+        .attr(`x`, margin.left)
+        .attr(`y`, d => y(d.id))
+        .attr(`width`, d => Math.max(2, x(d.score) - margin.left))
+        .attr(`height`, y.bandwidth())
+        .attr(`rx`, 2)
+        .attr(`fill`, d => ACTOR_TYPES[d.type].colorVar)
+        .style(`cursor`, `pointer`)
+        .on(`click`, (event, d) => selectNode(d.id));
+
+      // Labels
+      svg.selectAll(`text.y-label`)
+        .data(data)
+        .join(`text`)
+        .attr(`class`, `y-label`)
+        .attr(`x`, margin.left - 8)
+        .attr(`y`, d => y(d.id) + y.bandwidth() / 2 + 4)
+        .attr(`text-anchor`, `end`)
+        .attr(`font-family`, `var(--font-body)`)
+        .attr(`font-size`, `12px`)
+        .attr(`font-weight`, `600`)
+        .attr(`fill`, `var(--on-surface)`)
+        .style(`cursor`, `pointer`)
+        .text(d => d.label.length > 23 ? `${d.label.slice(0, 22)}…` : d.label)
+        .on(`click`, (event, d) => selectNode(d.id));
+
+      // Values
+      svg.selectAll(`text.val-label`)
+        .data(data)
+        .join(`text`)
+        .attr(`x`, d => x(d.score) + 6)
+        .attr(`y`, d => y(d.id) + y.bandwidth() / 2 + 4)
+        .attr(`font-family`, `var(--font-label)`)
+        .attr(`font-size`, `11px`)
+        .attr(`font-weight`, `600`)
+        .attr(`fill`, `var(--on-surface-variant)`)
+        .text(d => `${d.score}`);
+    }
+
+    function renderRelationChart(filtered) {
+      const container = document.getElementById(`relation-chart`);
+      if (!container) return;
+      container.innerHTML = ``;
+
+      const rows = Object.entries(RELATION_TYPES).map(([key, cfg]) => {
+        const subset = filtered.activeLinks.filter(l => l.type === key);
+        return {
+          key,
+          label: cfg.shortLabel,
+          colorVar: cfg.colorVar,
+          low: subset.filter(l => l.intensity <= 2).length,
+          mid: subset.filter(l => l.intensity === 3).length,
+          high: subset.filter(l => l.intensity >= 4).length,
+          total: subset.length
+        };
+      });
+
+      const width = Math.max(container.clientWidth || 500, 320);
+      const height = 310;
+      const margin = { top: 28, right: 20, bottom: 38, left: 38 };
+
+      const svg = d3.select(container)
+        .append(`svg`)
+        .attr(`viewBox`, `0 0 ${width} ${height}`)
+        .style(`width`, `100%`)
+        .style(`height`, `${height}px`);
+
+      const x = d3.scaleBand()
+        .domain(rows.map(r => r.label))
+        .range([margin.left, width - margin.right])
+        .padding(0.32);
+
+      const maxTotal = Math.max(d3.max(rows, r => r.total) || 1, 4);
+      const y = d3.scaleLinear()
+        .domain([0, maxTotal + 1])
+        .range([height - margin.bottom, margin.top]);
+
+      // Horizontal gridlines
+      svg.append(`g`)
+        .selectAll(`line`)
+        .data(y.ticks(5))
+        .join(`line`)
+        .attr(`x1`, margin.left)
+        .attr(`x2`, width - margin.right)
+        .attr(`y1`, d => y(d))
+        .attr(`y2`, d => y(d))
+        .attr(`stroke`, `var(--outline-variant)`);
+
+      // Y ticks
+      svg.append(`g`)
+        .selectAll(`text`)
+        .data(y.ticks(5))
+        .join(`text`)
+        .attr(`x`, margin.left - 8)
+        .attr(`y`, d => y(d) + 4)
+        .attr(`text-anchor`, `end`)
+        .attr(`font-family`, `var(--font-label)`)
+        .attr(`font-size`, `11px`)
+        .attr(`fill`, `var(--on-surface-variant)`)
+        .text(d => d);
+
+      // Bars stacked: high (solid colorVar), mid (60% opacity), low (25% opacity)
+      rows.forEach(r => {
+        const bx = x(r.label);
+        const bw = x.bandwidth();
+
+        // High (4-5)
+        if (r.high > 0) {
+          svg.append(`rect`)
+            .attr(`x`, bx)
+            .attr(`y`, y(r.high))
+            .attr(`width`, bw)
+            .attr(`height`, y(0) - y(r.high))
+            .attr(`fill`, r.colorVar)
+            .attr(`rx`, 2);
+        }
+        // Mid (3)
+        if (r.mid > 0) {
+          svg.append(`rect`)
+            .attr(`x`, bx)
+            .attr(`y`, y(r.high + r.mid))
+            .attr(`width`, bw)
+            .attr(`height`, y(r.high) - y(r.high + r.mid))
+            .attr(`fill`, r.colorVar)
+            .attr(`fill-opacity`, 0.52);
+        }
+        // Low (1-2)
+        if (r.low > 0) {
+          svg.append(`rect`)
+            .attr(`x`, bx)
+            .attr(`y`, y(r.total))
+            .attr(`width`, bw)
+            .attr(`height`, y(r.high + r.mid) - y(r.total))
+            .attr(`fill`, r.colorVar)
+            .attr(`fill-opacity`, 0.22);
+        }
+
+        // Count above bar
+        svg.append(`text`)
+          .attr(`x`, bx + bw / 2)
+          .attr(`y`, y(r.total) - 6)
+          .attr(`text-anchor`, `middle`)
+          .attr(`font-family`, `var(--font-label)`)
+          .attr(`font-size`, `11px`)
+          .attr(`font-weight`, `600`)
+          .attr(`fill`, `var(--on-surface)`)
+          .text(r.total);
+
+        // X label
+        svg.append(`text`)
+          .attr(`x`, bx + bw / 2)
+          .attr(`y`, height - 14)
+          .attr(`text-anchor`, `middle`)
+          .attr(`font-family`, `var(--font-label)`)
+          .attr(`font-size`, `10.5px`)
+          .attr(`fill`, `var(--on-surface-variant)`)
+          .text(r.label);
+      });
+
+      // Legend at top
+      const legendItems = [
+        { label: `Critique (4–5)`, opacity: 1 },
+        { label: `Élevée (3)`, opacity: 0.52 },
+        { label: `Modérée (1–2)`, opacity: 0.22 }
+      ];
+      let lx = margin.left;
+      legendItems.forEach(item => {
+        svg.append(`rect`)
+          .attr(`x`, lx)
+          .attr(`y`, 6)
+          .attr(`width`, 10)
+          .attr(`height`, 10)
+          .attr(`rx`, 2)
+          .attr(`fill`, `var(--on-surface)`)
+          .attr(`fill-opacity`, item.opacity);
+        svg.append(`text`)
+          .attr(`x`, lx + 14)
+          .attr(`y`, 15)
+          .attr(`font-family`, `var(--font-label)`)
+          .attr(`font-size`, `10.5px`)
+          .attr(`fill`, `var(--on-surface-variant)`)
+          .text(item.label);
+        lx += 108;
+      });
+    }
+
+    // =========================================================================
+    // 9. SORTABLE INTERACTION TABLE
+    // =========================================================================
+    function renderTable(filtered) {
+      const tbody = document.getElementById(`links-table-body`);
+      const countMeta = document.getElementById(`table-count-meta`);
+      if (!tbody) return;
+
+      const sorted = [...filtered.activeLinks].sort((a, b) => {
+        const dir = appState.sortDir === `asc` ? 1 : -1;
+        if (appState.sortCol === `intensity`) {
+          return (a.intensity - b.intensity) * dir;
+        }
+        const getVal = (l) => {
+          if (appState.sortCol === `source`) {
+            const n = nodeById.get(typeof l.source === `object` ? l.source.id : l.source);
+            return n ? n.label : ``;
+          }
+          if (appState.sortCol === `target`) {
+            const n = nodeById.get(typeof l.target === `object` ? l.target.id : l.target);
+            return n ? n.label : ``;
+          }
+          return RELATION_TYPES[l.type].shortLabel;
+        };
+        return getVal(a).localeCompare(getVal(b), `fr`) * dir;
+      });
+
+      if (countMeta) countMeta.textContent = `${sorted.length} LIGNES AFFICHÉES`;
+
+      if (sorted.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="padding:var(--space-lg); text-align:center; color:var(--on-surface-variant);">Aucune interaction ne correspond aux filtres sélectionnés. Réinitialisez les filtres pour afficher l’ensemble du réseau.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = sorted.map(l => {
+        const s = nodeById.get(typeof l.source === `object` ? l.source.id : l.source);
+        const t = nodeById.get(typeof l.target === `object` ? l.target.id : l.target);
+        const rel = RELATION_TYPES[l.type];
+        const isSel = appState.selectedLinkId === l.id;
+        return `
+          <tr class="${isSel ? `is-selected` : ``}" onclick="selectLink('${l.id}')">
+            <td><strong>${s ? s.label : ``}</strong></td>
+            <td><span class="tag-chip" style="background:color-mix(in srgb, ${rel.colorVar} 14%, transparent); color:${rel.colorVar};">${rel.shortLabel}</span></td>
+            <td><strong>${t ? t.label : ``}</strong></td>
+            <td class="num-cell">${l.intensity} / 5</td>
+            <td>${l.object}</td>
+            <td style="color:var(--on-surface-variant);">${l.detail}</td>
+          </tr>
+        `;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // 10. ORCHESTRATION & EVENT HANDLERS (HOISTED FUNCTIONS)
+    // =========================================================================
+    function updateAllViews() {
+      const filtered = getFilteredData();
+      updateKPIs(filtered);
+      renderGraph(filtered);
+      renderInspector(filtered);
+      renderCentralityChart(filtered);
+      renderRelationChart(filtered);
+      renderTable(filtered);
+    }
+
+    function toggleActorFilter(key) {
+      if (appState.activeActorTypes.has(key)) {
+        if (appState.activeActorTypes.size > 1) appState.activeActorTypes.delete(key);
+      } else {
+        appState.activeActorTypes.add(key);
+      }
+      renderFilterChips();
+      updateAllViews();
+    }
+
+    function toggleRelationFilter(key) {
+      if (appState.activeRelationTypes.has(key)) {
+        if (appState.activeRelationTypes.size > 1) appState.activeRelationTypes.delete(key);
+      } else {
+        appState.activeRelationTypes.add(key);
+      }
+      renderFilterChips();
+      updateAllViews();
+    }
+
+    function handleSearchInput(val) {
+      appState.searchQuery = val;
+      updateAllViews();
+    }
+
+    function handleIntensityChange(val) {
+      const parsed = parseInt(val, 10) || 1;
+      appState.minIntensity = parsed;
+      const readout = document.getElementById(`intensity-readout`);
+      if (readout) readout.textContent = `${parsed}/5`;
+      updateAllViews();
+    }
+
+    function handleLayoutChange(mode) {
+      appState.layoutMode = mode;
+      applyLayoutForces(mode);
+    }
+
+    function applyScenario(key) {
+      appState.scenario = key;
+      appState.selectedNodeId = null;
+      appState.selectedLinkId = null;
+
+      document.querySelectorAll(`.scenario-btn`).forEach(btn => {
+        btn.classList.toggle(`is-active`, btn.dataset.scenario === key);
+      });
+
+      const noteEl = document.getElementById(`scenario-note`);
+      const scen = SCENARIOS[key];
+      if (noteEl) {
+        if (key === `none` || !scen) {
+          noteEl.hidden = true;
+          noteEl.innerHTML = ``;
+        } else {
+          noteEl.hidden = false;
+          noteEl.innerHTML = `<strong>${scen.title} :</strong> ${scen.text}`;
+        }
+      }
+      updateAllViews();
+      setTimeout(fitGraph, 120);
+    }
+
+    function selectNode(nodeId) {
+      if (!nodeId || !nodeById.has(nodeId)) return;
+      appState.selectedNodeId = nodeId;
+      appState.selectedLinkId = null;
+      updateAllViews();
+    }
+
+    function selectLink(linkId) {
+      if (!linkId || !linkById.has(linkId)) return;
+      appState.selectedLinkId = linkId;
+      appState.selectedNodeId = null;
+      updateAllViews();
+    }
+
+    function clearSelection() {
+      appState.selectedNodeId = null;
+      appState.selectedLinkId = null;
+      updateAllViews();
+    }
+
+    function resetAllFilters() {
+      appState.activeActorTypes = new Set(Object.keys(ACTOR_TYPES));
+      appState.activeRelationTypes = new Set(Object.keys(RELATION_TYPES));
+      appState.minIntensity = 1;
+      appState.searchQuery = ``;
+      appState.selectedNodeId = null;
+      appState.selectedLinkId = null;
+      appState.scenario = `none`;
+      appState.layoutMode = `force`;
+
+      const searchEl = document.getElementById(`search-actor`);
+      if (searchEl) searchEl.value = ``;
+      const rangeEl = document.getElementById(`min-intensity`);
+      if (rangeEl) rangeEl.value = `1`;
+      const readoutEl = document.getElementById(`intensity-readout`);
+      if (readoutEl) readoutEl.textContent = `1/5`;
+      const layoutEl = document.getElementById(`layout-mode`);
+      if (layoutEl) layoutEl.value = `force`;
+
+      applyScenario(`none`);
+      renderFilterChips();
+      applyLayoutForces(`force`);
+      updateAllViews();
+      setTimeout(fitGraph, 200);
+    }
+
+    function zoomGraph(factor) {
+      if (!svgEl || !zoomBehavior) return;
+      svgEl.transition().duration(200).call(zoomBehavior.scaleBy, factor);
+    }
+
+    function fitGraph() {
+      if (!svgEl || !zoomBehavior || !gRoot) return;
+      const filtered = getFilteredData();
+      const nodes = filtered.activeNodes;
+      if (nodes.length === 0) return;
+
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      nodes.forEach(d => {
+        if (d.x < minX) minX = d.x;
+        if (d.y < minY) minY = d.y;
+        if (d.x > maxX) maxX = d.x;
+        if (d.y > maxY) maxY = d.y;
+      });
+
+      const pad = 68;
+      const bw = Math.max(maxX - minX + pad * 2, 180);
+      const bh = Math.max(maxY - minY + pad * 2, 180);
+      const scale = Math.min(1.35, Math.max(0.45, Math.min(currentWidth / bw, currentHeight / bh)));
+      const tx = currentWidth / 2 - ((minX + maxX) / 2) * scale;
+      const ty = currentHeight / 2 - ((minY + maxY) / 2) * scale;
+
+      svgEl.transition().duration(320).call(
+        zoomBehavior.transform,
+        d3.zoomIdentity.translate(tx, ty).scale(scale)
+      );
+    }
+
+    function togglePhysics() {
+      appState.physicsRunning = !appState.physicsRunning;
+      const btn = document.getElementById(`physics-toggle-btn`);
+      if (btn) btn.textContent = appState.physicsRunning ? `Figer la simulation` : `Relancer la simulation`;
+      if (simulation) {
+        if (appState.physicsRunning) {
+          simulation.alpha(0.35).restart();
+        } else {
+          simulation.stop();
+        }
+      }
+    }
+
+    function sortTable(col) {
+      if (appState.sortCol === col) {
+        appState.sortDir = appState.sortDir === `asc` ? `desc` : `asc`;
+      } else {
+        appState.sortCol = col;
+        appState.sortDir = col === `intensity` ? `desc` : `asc`;
+      }
+      renderTable(getFilteredData());
+    }
+
+    // Boot
+    document.addEventListener(`DOMContentLoaded`, function() {
+      renderFilterChips();
+      initGraph();
+    });
+  </script>
+</body>
+</html>

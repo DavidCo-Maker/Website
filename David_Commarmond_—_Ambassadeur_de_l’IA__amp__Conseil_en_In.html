@@ -1,0 +1,2190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="charter">
+  <title>David Commarmond — Ambassadeur de l’IA &amp; Conseil en Intelligence Économique</title>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@100..900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Charter palette */
+      --background: #f7f4ec;
+      --surface-container-low: #fffdf8;
+      --surface-container: #ece5d4;
+      --surface-container-high: #e3dac4;
+
+      --on-surface: #1c1f26;
+      --on-surface-variant: #4f5360;
+
+      --outline: #b08d57;
+      --outline-variant: #d9cfb8;
+
+      --primary: #14213d;
+      --on-primary: #f7f4ec;
+      --primary-container: #e3e6ee;
+      --on-primary-container: #14213d;
+      --secondary: #2d5a4a;
+      --tertiary: #7a5c2a;
+      --error: #9b2c2c;
+      --on-error: #f7f4ec;
+
+      /* Data series */
+      --data-1: #14213d;
+      --data-2: #7a5c2a;
+      --data-3: #2d5a4a;
+      --data-4: #5b7aa0;
+      --data-context: #c2bba9;
+
+      /* Fonts */
+      --font-headline: 'Libre Caslon Text', serif;
+      --font-body: 'Inter', sans-serif;
+      --font-label: 'Inter', sans-serif;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.125rem;
+      --rounded-full: 0.125rem;
+
+      /* Style effects */
+      --brass-rule: 2px solid var(--outline);
+      --brass-rule-thin: 1px solid var(--outline);
+      --hairline: 1px solid var(--outline-variant);
+      --leaf-underline: 0 1px 0 var(--outline-variant);
+      --navy-brass-text: color-mix(in srgb, var(--outline) 75%, var(--on-primary));
+      --navy-lede-text: color-mix(in srgb, var(--on-primary) 82%, var(--primary));
+      --navy-panel-bg: color-mix(in srgb, var(--on-primary) 6%, var(--primary));
+      --navy-border: color-mix(in srgb, var(--outline) 55%, var(--primary));
+      --positive-bg: color-mix(in srgb, var(--secondary) 10%, var(--surface-container-low));
+      --error-bg: color-mix(in srgb, var(--error) 8%, var(--surface-container-low));
+
+      /* 3. Shared tokens */
+      --positive: #2d5a4a;
+      --warning: #7a5c2a;
+      --focus: #14213d;
+
+      /* Narrative type scale */
+      --display-size: clamp(2.15rem, 1.35rem + 2.8vw, 3.35rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.5vw, 2.25rem);
+      --subhead-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.1vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    .container-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding-left: var(--space-lg);
+      padding-right: var(--space-lg);
+    }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .title-band :focus-visible {
+      outline: 2px solid var(--on-primary);
+      outline-offset: 2px;
+    }
+
+    /* Top Institutional Navigation Bar */
+    .top-nav {
+      background-color: var(--primary);
+      border-bottom: 1px solid var(--navy-border);
+      padding: var(--space-md) 0;
+    }
+    .top-nav-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+    .brand-mark {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--navy-brass-text);
+    }
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md) var(--space-lg);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .nav-links a {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-primary);
+      text-decoration: none;
+      padding-bottom: var(--space-xs);
+      border-bottom: 2px solid transparent;
+      transition: border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .nav-links a:hover {
+      border-bottom-color: var(--outline);
+      color: var(--navy-brass-text);
+    }
+
+    /* 1. Navy Title Band (Charter Treatment #1 & #2) */
+    .title-band {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      padding: var(--space-2xl) 0 var(--space-2xl);
+      border-bottom: 3px solid var(--outline);
+    }
+    .hero-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.9fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .hero-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--navy-brass-text);
+      margin: 0 0 var(--space-md) 0;
+      display: inline-block;
+      border: 1px solid var(--navy-border);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .title-band h1 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--display-size);
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      color: var(--on-primary);
+      margin: 0 0 var(--space-md) 0;
+      padding-bottom: var(--space-md);
+      border-bottom: var(--brass-rule-thin);
+    }
+    .title-band .lede {
+      font-size: var(--subhead-size);
+      line-height: 1.5;
+      color: var(--navy-lede-text);
+      max-width: 60ch;
+      margin: 0 0 var(--space-xl) 0;
+      font-weight: 400;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: center;
+    }
+    .hero-brief {
+      background-color: var(--navy-panel-bg);
+      border: 1px solid var(--navy-border);
+      border-top: var(--brass-rule);
+      padding: var(--space-lg);
+      border-radius: var(--rounded);
+    }
+    .hero-brief-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--navy-brass-text);
+      margin: 0 0 var(--space-md) 0;
+    }
+    .hero-brief-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-md);
+    }
+    .hero-brief-list li {
+      border-top: 1px solid var(--navy-border);
+      padding-top: var(--space-sm);
+    }
+    .hero-brief-list li:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+    .hero-brief-label {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--navy-brass-text);
+      margin-bottom: var(--space-xs);
+    }
+    .hero-brief-text {
+      display: block;
+      font-size: 0.9375rem;
+      color: var(--on-primary);
+      line-height: 1.45;
+    }
+
+    /* Buttons (Charter 2px corners) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      padding: var(--space-sm) var(--space-lg);
+      min-height: 44px;
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background-color: var(--on-surface);
+      border-color: var(--on-surface);
+    }
+    .btn-on-navy {
+      background-color: var(--on-primary);
+      color: var(--primary);
+      border-color: var(--on-primary);
+      font-weight: 600;
+    }
+    .btn-on-navy:hover {
+      background-color: var(--surface-container);
+      border-color: var(--surface-container);
+    }
+    .btn-outline-on-navy {
+      background-color: transparent;
+      color: var(--on-primary);
+      border-color: var(--navy-brass-text);
+    }
+    .btn-outline-on-navy:hover {
+      background-color: var(--navy-panel-bg);
+      border-color: var(--on-primary);
+    }
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover {
+      background-color: var(--primary-container);
+    }
+
+    /* Key Figures Row (Charter Treatment #3 & #4) */
+    .figures-band {
+      background-color: var(--background);
+      border-bottom: var(--hairline);
+      padding: var(--space-xl) 0;
+    }
+    .figures-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .figure-card {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+    }
+    .figure-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .figure-value {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: clamp(1.85rem, 1.4rem + 1.4vw, 2.5rem);
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums lining-nums;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .figure-delta {
+      font-size: 0.875rem;
+      color: var(--tertiary);
+      font-weight: 600;
+      margin: var(--space-xs) 0 0 0;
+    }
+
+    /* Section Headers (Charter Treatment #5) */
+    .section-block {
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .section-head {
+      border-top: var(--brass-rule);
+      padding-top: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-md);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+    }
+    .section-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .section-head h2 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: var(--headline-size);
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+      color: var(--on-surface);
+      margin: 0;
+      max-width: 34ch;
+    }
+    .section-intro {
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    /* Tags (squared brass stamp, no pills) */
+    .stamp-tag {
+      display: inline-block;
+      border: 1px solid var(--outline);
+      background-color: transparent;
+      color: var(--tertiary);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+    }
+    .stamp-tag-green {
+      border-color: var(--secondary);
+      color: var(--secondary);
+    }
+
+    /* Section 1: 3 Pillars + Interactive Engagement Schedule */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .pillar-card {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      text-align: left;
+      cursor: pointer;
+      border-left: 1px solid transparent;
+      border-right: 1px solid transparent;
+      border-bottom: 1px solid var(--outline-variant);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+      font-family: inherit;
+    }
+    .pillar-card:hover {
+      background-color: var(--surface-container);
+      transform: translateY(-2px);
+    }
+    .pillar-card.is-active {
+      background-color: var(--primary-container);
+      border-top-color: var(--primary);
+      border-left-color: var(--outline-variant);
+      border-right-color: var(--outline-variant);
+    }
+    .pillar-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--tertiary);
+    }
+    .pillar-card.is-active .pillar-num {
+      color: var(--primary);
+    }
+    .pillar-card h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: var(--subhead-size);
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .pillar-card p {
+      font-size: 0.95rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.55;
+    }
+    .pillar-cta-hint {
+      margin-top: auto;
+      padding-top: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    /* Interactive Engagement Panel */
+    .engagement-panel {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      padding: var(--space-lg);
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .mode-switch {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .mode-btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      border: 1px solid var(--primary);
+      background-color: transparent;
+      color: var(--primary);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .mode-btn:hover {
+      background-color: var(--primary-container);
+    }
+    .mode-btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .engagement-detail h3 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: 1.5rem;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .engagement-detail p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 62ch;
+      color: var(--on-surface);
+    }
+    .engagement-meta-grid {
+      background-color: var(--background);
+      border: var(--hairline);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-md);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xs);
+      font-size: 0.9rem;
+    }
+    .meta-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .meta-key {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      font-weight: 600;
+    }
+    .meta-val {
+      font-weight: 600;
+      color: var(--on-surface);
+      text-align: right;
+    }
+
+    /* Section 2: Data & Method (Chart.js + 5-Phase Stepper + Role Tooling) */
+    .analytics-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .chart-panel {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      padding: var(--space-lg);
+    }
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--hairline);
+    }
+    .chart-header h3 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: 1.3rem;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .chart-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      min-height: 310px;
+      width: 100%;
+    }
+    .source-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: var(--space-md) 0 0 0;
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+
+    /* 5-Phase Stepper */
+    .stepper-panel {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      padding: var(--space-lg);
+    }
+    .stepper-panel h3 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: 1.3rem;
+      margin: 0 0 var(--space-md) 0;
+    }
+    .phase-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: var(--space-xs);
+      margin-bottom: var(--space-md);
+    }
+    .phase-btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: var(--space-sm) var(--space-xs);
+      min-height: 44px;
+      border: var(--hairline);
+      background-color: var(--background);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-align: center;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .phase-btn:hover {
+      background-color: var(--surface-container);
+    }
+    .phase-btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .phase-content {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+    }
+    .phase-content h4 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.125rem;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--primary);
+    }
+    .phase-content p {
+      margin: 0 0 var(--space-md) 0;
+      font-size: 0.95rem;
+    }
+    .week-schedule {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--outline);
+      font-size: 0.9rem;
+    }
+
+    /* Role & Company Size Matrix */
+    .matrix-panel {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      padding: var(--space-lg);
+    }
+    .matrix-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      margin-bottom: var(--space-md);
+      padding-bottom: var(--space-md);
+      border-bottom: var(--hairline);
+    }
+    .role-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .role-btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      border: var(--hairline);
+      background-color: var(--background);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .role-btn:hover {
+      background-color: var(--surface-container);
+    }
+    .role-btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .role-output {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .role-metric {
+      border-left: 2px solid var(--outline);
+      padding-left: var(--space-md);
+    }
+    .role-metric-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .role-metric-val {
+      font-family: var(--font-headline);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .role-metric-sub {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: var(--space-xs) 0 0 0;
+    }
+
+    /* Section 3: Parcours & Rational */
+    .parcours-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .timeline-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .timeline-item {
+      border-left: 2px solid var(--outline);
+      padding-left: var(--space-lg);
+    }
+    .timeline-period {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-xs) 0;
+    }
+    .timeline-item h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.2rem;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .timeline-org {
+      font-weight: 600;
+      color: var(--primary);
+      margin: 0 0 var(--space-sm) 0;
+      font-size: 0.9375rem;
+    }
+    .timeline-item ul {
+      margin: 0;
+      padding-left: var(--space-lg);
+      color: var(--on-surface-variant);
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* Charter Table */
+    .charter-table-wrap {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      overflow-x: auto;
+    }
+    .charter-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9375rem;
+    }
+    .charter-table thead th {
+      background-color: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--brass-rule-thin);
+    }
+    .charter-table tbody td {
+      padding: var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    .charter-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .num-col {
+      text-align: right;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Section 4: Dossier & Publications + Real Estate Case Study */
+    .publications-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .whitepaper-card {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .whitepaper-card h3 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: 1.5rem;
+      margin: 0;
+      line-height: 1.2;
+    }
+    .chapter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .chapter-btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 44px;
+      border: var(--hairline);
+      background-color: var(--background);
+      color: var(--on-surface);
+      border-radius: var(--rounded);
+      cursor: pointer;
+    }
+    .chapter-btn.is-active {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .chapter-excerpt {
+      background-color: var(--surface-container);
+      padding: var(--space-md);
+      border-left: 3px solid var(--primary);
+      font-size: 0.9375rem;
+    }
+
+    .immo-card {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .immo-card h3 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: 1.5rem;
+      margin: 0;
+    }
+    .immo-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .immo-col {
+      padding: var(--space-md);
+      border: var(--hairline);
+      background-color: var(--background);
+    }
+    .immo-col-after {
+      background-color: var(--positive-bg);
+      border-color: var(--secondary);
+    }
+    .immo-col h4 {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface-variant);
+    }
+    .immo-col-after h4 {
+      color: var(--secondary);
+    }
+    .immo-col ul {
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.92rem;
+    }
+
+    /* Section 5: Académie de l'IE & Réseau */
+    .network-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+    }
+    .network-card {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .network-card h3 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.15rem;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .network-card p {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+    }
+
+    details.sources-drawer {
+      background-color: var(--surface-container);
+      border-top: var(--brass-rule-thin);
+      padding: var(--space-md) var(--space-lg);
+    }
+    details.sources-drawer summary {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+    }
+    .sources-list {
+      margin: var(--space-md) 0 0 0;
+      padding-left: var(--space-lg);
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Section 6: Contact & Footer */
+    .contact-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .contact-form-card {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      padding: var(--space-lg);
+    }
+    .form-grid {
+      display: grid;
+      gap: var(--space-md);
+    }
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface);
+    }
+    .field-input, .field-select, .field-textarea {
+      width: 100%;
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--on-surface);
+      background-color: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
+    .field-textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      border-color: var(--primary);
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
+    }
+    .form-feedback {
+      padding: var(--space-md);
+      border-radius: var(--rounded);
+      font-size: 0.9375rem;
+      display: none;
+    }
+    .form-feedback.is-error {
+      display: block;
+      background-color: var(--error-bg);
+      border-left: 3px solid var(--error);
+      color: var(--error);
+    }
+    .form-feedback.is-success {
+      display: block;
+      background-color: var(--positive-bg);
+      border-left: 3px solid var(--secondary);
+      color: var(--secondary);
+    }
+
+    .contact-aside {
+      background-color: var(--surface-container);
+      border-top: var(--brass-rule);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .contact-aside h3 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: 1.35rem;
+      margin: 0;
+    }
+    .contact-channels {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .contact-channels li {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      font-size: 0.95rem;
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-sm);
+    }
+    .contact-channels li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .deontology-box {
+      background-color: var(--surface-container-low);
+      border-left: 3px solid var(--outline);
+      padding: var(--space-md);
+      font-size: 0.9rem;
+      color: var(--on-surface);
+    }
+
+    .site-footer {
+      background-color: var(--primary);
+      color: var(--on-primary);
+      border-top: 3px solid var(--outline);
+      padding: var(--space-xl) 0;
+      margin-top: var(--space-xl);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      font-size: 0.875rem;
+    }
+    .footer-note {
+      color: var(--navy-lede-text);
+      margin: 0;
+    }
+    .footer-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--navy-brass-text);
+    }
+
+    /* Scroll Reveal */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(12px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 960px) {
+      .hero-layout,
+      .engagement-panel,
+      .analytics-layout,
+      .parcours-layout,
+      .publications-layout,
+      .contact-layout {
+        grid-template-columns: 1fr;
+      }
+      .figures-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .pillars-grid {
+        grid-template-columns: 1fr;
+      }
+      .role-output {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-lg) var(--space-md) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .container-inner {
+        padding-left: var(--space-md);
+        padding-right: var(--space-md);
+      }
+      .figures-grid,
+      .network-grid,
+      .immo-grid,
+      .form-row-2,
+      .role-output {
+        grid-template-columns: 1fr;
+      }
+      .phase-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .title-band {
+        padding: var(--space-xl) 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal-item {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <nav class="top-nav" aria-label="Navigation principale">
+      <div class="container-inner top-nav-inner">
+        <span class="brand-mark">David Commarmond · Académie de l’IE</span>
+        <ul class="nav-links">
+          <li><a href="#positionnement">Positionnement</a></li>
+          <li><a href="#constat">Méthode &amp; Outils</a></li>
+          <li><a href="#parcours">Parcours</a></li>
+          <li><a href="#publications">Publications</a></li>
+          <li><a href="#ecosysteme">Réseau</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <div class="title-band">
+      <div class="container-inner hero-layout">
+        <div>
+          <span class="hero-kicker">Membre de l’Académie de l’Intelligence Économique (Académie de l’IE) &amp; Candidat Ambassadeur IA (Plan Osez l’IA)</span>
+          <h1>David Commarmond — Ambassadeur de l’IA &amp; Conseil en Intelligence Économique</h1>
+          <p class="lede">15 ans d’expertise en gestion de données, cybersécurité et OSINT au service de l’acculturation IA des entreprises et de la valeur patrimoniale.</p>
+          <div class="hero-actions">
+            <a href="#positionnement" class="btn btn-on-navy">Découvrir mes engagements</a>
+            <a href="#contact" class="btn btn-outline-on-navy">Me contacter</a>
+          </div>
+        </div>
+
+        <aside class="hero-brief" aria-label="Synthèse du positionnement">
+          <p class="hero-brief-title">Double ancrage · Posture &amp; Mandat</p>
+          <ul class="hero-brief-list">
+            <li>
+              <span class="hero-brief-label">Intérêt général · Bénévolat</span>
+              <span class="hero-brief-text">Candidature Ambassadeur IA (DGE / Plan « Osez l’IA ») : sensibilisation neutre et non commerciale des TPE, PME et acteurs territoriaux (objectif ≥ 12 actions/an).</span>
+            </li>
+            <li>
+              <span class="hero-brief-label">Expertise · Conseil &amp; Portage</span>
+              <span class="hero-brief-text">Gouvernance des données, conformité RGPD &amp; AI Act (article 4), intelligence économique (OSINT) et valorisation patrimoniale immobilière.</span>
+            </li>
+            <li>
+              <span class="hero-brief-label">Adossement académique</span>
+              <span class="hero-brief-text">Membre de l’Académie de l’IE · Licence Pro Intelligence Économique (UPEC) · DU Droit &amp; Expertise de l’Art (Paris-Panthéon-Assas).</span>
+            </li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+  </header>
+
+  <section class="figures-band" aria-label="Indicateurs clés de parcours">
+    <div class="container-inner figures-grid">
+      <div class="figure-card reveal-item">
+        <p class="figure-kicker">Expérience terrain</p>
+        <p class="figure-value"><span class="count-num" data-target="15">15</span> ans</p>
+        <p class="figure-delta">Data, cybersécurité &amp; OSINT (depuis 2011)</p>
+      </div>
+      <div class="figure-card reveal-item">
+        <p class="figure-kicker">Production éditoriale</p>
+        <p class="figure-value"><span class="count-num" data-target="100">100</span>+</p>
+        <p class="figure-delta">Articles / an · Veille Magazine</p>
+      </div>
+      <div class="figure-card reveal-item">
+        <p class="figure-kicker">Audience qualifiée</p>
+        <p class="figure-value"><span class="count-num" data-target="34000">34 000</span></p>
+        <p class="figure-delta">Visiteurs / an · 120 800 pages vues (12–19 % du site)</p>
+      </div>
+      <div class="figure-card reveal-item">
+        <p class="figure-kicker">Publication de référence</p>
+        <p class="figure-value"><span class="count-num" data-target="1000">1 000</span>+</p>
+        <p class="figure-delta">Téléchargements · Livre Blanc Confiance Numérique</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="page-grid">
+
+    <!-- SECTION 1: POSITIONNEMENT & ENGAGEMENTS -->
+    <section id="positionnement" class="section-block reveal-item">
+      <div class="section-head">
+        <div>
+          <p class="section-label">01 · Positionnement &amp; Engagements</p>
+          <h2>Trois piliers pour relier acculturation IA, intelligence économique et gouvernance</h2>
+        </div>
+        <p class="section-intro">Sélectionnez un pilier ci-dessous et basculez entre l’action bénévole d’Ambassadeur IA et l’accompagnement opérationnel en conseil ou portage salarial.</p>
+      </div>
+
+      <div class="pillars-grid" role="tablist" aria-label="Piliers d’engagement">
+        <button type="button" class="pillar-card is-active" id="pillar-btn-0" onclick="selectPillar(0)">
+          <span class="pillar-num">Pilier 01 · Pédagogie</span>
+          <h3>Acculturation &amp; Pédagogie IA</h3>
+          <p>Sensibiliser les TPE/PME et les acteurs de l’immobilier aux cas d’usage concrets de l’IA générative : gains de productivité mesurables et levée des freins culturels.</p>
+          <span class="pillar-cta-hint">Consulter le cadre d’action <i data-lucide="arrow-right" width="14" height="14" aria-hidden="true"></i></span>
+        </button>
+
+        <button type="button" class="pillar-card" id="pillar-btn-1" onclick="selectPillar(1)">
+          <span class="pillar-num">Pilier 02 · Stratégie</span>
+          <h3>Intelligence Économique &amp; OSINT</h3>
+          <p>Analyse stratégique, veille qualifiée, cartographie d’écosystèmes et contribution aux travaux de l’Académie de l’IE pour éclairer les décisions de direction.</p>
+          <span class="pillar-cta-hint">Consulter le cadre d’action <i data-lucide="arrow-right" width="14" height="14" aria-hidden="true"></i></span>
+        </button>
+
+        <button type="button" class="pillar-card" id="pillar-btn-2" onclick="selectPillar(2)">
+          <span class="pillar-num">Pilier 03 · Confiance</span>
+          <h3>Données &amp; Confiance Numérique</h3>
+          <p>Gouvernance des données, conformité (RGPD / AI Act), prévention du Shadow AI, rédaction de contenus de fond et fiabilisation des flux d’information.</p>
+          <span class="pillar-cta-hint">Consulter le cadre d’action <i data-lucide="arrow-right" width="14" height="14" aria-hidden="true"></i></span>
+        </button>
+      </div>
+
+      <div class="engagement-panel" aria-live="polite">
+        <div class="engagement-detail">
+          <div class="mode-switch" role="group" aria-label="Cadre d’intervention">
+            <button type="button" class="mode-btn is-active" id="mode-btn-benevole" onclick="setEngagementMode('benevole')">Volet Ambassadeur IA (Bénévole)</button>
+            <button type="button" class="mode-btn" id="mode-btn-conseil" onclick="setEngagementMode('conseil')">Volet Conseil &amp; Portage (Mission)</button>
+          </div>
+          <h3 id="engagement-title">Acculturation &amp; Pédagogie IA — Action d’intérêt général</h3>
+          <p id="engagement-desc"></p>
+          <div>
+            <span class="stamp-tag" id="engagement-tag"></span>
+          </div>
+        </div>
+
+        <div class="engagement-meta-grid" id="engagement-meta"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: CONSTAT CHIFFRÉ, MÉTHODE EN 5 PHASES & OUTILS -->
+    <section id="constat" class="section-block reveal-item">
+      <div class="section-head">
+        <div>
+          <p class="section-label">02 · Diagnostic de marché &amp; Méthode</p>
+          <h2>Réduire l’écart entre dirigeants convaincus et équipes encore non formées</h2>
+        </div>
+        <p class="section-intro">Alors que les entreprises adoptant l’IA pèsent déjà 50 % du chiffre d’affaires français (INSEE 2025), 76 % des actifs n’ont reçu aucune formation et l’article 4 de l’AI Act impose la maîtrise de l’IA depuis février 2025.</p>
+      </div>
+
+      <div class="analytics-layout">
+        <div class="chart-panel">
+          <div class="chart-header">
+            <div>
+              <h3 id="chart-title">Fracture d’adoption de l’IA en France selon la taille et le secteur</h3>
+              <p class="chart-caption" id="chart-subtitle">Part des entreprises françaises utilisant l’IA (%) — INSEE &amp; Bpifrance Le Lab</p>
+            </div>
+            <div class="mode-switch" style="margin-bottom: 0;">
+              <button type="button" class="mode-btn is-active" id="chart-btn-adoption" onclick="switchChart('adoption')">Adoption</button>
+              <button type="button" class="mode-btn" id="chart-btn-freins" onclick="switchChart('freins')">Freins &amp; Risques</button>
+            </div>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="adoptionChart"></canvas>
+          </div>
+          <p class="source-note" id="chart-source">Sources : INSEE (2025) · Enquête Bpifrance Le Lab (1 209 dirigeants) · Plan national Osez l’IA (cibles 2030).</p>
+        </div>
+
+        <div class="stepper-panel">
+          <h3>Méthode d’acculturation en 5 phases &amp; déploiement type</h3>
+          <div class="phase-tabs" role="tablist" aria-label="Phases de la méthode">
+            <button type="button" class="phase-btn is-active" id="phase-btn-0" onclick="selectPhase(0)">01 · Audit</button>
+            <button type="button" class="phase-btn" id="phase-btn-1" onclick="selectPhase(1)">02 · Culture</button>
+            <button type="button" class="phase-btn" id="phase-btn-2" onclick="selectPhase(2)">03 · Pratique</button>
+            <button type="button" class="phase-btn" id="phase-btn-3" onclick="selectPhase(3)">04 · Défis</button>
+            <button type="button" class="phase-btn" id="phase-btn-4" onclick="selectPhase(4)">05 · Ancrage</button>
+          </div>
+          <div class="phase-content" id="phase-content" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="matrix-panel">
+        <div class="matrix-controls">
+          <div>
+            <p class="section-label">Référentiel opérationnel</p>
+            <h3 style="font-family: var(--font-headline); font-weight: 400; font-size: 1.35rem; margin: 0;">Outils prioritaires et gains estimés par profil métier</h3>
+          </div>
+          <div class="role-buttons" role="group" aria-label="Choix du profil métier">
+            <button type="button" class="role-btn is-active" id="role-btn-immo" onclick="selectRole('immo')">Immobilier &amp; Syndic</button>
+            <button type="button" class="role-btn" id="role-btn-direction" onclick="selectRole('direction')">Direction</button>
+            <button type="button" class="role-btn" id="role-btn-commercial" onclick="selectRole('commercial')">Commercial</button>
+            <button type="button" class="role-btn" id="role-btn-finance" onclick="selectRole('finance')">Finance</button>
+            <button type="button" class="role-btn" id="role-btn-juridique" onclick="selectRole('juridique')">Juridique</button>
+            <button type="button" class="role-btn" id="role-btn-rh" onclick="selectRole('rh')">RH</button>
+          </div>
+        </div>
+        <div class="role-output" id="role-output" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: PARCOURS & RATIONAL -->
+    <section id="parcours" class="section-block reveal-item">
+      <div class="section-head">
+        <div>
+          <p class="section-label">03 · Parcours &amp; Rational</p>
+          <h2>Un profil hybride : intelligence économique, cybersécurité, droit et gestion d’actifs</h2>
+        </div>
+        <p class="section-intro">La crédibilité d’un Ambassadeur IA repose sur la capacité à traduire des enjeux techniques et réglementaires complexes en décisions simples pour les dirigeants.</p>
+      </div>
+
+      <div class="parcours-layout">
+        <ul class="timeline-list">
+          <li class="timeline-item">
+            <p class="timeline-period">Janvier 2011 – Présent · 15 ans</p>
+            <h3>Chef de Rubrique – Cybersécurité, OSINT &amp; Intelligence Numérique</h3>
+            <p class="timeline-org">Veille Magazine · Paris</p>
+            <ul>
+              <li>Rédaction de <strong>100+ articles par an</strong> sur la gouvernance des données, le cadre réglementaire (RGPD, AI Act) et la transformation numérique des organisations.</li>
+              <li>Génération de <strong>34 000 visiteurs uniques et 120 800 pages vues par an</strong>, soit 12 à 19 % du trafic total du média.</li>
+              <li>Fiabilisation des flux de données éditoriales : cadrage des processus, harmonisation documentaire et amélioration mesurable de la visibilité.</li>
+            </ul>
+          </li>
+
+          <li class="timeline-item">
+            <p class="timeline-period">Pratique opérationnelle de terrain</p>
+            <h3>Gérant de SCI — Gestion immobilière &amp; valorisation patrimoniale</h3>
+            <p class="timeline-org">Pilotage d’actifs immobiliers &amp; relation locataires</p>
+            <ul>
+              <li>Mise en place de la donnée au service des décisions : suivi de la performance du patrimoine, maîtrise des charges et qualité de service aux locataires.</li>
+              <li>Application concrète de l’automatisation documentaire, du contrôle réglementaire et de la structuration des dossiers patrimoniaux.</li>
+            </ul>
+          </li>
+
+          <li class="timeline-item">
+            <p class="timeline-period">Formation académique &amp; socle juridique</p>
+            <h3>Licence Pro Communication &amp; Intelligence Économique · DU Droit &amp; Expertise de l’Art</h3>
+            <p class="timeline-org">UPEC (Université Paris-Est Créteil) &amp; Université Paris-Panthéon-Assas</p>
+            <ul>
+              <li>Double culture associant méthodologie de veille stratégique, OSINT et recherche d’information qualifiée à la rigueur juridique et patrimoniale.</li>
+            </ul>
+          </li>
+        </ul>
+
+        <div class="charter-table-wrap">
+          <table class="charter-table">
+            <thead>
+              <tr>
+                <th>Domaine de compétence</th>
+                <th>Preuve d’exécution</th>
+                <th class="num-col">Indicateur</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Intelligence Économique &amp; OSINT</strong><br><span style="color: var(--on-surface-variant); font-size: 0.875rem;">Veille stratégique, cartographie d’acteurs</span></td>
+                <td>Membre de l’Académie de l’IE · Chef de rubrique Veille Magazine</td>
+                <td class="num-col">15 ans</td>
+              </tr>
+              <tr>
+                <td><strong>Gouvernance &amp; Confiance Numérique</strong><br><span style="color: var(--on-surface-variant); font-size: 0.875rem;">RGPD, AI Act (art. 4), anti-Shadow AI</span></td>
+                <td>Livre blanc « Confiance numérique et gouvernance digitale »</td>
+                <td class="num-col">1 000+ DL</td>
+              </tr>
+              <tr>
+                <td><strong>Vulgarisation &amp; Pédagogie</strong><br><span style="color: var(--on-surface-variant); font-size: 0.875rem;">Traduction technique-métier, ateliers</span></td>
+                <td>Articles spécialisés &amp; retours d’audience qualifiée</td>
+                <td class="num-col">120 800 pv/an</td>
+              </tr>
+              <tr>
+                <td><strong>Gestion Immobilière &amp; Patrimoine</strong><br><span style="color: var(--on-surface-variant); font-size: 0.875rem;">Pilotage de SCI, qualité de service locataires</span></td>
+                <td>Structuration des données locatives et de valorisation</td>
+                <td class="num-col">Opérationnel</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: DOSSIER & PUBLICATIONS -->
+    <section id="publications" class="section-block reveal-item">
+      <div class="section-head">
+        <div>
+          <p class="section-label">04 · Dossier &amp; Publications</p>
+          <h2>Livre Blanc sur la confiance numérique &amp; cas d’application en gestion immobilière</h2>
+        </div>
+        <p class="section-intro">Des travaux éditoriaux centrés sur la souveraineté de l’information, la maîtrise des risques et l’intégration pragmatique des outils d’IA dans les métiers du patrimoine.</p>
+      </div>
+
+      <div class="publications-layout">
+        <article class="whitepaper-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+            <span class="stamp-tag">Livre Blanc · 1 000+ téléchargements</span>
+            <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">GOUVERNANCE &amp; SÉCURITÉ</span>
+          </div>
+          <h3>« Confiance numérique et gouvernance digitale »</h3>
+          <p style="margin: 0; color: var(--on-surface-variant);">Synthèse opérationnelle destinée aux dirigeants et responsables de conformité pour transformer les flux de données en actifs fiables tout en maîtrisant l’exposition réglementaire.</p>
+
+          <div class="chapter-tabs" role="tablist" aria-label="Axes du Livre Blanc">
+            <button type="button" class="chapter-btn is-active" id="chap-btn-0" onclick="selectChapter(0)">01 · Flux &amp; Données</button>
+            <button type="button" class="chapter-btn" id="chap-btn-1" onclick="selectChapter(1)">02 · RGPD &amp; AI Act</button>
+            <button type="button" class="chapter-btn" id="chap-btn-2" onclick="selectChapter(2)">03 · Risque Shadow AI</button>
+            <button type="button" class="chapter-btn" id="chap-btn-3" onclick="selectChapter(3)">04 · Veille OSINT</button>
+          </div>
+          <div class="chapter-excerpt" id="chapter-excerpt" aria-live="polite"></div>
+        </article>
+
+        <article class="immo-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+            <span class="stamp-tag stamp-tag-green">Zoom Cas Métier · Terrain</span>
+            <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">IMMOBILIER, SCI &amp; SYNDIC</span>
+          </div>
+          <h3>Transition numérique de la gestion immobilière et du syndic</h3>
+          <p style="margin: 0; color: var(--on-surface-variant);">Comment l’acculturation IA et la gouvernance des données améliorent simultanément la qualité de service aux locataires, la conformité et la valorisation du patrimoine.</p>
+
+          <div class="immo-grid">
+            <div class="immo-col">
+              <h4>Gestion traditionnelle</h4>
+              <ul>
+                <li>Information dispersée entre baux PDF, courriels et comptes rendus d’assemblées générales.</li>
+                <li>Temps élevé consacré à la rédaction manuelle de relances, synthèses et réponses locataires.</li>
+                <li>Usage informel d’outils gratuits sans cadrage des données personnelles (Shadow AI).</li>
+                <li>Décisions d’entretien et d’arbitrage patrimonial prises sans tableau de bord unifié.</li>
+              </ul>
+            </div>
+            <div class="immo-col immo-col-after">
+              <h4>Avec gouvernance Data &amp; IA</h4>
+              <ul>
+                <li>Base documentaire structurée permettant l’analyse rapide des baux, diagnostics et contrats.</li>
+                <li>Assistants encadrés pour synthétiser les procès-verbaux d’AG et accélérer le suivi locataire.</li>
+                <li>Charte interne conforme RGPD et AI Act : données locataires protégées, zéro fuite vers des modèles publics.</li>
+                <li>Indicateurs patrimoniaux fiabilisés pour piloter la rentabilité et la valeur verte des actifs.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 5: ACADÉMIE DE L'IE & ÉCOSYSTÈME -->
+    <section id="ecosysteme" class="section-block reveal-item">
+      <div class="section-head">
+        <div>
+          <p class="section-label">05 · Académie de l’IE &amp; Réseau</p>
+          <h2>Un ancrage institutionnel au cœur des réseaux français de confiance numérique</h2>
+        </div>
+        <p class="section-intro">L’action d’Ambassadeur IA s’inscrit dans un écosystème coordonné reliant intelligence économique, souveraineté numérique, cybersécurité et orientation vers les dispositifs publics.</p>
+      </div>
+
+      <div class="network-grid">
+        <div class="network-card">
+          <span class="stamp-tag">Adossement stratégique</span>
+          <h3>Académie de l’Intelligence Économique</h3>
+          <p>Contribution méthodologique autour de la maîtrise de l’information stratégique, de la souveraineté décisionnelle et de la transformation des savoir-faire d’IE à l’ère de l’IA générative.</p>
+        </div>
+
+        <div class="network-card">
+          <span class="stamp-tag">Dispositif public · DGE</span>
+          <h3>Réseau Ambassadeurs IA · Plan « Osez l’IA »</h3>
+          <p>Relais territorial et sectoriel bénévole : orientation des dirigeants vers les ressources de l’État (France Num, Accélérez avec l’IA, Impulsion IA 2027, Bpifrance, EDIH) et remontée des besoins du terrain auprès des DREETS.</p>
+        </div>
+
+        <div class="network-card">
+          <span class="stamp-tag">Confiance &amp; Sécurité</span>
+          <h3>Écosystème CyberCercle &amp; Campus Cyber</h3>
+          <p>Synergie avec les travaux sur la confiance et la sécurité numériques : dialogue entre acteurs économiques, collectivités et décideurs publics autour de la résilience et de la gouvernance des usages.</p>
+        </div>
+
+        <div class="network-card">
+          <span class="stamp-tag">Information &amp; Filière</span>
+          <h3>GF2I &amp; Alliance pour la Confiance Numérique</h3>
+          <p>Veille active sur l’économie de l’information numérique, l’Open Data (GF2I) et les référentiels européens d’IA de confiance et de protection des données portés par la filière.</p>
+        </div>
+      </div>
+
+      <details class="sources-drawer">
+        <summary>Références documentaires et sources mobilisées dans ce dossier</summary>
+        <ul class="sources-list">
+          <li>Direction générale des entreprises (DGE) — Charte des Ambassadeurs IA, version 2026, Plan national « Osez l’IA » et portail France Num.</li>
+          <li>INSEE (2025) — Statistiques sur l’utilisation de l’intelligence artificielle dans les entreprises françaises selon la taille et le secteur.</li>
+          <li>Bpifrance Le Lab — Enquête auprès de 1 209 dirigeants de PME et ETI françaises sur l’adoption de l’IA.</li>
+          <li>Ipsos pour Jedha (2025) — Enquête sur la formation à l’IA des actifs français ; Odoxa pour Saegus/BFM Business (2026) — Perception du remplacement par l’IA.</li>
+          <li>Règlement européen sur l’intelligence artificielle (AI Act) — Article 4 relatif à l’obligation de maîtrise de l’IA (en vigueur depuis le 2 février 2025).</li>
+          <li>Intelligence Academy (2026) — Méthode d’acculturation en 5 phases, programme type sur 4 semaines et référentiel d’outils par métier.</li>
+          <li>Parcours et travaux de David Commarmond — Veille Magazine (2011–Présent), Livre blanc « Confiance numérique et gouvernance digitale », Académie de l’IE, UPEC &amp; Paris-Panthéon-Assas.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- SECTION 6: CONTACT -->
+    <section id="contact" class="section-block reveal-item">
+      <div class="section-head">
+        <div>
+          <p class="section-label">06 · Prise de contact</p>
+          <h2>Échanger autour d’une sensibilisation IA ou d’un accompagnement gouvernance</h2>
+        </div>
+        <p class="section-intro">Précisez le cadre de votre sollicitation : intervention bénévole d’intérêt général (Charte Ambassadeurs IA) ou mission d’accompagnement dédiée.</p>
+      </div>
+
+      <div class="contact-layout">
+        <div class="contact-form-card">
+          <form id="contact-form" class="form-grid" onsubmit="handleContactSubmit(event)" novalidate>
+            <div class="form-row-2">
+              <div class="field-group">
+                <label class="field-label" for="contact-name">Nom et prénom</label>
+                <input class="field-input" type="text" id="contact-name" name="name" placeholder="Ex. Claire Martin" required>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="contact-org">Entreprise / Organisation</label>
+                <input class="field-input" type="text" id="contact-org" name="organization" placeholder="Ex. Cabinet / PME / Fédération" required>
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="contact-type">Cadre de la demande</label>
+              <select class="field-select" id="contact-type" name="requestType">
+                <option value="Sensibilisation bénévole (Cadre Ambassadeur IA — Osez l'IA)">Sensibilisation bénévole (Cadre Ambassadeur IA — Plan Osez l’IA)</option>
+                <option value="Atelier d'acculturation IA & cas d'usage métiers (Conseil / Portage)">Atelier d’acculturation IA &amp; cas d’usage métiers (Conseil / Portage)</option>
+                <option value="Audit gouvernance des données, OSINT ou conformité AI Act / RGPD">Audit gouvernance des données, OSINT ou conformité AI Act / RGPD</option>
+                <option value="Transition numérique gestion immobilière & syndic">Transition numérique gestion immobilière &amp; syndic</option>
+              </select>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="contact-message">Votre besoin ou contexte</label>
+              <textarea class="field-textarea" id="contact-message" name="message" placeholder="Précisez votre secteur, la taille de votre équipe et vos priorités (acculturation, veille, conformité, immobilier)…" required></textarea>
+            </div>
+
+            <div id="form-feedback" class="form-feedback" role="status" aria-live="polite"></div>
+
+            <div>
+              <button type="submit" class="btn btn-primary">Préparer la prise de contact</button>
+            </div>
+          </form>
+        </div>
+
+        <aside class="contact-aside">
+          <h3>Coordonnées &amp; déontologie</h3>
+          <ul class="contact-channels">
+            <li>
+              <i data-lucide="mail" width="18" height="18" aria-hidden="true"></i>
+              <span><strong>Email dédié Ambassadeur IA :</strong> contact-ia@david-commarmond.fr</span>
+            </li>
+            <li>
+              <i data-lucide="linkedin" width="18" height="18" aria-hidden="true"></i>
+              <span><strong>LinkedIn :</strong> David Commarmond (Paris · Île-de-France)</span>
+            </li>
+            <li>
+              <i data-lucide="book-open" width="18" height="18" aria-hidden="true"></i>
+              <span><strong>Rédaction &amp; OSINT :</strong> Veille Magazine · Académie de l’IE</span>
+            </li>
+          </ul>
+          <div class="deontology-box">
+            <strong>Mention d’engagement :</strong> Sensibilisation IA bénévole et non commerciale dans le cadre du réseau national Ambassadeurs IA (Plan « Osez l’IA » — Charte 2026) · Accompagnements métiers, audits de gouvernance et interventions en portage salarial sur périmètre distinct.
+          </div>
+        </aside>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container-inner footer-inner">
+      <p class="footer-note">David Commarmond — Ambassadeur de l’IA &amp; Conseil en Intelligence Économique · Gouvernance des Données, Cybersécurité &amp; OSINT</p>
+      <span class="footer-tag">Académie de l’IE · Plan Osez l’IA · 2026</span>
+    </div>
+  </footer>
+
+  <script>
+    const ENGAGEMENT_DATA = [
+      {
+        id: 'acculturation',
+        benevole: {
+          title: `Acculturation & Pédagogie IA — Action d’intérêt général`,
+          desc: `Organisation et co-animation de sessions de sensibilisation gratuites pour les TPE, PME et réseaux professionnels : démystifier l’IA générative, présenter des cas d’usage concrets (notamment français et européens) et orienter vers les dispositifs publics France Num, Accélérez avec l’IA et Impulsion IA 2027.`,
+          tag: `Charte Ambassadeurs IA 2026 · Non commercial`,
+          meta: [
+            { k: `Statut d’intervention`, v: `Bénévole & neutre (Art. 7)` },
+            { k: `Engagement annuel`, v: `12+ actions de sensibilisation / an` },
+            { k: `Formats types`, v: `Ateliers, webinaires, Cafés IA, entretiens` },
+            { k: `Orientation`, v: `France Num · Bpifrance · EDIH` }
+          ]
+        },
+        conseil: {
+          title: `Acculturation & Déploiement Opérationnel — Mission Conseil / Portage`,
+          desc: `Déploiement d’un parcours structuré sur 4 semaines adapté aux TPE/PME ou cabinets immobiliers : diagnostic de maturité interne, ateliers pratiques par métier (ChatGPT, Claude, Copilot) et identification de 3 quick wins mesurables.`,
+          tag: `Accompagnement métier · Portage salarial`,
+          meta: [
+            { k: `Cadre contractuel`, v: `Mission cadrée / Portage salarial` },
+            { k: `Durée type`, v: `4 semaines (PME) à 3 mois` },
+            { k: `Livrables`, v: `Carte d’usages, ateliers, feuille de route KPI` },
+            { k: `Financement`, v: `Éligibilité OPCO / Plan de compétences` }
+          ]
+        }
+      },
+      {
+        id: 'ie',
+        benevole: {
+          title: `Intelligence Économique & Écosystème — Contribution réseau`,
+          desc: `Remontée structurée des freins, besoins et cas d’usage du terrain auprès des référents DREETS et de la DGE. Participation aux groupes de travail thématiques et partage de guides sectoriels avec les acteurs économiques locaux.`,
+          tag: `Académie de l’IE · Remontée terrain DGE`,
+          meta: [
+            { k: `Statut d’intervention`, v: `Contribution mutualisée (Art. 2 & 7.4)` },
+            { k: `Outils du réseau`, v: `Agenda ouvert Ambassadeurs IA · Resana` },
+            { k: `Rôle clé`, v: `Traduction technique vers décideurs` },
+            { k: `Ancrage`, v: `Académie de l’IE · Écosystème territorial` }
+          ]
+        },
+        conseil: {
+          title: `Veille Stratégique, OSINT & Cartographie — Mission Conseil / Portage`,
+          desc: `Conception de dispositifs de veille qualifiée, cartographie d’écosystèmes concurrentiels et réglementaires en sources ouvertes (OSINT) et notes de synthèse décisionnelles pour les comités de direction.`,
+          tag: `Expertise OSINT · 15 ans de pratique`,
+          meta: [
+            { k: `Cadre contractuel`, v: `Mission d’étude ou d’abonnement veille` },
+            { k: `Méthodologie`, v: `Cycle IE & validation des sources ouvertes` },
+            { k: `Livrables`, v: `Cartographies, notes d’analyse, benchmarks` },
+            { k: `Public`, v: `Directions générales, ETI, fédérations` }
+          ]
+        }
+      },
+      {
+        id: 'donnees',
+        benevole: {
+          title: `Confiance Numérique & Conformité — Sensibilisation aux risques`,
+          desc: `Information bienveillante des dirigeants sur les bonnes pratiques de protection des données, les risques liés au Shadow AI (fuites documentaires, hallucinations, biais) et les obligations de littératie de l’article 4 de l’AI Act.`,
+          tag: `Bouclier conformité · RGPD & AI Act`,
+          meta: [
+            { k: `Statut d’intervention`, v: `Information préventive gratuite` },
+            { k: `Référentiel`, v: `Article 4 AI Act (en vigueur fév. 2025)` },
+            { k: `Risques traités`, v: `Shadow AI, RGPD, dépendance excessive` },
+            { k: `Orientation`, v: `Solutions souveraines & diagnostics IA` }
+          ]
+        },
+        conseil: {
+          title: `Gouvernance des Données & Charte IA — Mission Conseil / Portage`,
+          desc: `Fiabilisation des flux d’information internes, rédaction de chartes d’usage IA actionnables, cadrage des processus documentaires (notamment gestion immobilière et syndic) et mise en conformité opérationnelle.`,
+          tag: `Gouvernance Data · Fiabilisation des flux`,
+          meta: [
+            { k: `Cadre contractuel`, v: `Audit & accompagnement gouvernance` },
+            { k: `Livrables`, v: `Charte IA, cartographie des flux, KPIs` },
+            { k: `Cas d’application`, v: `Patrimoine immobilier, gestion locative` },
+            { k: `Base éditoriale`, v: `Livre blanc Confiance Numérique` }
+          ]
+        }
+      }
+    ];
+
+    const PHASE_DATA = [
+      {
+        title: `Phase 1 — Diagnostic : évaluer le niveau IA et le Shadow AI`,
+        body: `Cartographier les usages existants (y compris les outils utilisés dans l’ombre), identifier les profils (enthousiastes, hésitants, réfractaires) et repérer les cas d’usage à fort potentiel par métier via un questionnaire court et des entretiens ciblés.`,
+        week: `Programme type Semaine 1 (Direction + RH · 2–3 h) : évaluation de la maturité IA actuelle, livraison de la carte des usages et identification des freins culturels.`
+      },
+      {
+        title: `Phase 2 — Sensibilisation : créer une culture IA positive`,
+        body: `Organiser une session de démonstration concrète (1 à 3 h) sur des tâches du quotidien pour lever la crainte du remplacement (45 % des salariés français, 61 % des cadres selon Odoxa 2026) et marquer le portage par la direction.`,
+        week: `Programme type Semaine 2 (Tous les collaborateurs · Demi-journée) : enjeux IA, démos live ChatGPT/Claude, espace d’écoute des questions. Étape clé à ne jamais compresser.`
+      },
+      {
+        title: `Phase 3 — Formation pratique aux outils IA génératifs`,
+        body: `Former par groupe métier sur les vrais supports de travail : ChatGPT pour la rédaction et l’analyse, Microsoft Copilot dans la bureautique M365, Claude pour les documents longs et réglementaires (80 % de pratique réelle).`,
+        week: `Programme type Semaine 3 (Par groupe métier · 1 journée/groupe) : prise en main hands-on sur 3 à 5 cas concrets. Chaque participant repart avec 1 cas d’usage intégré.`
+      },
+      {
+        title: `Phase 4 — Expérimentation sur les vrais cas d’usage métier`,
+        body: `Confier à chaque service un défi concret : automatiser un reporting mensuel, structurer une trame de proposition commerciale ou synthétiser des comptes rendus clients ou d’assemblées générales en conditions réelles.`,
+        week: `Programme type Semaine 4 (Référents IA désignés · 4 h) : sélection des 3 processus les plus améliorables par service et identification des premiers gains de temps.`
+      },
+      {
+        title: `Phase 5 — Ancrage : mesurer, encadrer et pérenniser`,
+        body: `Déployer une charte IA interne simple et actionnable (conformité RGPD et article 4 AI Act), puis suivre chaque mois 4 indicateurs : taux d’usage hebdomadaire, heures gagnées, satisfaction et nombre de processus intégrés.`,
+        week: `Horizon 90 jours & trimestriel : revue des KPIs avec la direction, partage des retours d’expérience et élargissement progressif à de nouveaux cas d’usage.`
+      }
+    ];
+
+    const ROLE_DATA = {
+      immo: {
+        role: `Immobilier / SCI & Syndic`,
+        primaryTool: `Claude + Copilot`,
+        secondaryTool: `ChatGPT (relation locataires)`,
+        useCases: `Analyse de baux, synthèse de PV d’AG, suivi technique, valorisation patrimoniale par la donnée`,
+        gain: `5 à 9 h / semaine`
+      },
+      direction: {
+        role: `Direction / Management`,
+        primaryTool: `Claude`,
+        secondaryTool: `Perplexity (veille sourcée)`,
+        useCases: `Notes stratégiques, synthèses de dossiers complexes, cadrage décisionnel et veille sectorielle`,
+        gain: `3 à 5 h / semaine`
+      },
+      commercial: {
+        role: `Commercial / Ventes`,
+        primaryTool: `ChatGPT`,
+        secondaryTool: `Copilot (CRM)`,
+        useCases: `Propositions commerciales, courriels ciblés, préparation de rendez-vous et traitement d’objections`,
+        gain: `5 à 8 h / semaine`
+      },
+      finance: {
+        role: `Finance / Contrôle de gestion`,
+        primaryTool: `Copilot Excel`,
+        secondaryTool: `ChatGPT (synthèses)`,
+        useCases: `Reporting financier, formules complexes, contrôle de cohérence et analyse d’écarts`,
+        gain: `6 à 10 h / semaine`
+      },
+      juridique: {
+        role: `Juridique / Conformité`,
+        primaryTool: `Claude`,
+        secondaryTool: `Perplexity (recherche sourcée)`,
+        useCases: `Analyse de contrats, veille réglementaire (RGPD, AI Act), relecture de clauses et notes de conformité`,
+        gain: `4 à 7 h / semaine`
+      },
+      rh: {
+        role: `RH / Recrutement`,
+        primaryTool: `Claude`,
+        secondaryTool: `ChatGPT (communication)`,
+        useCases: `Fiches de poste, synthèses de candidatures, préparation d’entretiens et parcours d’onboarding`,
+        gain: `4 à 6 h / semaine`
+      }
+    };
+
+    const CHAPTER_DATA = [
+      {
+        title: `Axe 01 — Maîtrise et fiabilisation des flux d’information`,
+        text: `Une démarche IA échoue lorsque les données sources sont fragmentées ou non fiabilisées (moins de 10 % des projets dépassent le stade du POC sans acculturation préalable). Le livre blanc détaille le cadrage des flux documentaires, la structuration des référentiels internes et l’évaluation continue de la qualité des données.`
+      },
+      {
+        title: `Axe 02 — Gouvernance réglementaire : RGPD et Article 4 de l’AI Act`,
+        text: `Depuis le 2 février 2025, l’article 4 du règlement européen sur l’IA impose aux organisations déployant ou utilisant des systèmes IA de garantir un niveau suffisant de maîtrise chez leur personnel. L’acculturation devient un véritable bouclier juridique face aux risques de non-conformité.`
+      },
+      {
+        title: `Axe 03 — Prévention du Shadow AI et protection des actifs confidentiels`,
+        text: `Sans cadre clair ni outils validés, les collaborateurs utilisent l’IA dans l’ombre en copiant des documents sensibles dans des modèles publics. Le dossier propose une architecture de charte IA pragmatique permettant d’encadrer les usages sans freiner l’expérimentation métier.`
+      },
+      {
+        title: `Axe 04 — Intelligence économique, OSINT et souveraineté numérique`,
+        text: `Croiser veille en sources ouvertes (OSINT) et IA générative exige une discipline de vérification des sources, de lutte contre les hallucinations et de choix de solutions souveraines françaises et européennes adaptées au niveau de criticité de chaque organisation.`
+      }
+    ];
+
+    let activePillar = 0;
+    let activeMode = 'benevole';
+    let adoptionChartInstance = null;
+
+    function selectPillar(index) {
+      activePillar = index;
+      for (let i = 0; i < 3; i++) {
+        const btn = document.getElementById('pillar-btn-' + i);
+        if (btn) btn.classList.toggle('is-active', i === index);
+      }
+      renderEngagementPanel();
+    }
+
+    function setEngagementMode(mode) {
+      activeMode = mode;
+      const btnBenevole = document.getElementById('mode-btn-benevole');
+      const btnConseil = document.getElementById('mode-btn-conseil');
+      if (btnBenevole) btnBenevole.classList.toggle('is-active', mode === 'benevole');
+      if (btnConseil) btnConseil.classList.toggle('is-active', mode === 'conseil');
+      renderEngagementPanel();
+    }
+
+    function renderEngagementPanel() {
+      const item = ENGAGEMENT_DATA[activePillar];
+      if (!item) return;
+      const data = item[activeMode];
+      const titleEl = document.getElementById('engagement-title');
+      const descEl = document.getElementById('engagement-desc');
+      const tagEl = document.getElementById('engagement-tag');
+      const metaEl = document.getElementById('engagement-meta');
+
+      if (titleEl) titleEl.textContent = data.title;
+      if (descEl) descEl.textContent = data.desc;
+      if (tagEl) tagEl.textContent = data.tag;
+      if (metaEl) {
+        metaEl.innerHTML = data.meta.map(function(row) {
+          return `<div class="meta-row"><span class="meta-key">${row.k}</span><span class="meta-val">${row.v}</span></div>`;
+        }).join('');
+      }
+    }
+
+    function selectPhase(index) {
+      for (let i = 0; i < 5; i++) {
+        const btn = document.getElementById('phase-btn-' + i);
+        if (btn) btn.classList.toggle('is-active', i === index);
+      }
+      const phase = PHASE_DATA[index];
+      const container = document.getElementById('phase-content');
+      if (!phase || !container) return;
+      container.innerHTML = `
+        <h4>${phase.title}</h4>
+        <p>${phase.body}</p>
+        <div class="week-schedule">${phase.week}</div>
+      `;
+    }
+
+    function selectRole(roleKey) {
+      const keys = ['immo', 'direction', 'commercial', 'finance', 'juridique', 'rh'];
+      keys.forEach(function(k) {
+        const btn = document.getElementById('role-btn-' + k);
+        if (btn) btn.classList.toggle('is-active', k === roleKey);
+      });
+      const r = ROLE_DATA[roleKey];
+      const output = document.getElementById('role-output');
+      if (!r || !output) return;
+      output.innerHTML = `
+        <div class="role-metric">
+          <p class="role-metric-label">Outil prioritaire</p>
+          <p class="role-metric-val">${r.primaryTool}</p>
+          <p class="role-metric-sub">Secondaire : ${r.secondaryTool}</p>
+        </div>
+        <div class="role-metric" style="grid-column: span 2;">
+          <p class="role-metric-label">Cas d’usage prioritaires · ${r.role}</p>
+          <p class="role-metric-val" style="font-size: 1.02rem; font-family: var(--font-body); font-weight: 600;">${r.useCases}</p>
+        </div>
+        <div class="role-metric">
+          <p class="role-metric-label">Gain de temps estimé</p>
+          <p class="role-metric-val" style="color: var(--secondary);">${r.gain}</p>
+          <p class="role-metric-sub">Après ancrage métier</p>
+        </div>
+      `;
+    }
+
+    function selectChapter(index) {
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById('chap-btn-' + i);
+        if (btn) btn.classList.toggle('is-active', i === index);
+      }
+      const chap = CHAPTER_DATA[index];
+      const excerpt = document.getElementById('chapter-excerpt');
+      if (!chap || !excerpt) return;
+      excerpt.innerHTML = `<strong>${chap.title}</strong><p style="margin: var(--space-xs) 0 0 0;">${chap.text}</p>`;
+    }
+
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    function switchChart(mode) {
+      const btnAdoption = document.getElementById('chart-btn-adoption');
+      const btnFreins = document.getElementById('chart-btn-freins');
+      if (btnAdoption) btnAdoption.classList.toggle('is-active', mode === 'adoption');
+      if (btnFreins) btnFreins.classList.toggle('is-active', mode === 'freins');
+
+      const titleEl = document.getElementById('chart-title');
+      const subtitleEl = document.getElementById('chart-subtitle');
+      const sourceEl = document.getElementById('chart-source');
+
+      if (mode === 'adoption') {
+        if (titleEl) titleEl.textContent = `Fracture d’adoption de l’IA en France selon la taille et le secteur`;
+        if (subtitleEl) subtitleEl.textContent = `Part des entreprises françaises utilisant l’IA (%) — INSEE & Bpifrance Le Lab`;
+        if (sourceEl) sourceEl.textContent = `Sources : INSEE (2025) · Bpifrance Le Lab (1 209 dirigeants) · Plan Osez l’IA (cibles 2030).`;
+        renderChart(
+          [
+            `Dirigeants PME/ETI convaincus (survie 3–5 ans)`,
+            `Secteur Info & Communication`,
+            `Grandes entreprises (250+ sal.)`,
+            `PME/ETI utilisatrices effectives`,
+            `Moyenne nationale (10+ sal.)`,
+            `Commerce / Retail`,
+            `Petites entreprises (< 50 sal.)`,
+            `Construction / BTP`
+          ],
+          [58, 42, 33, 32, 10, 10, 9, 3],
+          [
+            getCssToken('--data-2'),
+            getCssToken('--data-3'),
+            getCssToken('--data-1'),
+            getCssToken('--data-4'),
+            getCssToken('--data-1'),
+            getCssToken('--data-4'),
+            getCssToken('--data-context'),
+            getCssToken('--data-context')
+          ]
+        );
+      } else {
+        if (titleEl) titleEl.textContent = `Déficit de formation et freins humains face à l’IA`;
+        if (subtitleEl) subtitleEl.textContent = `Indicateurs clés de résistance et d’échec sans acculturation (%)`;
+        if (sourceEl) sourceEl.textContent = `Sources : A5sys (2025) · Ipsos pour Jedha (2025) · Odoxa (2026) · Wharton.`;
+        renderChart(
+          [
+            `Projets IA n’allant pas au-delà du POC`,
+            `Actifs français sans aucune formation IA`,
+            `Entreprises constatant un ROI positif (Wharton)`,
+            `Cadres craignant d’être remplacés par l’IA`,
+            `Salariés français craignant un remplacement`
+          ],
+          [90, 76, 75, 61, 45],
+          [
+            getCssToken('--error'),
+            getCssToken('--data-1'),
+            getCssToken('--data-3'),
+            getCssToken('--data-2'),
+            getCssToken('--data-4')
+          ]
+        );
+      }
+    }
+
+    function renderChart(labels, values, colors) {
+      const canvas = document.getElementById('adoptionChart');
+      if (!canvas || typeof Chart === 'undefined') return;
+
+      if (adoptionChartInstance) {
+        adoptionChartInstance.destroy();
+      }
+
+      const fontBody = getCssToken('--font-body');
+      const ink = getCssToken('--on-surface');
+      const gridColor = getCssToken('--outline-variant');
+
+      adoptionChartInstance = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: `Part (%)`,
+            data: values,
+            backgroundColor: colors,
+            borderRadius: 2,
+            barThickness: 20
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  return ctx.parsed.x + ` %`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              beginAtZero: true,
+              max: 100,
+              grid: { color: gridColor },
+              ticks: {
+                color: ink,
+                font: { family: fontBody, size: 12 },
+                callback: function(val) { return val + `%`; }
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: {
+                color: ink,
+                font: { family: fontBody, size: 12, weight: '500' }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function handleContactSubmit(event) {
+      event.preventDefault();
+      const nameEl = document.getElementById('contact-name');
+      const orgEl = document.getElementById('contact-org');
+      const typeEl = document.getElementById('contact-type');
+      const msgEl = document.getElementById('contact-message');
+      const feedbackEl = document.getElementById('form-feedback');
+
+      if (!nameEl || !orgEl || !typeEl || !msgEl || !feedbackEl) return;
+
+      const nameVal = nameEl.value.trim();
+      const orgVal = orgEl.value.trim();
+      const typeVal = typeEl.value;
+      const msgVal = msgEl.value.trim();
+
+      feedbackEl.className = 'form-feedback';
+
+      if (nameVal.length < 2) {
+        feedbackEl.classList.add('is-error');
+        feedbackEl.textContent = `Veuillez indiquer votre nom et prénom (au moins 2 caractères) afin d’identifier votre demande.`;
+        nameEl.focus();
+        return;
+      }
+      if (orgVal.length < 2) {
+        feedbackEl.classList.add('is-error');
+        feedbackEl.textContent = `Veuillez préciser votre entreprise ou organisation pour adapter l’orientation (dispositif public ou conseil).`;
+        orgEl.focus();
+        return;
+      }
+      if (msgVal.length < 15) {
+        feedbackEl.classList.add('is-error');
+        feedbackEl.textContent = `Votre message est trop court : merci de décrire votre contexte en au moins 15 caractères.`;
+        msgEl.focus();
+        return;
+      }
+
+      feedbackEl.classList.add('is-success');
+      feedbackEl.textContent = '';
+      const strongPrefix = document.createElement('strong');
+      strongPrefix.textContent = `Synthèse prête pour envoi`;
+      const textMid = document.createTextNode(` — Merci ${nameVal} (${orgVal}). Votre demande au titre de « ${typeVal} » a été préparée. Adresse de correspondance directe : `);
+      const strongEmail = document.createElement('strong');
+      strongEmail.textContent = `contact-ia@david-commarmond.fr`;
+      const textEnd = document.createTextNode(`.`);
+      feedbackEl.appendChild(strongPrefix);
+      feedbackEl.appendChild(textMid);
+      feedbackEl.appendChild(strongEmail);
+      feedbackEl.appendChild(textEnd);
+    }
+
+    function initScrollRevealAndCounters() {
+      const items = document.querySelectorAll('.reveal-item');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      if (reducedMotion || typeof IntersectionObserver === 'undefined') {
+        items.forEach(function(el) { el.classList.add('is-visible'); });
+        return;
+      }
+
+      const observer = new IntersectionObserver(function(entries, obs) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            const counter = entry.target.querySelector('.count-num');
+            if (counter && !counter.dataset.counted) {
+              animateCounter(counter);
+            }
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+
+      items.forEach(function(el) { observer.observe(el); });
+    }
+
+    function animateCounter(el) {
+      el.dataset.counted = 'true';
+      const target = parseInt(el.dataset.target || '0', 10);
+      if (!target) return;
+      const duration = 900;
+      const start = performance.now();
+
+      function tick(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const current = Math.round(target * eased);
+        el.textContent = target >= 1000 ? current.toLocaleString('fr-FR') : String(current);
+        if (progress < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          el.textContent = target >= 1000 ? target.toLocaleString('fr-FR') : String(target);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        lucide.createIcons();
+      }
+      renderEngagementPanel();
+      selectPhase(0);
+      selectRole('immo');
+      selectChapter(0);
+      switchChart('adoption');
+      initScrollRevealAndCounters();
+    });
+  </script>
+</body>
+</html>
