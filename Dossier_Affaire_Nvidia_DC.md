@@ -1,6 +1,6 @@
 ---
 title: "Affaire Nvidia & Howard Lutnick : ce que les auditions parlementaires révèlent sur la vulnérabilité des dirigeants et le contrôle des technologies critiques"
-author: "David Commarmond"
+author: "David C."
 date: "2026-12-04"
 category: "Intelligence Économique & Souveraineté Numérique"
 tags:
