@@ -19,17 +19,11 @@ Ce dépôt héberge mon portail documentaire interactif dédié à l'analyse en 
 
 ## 🛠️ Architecture & Méthodologie
 
-* **Visualisation de données autonomes :** Les cartographies interactives reposent sur des technologies web standards (**HTML5, CSS3, JavaScript / D3.js v7**) sans dépendance serveur, garantissant un déploiement immédiat sur **GitHub Pages**.
+* **Visualisation de données autonomes :** Les cartographies interactives reposent sur des technologies web standards (**HTML5, CSS3, JavaScript / D3.js v7**) sans dépendance serveur
 * **Protocole OSINT & SOCMINT :** Croisement de sources primaires institutionnelles, de données techniques/financières et de signaux faibles issus des réseaux sociaux, selon une grille de qualification rigoureuse des faits.
 * **Veille augmentée par IA :** Articulation entre expertise analytique humaine et chaîne d'outils d'intelligence artificielle pour la structuration documentaire et la datavisualisation.
 
 ---
-
-## 🚀 Déploiement sur GitHub Pages
-
-1. Conserver l'ensemble des fichiers à la racine (`/`) du dépôt afin de préserver les liens relatifs configurés dans `index.html`.
-2. Activer **GitHub Pages** dans **Paramètres (*Settings*) > Pages** en sélectionnant la branche `main` et le dossier `/ (root)`.
-3. Accéder au portail en ligne via l'URL générée : `https://<votre-identifiant>.github.io/<nom-du-depot>/`.
 
 ---
 
