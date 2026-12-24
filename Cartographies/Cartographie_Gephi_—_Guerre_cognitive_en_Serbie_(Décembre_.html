@@ -1,0 +1,2736 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="dashboard">
+  <meta name="design-style" content="carbon">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Cartographie Gephi — Guerre cognitive en Serbie (Décembre 2026)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/cytoscape@3.34.3/dist/cytoscape.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Palette analytique claire demandée (#f8fafc, #ffffff, #e2e8f0) */
+      --background: #f8fafc;
+      --surface-container-low: #ffffff;
+      --surface-container: #ffffff;
+      --surface-container-high: #f1f5f9;
+      --surface-canvas: #fdfefe;
+      --canvas-veil: rgb(248 250 252 / 0.78);
+
+      /* Encre */
+      --on-surface: #0f172a;
+      --on-surface-variant: #475569;
+      --on-surface-muted: #64748b;
+
+      /* Bordures et règles */
+      --outline: #94a3b8;
+      --outline-variant: #e2e8f0;
+
+      /* Accents fonctionnels */
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #e0ecff;
+      --on-primary-container: #0f172a;
+      --secondary: #475569;
+      --tertiary: #0f766e;
+      --error: #dc2626;
+      --on-error: #ffffff;
+
+      /* Sémantique */
+      --positive: #15803d;
+      --warning: #b45309;
+      --focus: #0f62fe;
+
+      /* Communautés Gephi (Modularité) */
+      --comm-1: #1d4ed8; /* Sphère politique & sécuritaire serbe */
+      --comm-1-bg: #eff6ff;
+      --comm-2: #b45309; /* BITD & vulnérabilités industrielles */
+      --comm-2-bg: #fffbeb;
+      --comm-3: #dc2626; /* Écosystème info-cognitif russophone & hybride */
+      --comm-3-bg: #fef2f2;
+      --comm-4: #0f766e; /* Arènes médiatiques, balkaniques & OSINT */
+      --comm-4-bg: #f0fdfa;
+      --comm-5: #6d28d9; /* Acteurs Euro-Atlantiques & extra-européens */
+      --comm-5-bg: #f5f3ff;
+
+      /* Types de liens */
+      --edge-structural: #64748b;
+      --edge-cognitive: #dc2626;
+      --edge-hybrid: #b45309;
+      --edge-counter: #0f766e;
+
+      /* Typographie */
+      --font-headline: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-body: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-label: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* Échelle typographique Dashboard */
+      --display-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+      --headline-size: clamp(1.125rem, 1rem + 0.45vw, 1.35rem);
+      --subhead-size: 1rem;
+      --body-size: 0.9375rem;
+      --label-size: 0.75rem;
+
+      /* Rayons (style Carbon analytique) */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Ombres & Règles */
+      --shadow-1: 0 1px 3px rgb(15 23 42 / 0.06), 0 1px 2px rgb(15 23 42 / 0.04);
+      --shadow-2: 0 8px 20px rgb(15 23 42 / 0.1);
+      --rule: 1px solid var(--outline-variant);
+      --indicator: 2px solid var(--primary);
+
+      /* Espacements */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.25rem;
+      --space-2xl: 3.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header { position: static !important; }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Conteneur principal */
+    .app-shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: var(--space-md) var(--space-lg) var(--space-2xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+    }
+
+    /* Topbar & Lien discret */
+    .portal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      padding: var(--space-xs) 0;
+      min-height: 36px;
+      transition: color var(--dur-micro) var(--ease-out);
+    }
+    .back-link:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    .env-badge-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .mono-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      background: var(--surface-container-high);
+      border: var(--rule);
+      padding: 0.2rem 0.55rem;
+      border-radius: var(--rounded);
+    }
+
+    .mono-tag.is-alert {
+      background: var(--comm-3-bg);
+      color: var(--comm-3);
+      border-color: var(--comm-3);
+    }
+
+    /* En-tête analytique */
+    .mast-header {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+
+    .mast-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .mast-title strong { font-weight: 700; }
+
+    .mast-deck {
+      margin: 0;
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+      max-width: 72ch;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .kpi-tile {
+      background: var(--surface-container);
+      border: var(--rule);
+      border-bottom: var(--indicator);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      box-shadow: var(--shadow-1);
+    }
+    .kpi-tile.is-secondary {
+      border-bottom-color: var(--outline-variant);
+    }
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-muted);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .kpi-value {
+      font-family: var(--font-label);
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      line-height: 1.1;
+      display: block;
+    }
+    .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+      margin-top: 2px;
+      display: block;
+    }
+
+    /* Workspace Gephi 3 colonnes */
+    .gephi-workspace {
+      display: grid;
+      grid-template-columns: 290px minmax(0, 1fr) 350px;
+      gap: var(--space-md);
+      align-items: stretch;
+    }
+    .gephi-workspace > * { min-width: 0; }
+
+    .panel-card {
+      background: var(--surface-container);
+      border: var(--rule);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: 0.75rem var(--space-md);
+      background: var(--surface-container-high);
+      border-bottom: var(--rule);
+    }
+
+    .panel-title {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface);
+      margin: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .panel-body {
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+      overflow-y: auto;
+    }
+
+    /* Contrôles panneau gauche */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+    .control-group:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .field-label {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      min-height: 40px;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+      border: 1px solid var(--outline-variant);
+      border-bottom: 1.5px solid var(--outline);
+      border-radius: var(--rounded);
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .select-input {
+      padding-right: 2rem;
+    }
+    .text-input:focus, .select-input:focus {
+      background: var(--surface-container);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Boutons segmentés Gephi */
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .gephi-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-height: 36px;
+      padding: 0.35rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      background: var(--surface-container-high);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      text-align: center;
+    }
+    .gephi-btn:hover {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+    .gephi-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Liste de modularité (communautés) */
+    .modularity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .mod-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      padding: 0.4rem 0.5rem;
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), opacity var(--dur-micro) var(--ease-out);
+      font-size: 0.8125rem;
+      text-align: left;
+      width: 100%;
+    }
+    .mod-item:hover {
+      background: var(--surface-container-high);
+    }
+    .mod-item.is-muted {
+      opacity: 0.45;
+    }
+    .mod-left {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+    .mod-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .mod-name {
+      font-weight: 500;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+    .mod-count {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-muted);
+      flex-shrink: 0;
+    }
+
+    /* Filtres Récits cognitifs */
+    .narrative-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .narr-btn {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.45rem;
+      padding: 0.45rem 0.55rem;
+      border: 1px solid var(--outline-variant);
+      border-left: 3px solid var(--outline);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      cursor: pointer;
+      font-size: 0.78rem;
+      line-height: 1.3;
+      color: var(--on-surface);
+      text-align: left;
+      width: 100%;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .narr-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .narr-btn.is-active {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      border-left-color: var(--primary);
+      font-weight: 600;
+    }
+    .narr-code {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: var(--primary);
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    /* Canevas Central Gephi */
+    .graph-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-container);
+      border: var(--rule);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-1);
+      overflow: hidden;
+    }
+
+    .graph-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      padding: 0.55rem var(--space-md);
+      background: var(--surface-container-high);
+      border-bottom: var(--rule);
+    }
+
+    .toolbar-group {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+
+    .tool-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      min-height: 34px;
+      padding: 0.3rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--on-surface);
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .tool-icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .tool-icon-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .cy-wrapper {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 620px;
+      height: 660px;
+      background-color: var(--surface-canvas);
+      background-image:
+        linear-gradient(to right, var(--outline-variant) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--outline-variant) 1px, transparent 1px);
+      background-size: 32px 32px;
+      background-position: -1px -1px;
+    }
+    /* Atténuation du quadrillage pour ressembler au fond propre de Gephi */
+    .cy-wrapper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--canvas-veil);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #cy {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 620px;
+    }
+
+    .graph-hover-pill {
+      position: absolute;
+      bottom: var(--space-md);
+      left: var(--space-md);
+      z-index: 10;
+      background: var(--surface-container);
+      border: var(--rule);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: 0.45rem 0.75rem;
+      box-shadow: var(--shadow-2);
+      font-size: 0.78rem;
+      color: var(--on-surface);
+      pointer-events: none;
+      max-width: 380px;
+      display: none;
+    }
+    .graph-hover-pill.is-visible { display: block; }
+
+    .active-filter-banner {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-md);
+      z-index: 10;
+      background: var(--surface-container);
+      border: 1px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: 0.35rem 0.75rem;
+      box-shadow: var(--shadow-1);
+      font-size: 0.75rem;
+      display: none;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .active-filter-banner.is-visible { display: inline-flex; }
+
+    .graph-legend-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding: 0.6rem var(--space-md);
+      border-top: var(--rule);
+      background: var(--surface-container);
+      font-size: 0.75rem;
+      color: var(--on-surface-variant);
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: var(--space-md);
+      flex-wrap: wrap;
+    }
+
+    .legend-entry {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .line-sample {
+      width: 20px;
+      height: 0;
+      border-top-width: 2px;
+      display: inline-block;
+    }
+    .line-structural { border-top-style: solid; border-top-color: var(--edge-structural); }
+    .line-cognitive { border-top-style: dashed; border-top-color: var(--edge-cognitive); }
+    .line-hybrid { border-top-style: dotted; border-top-color: var(--edge-hybrid); }
+    .line-counter { border-top-style: solid; border-top-color: var(--edge-counter); }
+
+    /* Panneau Droit — Inspecteur Gephi */
+    .inspector-empty {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .top-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      padding: 0.45rem 0.6rem;
+      border: var(--rule);
+      border-radius: var(--rounded);
+      background: var(--surface-container-high);
+      cursor: pointer;
+      font-size: 0.8125rem;
+      width: 100%;
+      text-align: left;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .top-row:hover {
+      background: var(--primary-container);
+      border-color: var(--primary);
+    }
+
+    .top-score {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .inspector-detail {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .actor-badge-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+      flex-wrap: wrap;
+    }
+
+    .comm-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: var(--rounded);
+      border: 1px solid currentColor;
+    }
+
+    .actor-heading {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0;
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+
+    .actor-role {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .metrics-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .metric-box {
+      background: var(--surface-container-high);
+      border: var(--rule);
+      border-radius: var(--rounded);
+      padding: 0.45rem 0.5rem;
+    }
+    .metric-box .m-lbl {
+      font-family: var(--font-label);
+      font-size: 0.625rem;
+      text-transform: uppercase;
+      color: var(--on-surface-muted);
+      display: block;
+    }
+    .metric-box .m-val {
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .detail-block {
+      border-top: var(--rule);
+      padding-top: var(--space-sm);
+    }
+
+    .detail-block h4 {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .detail-block p {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.5;
+      color: var(--on-surface);
+    }
+
+    .neighbor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .neighbor-btn {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 0.4rem 0.55rem;
+      border: var(--rule);
+      border-radius: var(--rounded);
+      background: var(--surface-container);
+      cursor: pointer;
+      text-align: left;
+      font-size: 0.78rem;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .neighbor-btn:hover {
+      background: var(--surface-container-high);
+      border-color: var(--primary);
+    }
+    .neighbor-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .neighbor-rel {
+      font-size: 0.72rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Section 2 : Chronologie & Récits cognitifs */
+    .section-block {
+      background: var(--surface-container);
+      border: var(--rule);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--shadow-1);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .section-head-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-bottom: var(--space-sm);
+      border-bottom: var(--rule);
+    }
+
+    .section-h2 {
+      font-size: var(--headline-size);
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .section-sub {
+      margin: 0.2rem 0 0 0;
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Frise chronologique */
+    .timeline-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .time-card {
+      border: var(--rule);
+      border-top: 3px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: 0.75rem;
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      cursor: pointer;
+      text-align: left;
+      transition: border-top-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .time-card:hover {
+      background: var(--surface-container-high);
+      border-top-color: var(--primary);
+    }
+    .time-card.is-crisis { border-top-color: var(--comm-3); }
+    .time-card.is-election { border-top-color: var(--comm-1); }
+    .time-card.is-selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      border-top-color: var(--primary);
+    }
+
+    .time-date {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+    }
+    .time-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      line-height: 1.3;
+    }
+    .time-desc {
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    /* Matrice des 6 récits + Scénarios 27 déc. */
+    .dual-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .narrative-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    .narr-card {
+      border: var(--rule);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: 0.75rem 0.9rem;
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+    .narr-card.is-hybrid { border-left-color: var(--comm-3); }
+    .narr-card.is-internal { border-left-color: var(--comm-2); }
+    .narr-card.is-counter { border-left-color: var(--comm-4); }
+
+    .narr-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+    .narr-card-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      margin: 0;
+    }
+    .narr-card-body {
+      font-size: 0.8rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .narr-card-meta {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      color: var(--on-surface-muted);
+    }
+
+    /* Scénarios prospectifs */
+    .scenario-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+    .scenario-row {
+      border: var(--rule);
+      border-radius: var(--rounded);
+      padding: 0.7rem 0.85rem;
+      background: var(--background);
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+    .scenario-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .scenario-name {
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+    .prob-pill {
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.15rem 0.45rem;
+      border-radius: var(--rounded);
+      background: var(--surface-container-high);
+      border: var(--rule);
+    }
+    .prob-bar-track {
+      height: 5px;
+      background: var(--outline-variant);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .prob-bar-fill {
+      height: 100%;
+      background: var(--primary);
+    }
+
+    /* Laboratoire de données (Table Gephi) */
+    .table-controls {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--rule);
+      border-radius: var(--rounded);
+    }
+
+    table.data-lab {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.825rem;
+      text-align: left;
+    }
+    table.data-lab thead th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      padding: 0.65rem 0.75rem;
+      border-bottom: 1.5px solid var(--outline-variant);
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+    }
+    table.data-lab thead th:hover {
+      color: var(--primary);
+    }
+    table.data-lab tbody tr {
+      border-bottom: var(--rule);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    table.data-lab tbody tr:nth-child(even) {
+      background: var(--background);
+    }
+    table.data-lab tbody tr:hover {
+      background: var(--primary-container);
+    }
+    table.data-lab tbody tr.is-selected {
+      background: var(--primary-container);
+      font-weight: 500;
+    }
+    table.data-lab td {
+      padding: 0.55rem 0.75rem;
+      vertical-align: top;
+    }
+    td.num-cell {
+      font-family: var(--font-label);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    /* Encart méthodologique doctrinal final */
+    .methodology-box {
+      background: var(--surface-container);
+      border: var(--rule);
+      border-top: 3px solid var(--on-surface);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      box-shadow: var(--shadow-1);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .doctrine-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .doctrine-card {
+      background: var(--background);
+      border: var(--rule);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+    .doctrine-kicker {
+      font-family: var(--font-label);
+      font-size: 0.6875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--primary);
+      font-weight: 600;
+    }
+    .doctrine-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .doctrine-text {
+      font-size: 0.825rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .sources-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      font-size: 0.78rem;
+      color: var(--on-surface-variant);
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 1180px) {
+      .gephi-workspace {
+        grid-template-columns: 270px minmax(0, 1fr);
+      }
+      .inspector-panel {
+        grid-column: 1 / -1;
+      }
+      .mast-header {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 820px) {
+      .gephi-workspace {
+        grid-template-columns: 1fr;
+      }
+      .dual-grid {
+        grid-template-columns: 1fr;
+      }
+      .kpi-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .cy-wrapper {
+        min-height: 460px;
+        height: 480px;
+      }
+      #cy {
+        min-height: 460px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: var(--space-sm) var(--space-sm) var(--space-xl);
+      }
+      .kpi-strip {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Navigation portail discrète -->
+    <nav class="portal-nav" aria-label="Navigation portail">
+      <a href="../" class="back-link">← Retour au portail de veille</a>
+      <div class="env-badge-row">
+        <span class="mono-tag">Gephi Web Atlas · OSINT 4 Cercles</span>
+        <span class="mono-tag is-alert">Fenêtre critique : 12–27 déc. 2026</span>
+      </div>
+    </nav>
+
+    <!-- En-tête analytique -->
+    <header class="mast-header">
+      <div>
+        <h1 class="mast-title"><strong>Écosystème de guerre cognitive</strong> — Serbie 2026</h1>
+        <p class="mast-deck">
+          Cartographie interactive des acteurs, relais d'amplification et récits concurrents structurés autour de l'explosion de l'usine <em>Prva Iskra-Namenska</em> à Barič (12 décembre 2026, 03 h 14) et de l'élection présidentielle du 27 décembre 2026.
+        </p>
+      </div>
+      <div class="kpi-strip" aria-label="Indicateurs topologiques du réseau">
+        <div class="kpi-tile">
+          <span class="kpi-label">Acteurs (Nœuds)</span>
+          <span class="kpi-value" id="kpi-nodes">22</span>
+          <span class="kpi-sub">5 communautés modulaires</span>
+        </div>
+        <div class="kpi-tile is-secondary">
+          <span class="kpi-label">Interactions (Arêtes)</span>
+          <span class="kpi-value" id="kpi-edges">42</span>
+          <span class="kpi-sub">Flux cognitifs &amp; structurels</span>
+        </div>
+        <div class="kpi-tile is-secondary">
+          <span class="kpi-label">Bilan Barič (J+2)</span>
+          <span class="kpi-value">14 / 1 772</span>
+          <span class="kpi-sub">Tués / Blessés · Mag. 2,8</span>
+        </div>
+        <div class="kpi-tile is-secondary">
+          <span class="kpi-label">Flux Kiev indirect</span>
+          <span class="kpi-value">~800 M€+</span>
+          <span class="kpi-sub">Vecteur de friction Moscou</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Espace de travail Gephi 3 colonnes -->
+    <main class="gephi-workspace" aria-label="Espace de travail cartographique Gephi">
+      <!-- Panneau Gauche : Partition, Disposition & Filtres -->
+      <aside class="panel-card" aria-label="Panneau de contrôle et filtres Gephi">
+        <div class="panel-header">
+          <h2 class="panel-title"><i data-lucide="sliders-horizontal" width="14" height="14" aria-hidden="true"></i> Partition &amp; Filtres</h2>
+          <button type="button" class="gephi-btn" style="min-height:28px;padding:0.15rem 0.5rem;" onclick="resetAllFilters()">Réinit.</button>
+        </div>
+        <div class="panel-body">
+          <!-- Recherche -->
+          <div class="control-group">
+            <label for="search-actor" class="field-label">Rechercher un acteur</label>
+            <input type="search" id="search-actor" class="text-input" placeholder="Ex. JTOK, TopWar, Saičić, Nitro-Chem…" oninput="handleSearch(this.value)">
+          </div>
+
+          <!-- Algorithme de spatialisation -->
+          <div class="control-group">
+            <span class="field-label">Spatialisation (Layout)</span>
+            <div class="btn-grid-2">
+              <button type="button" id="layout-preset" class="gephi-btn is-active" onclick="applyGraphLayout('preset')">ForceAtlas2</button>
+              <button type="button" id="layout-cose" class="gephi-btn" onclick="applyGraphLayout('cose')">COSE Dynamique</button>
+              <button type="button" id="layout-circle" class="gephi-btn" onclick="applyGraphLayout('circle')">Circulaire</button>
+              <button type="button" id="layout-concentric" class="gephi-btn" onclick="applyGraphLayout('concentric')">Concentrique</button>
+            </div>
+          </div>
+
+          <!-- Ranking taille des nœuds -->
+          <div class="control-group">
+            <label for="size-metric" class="field-label">Taille des nœuds (Ranking)</label>
+            <select id="size-metric" class="select-input" onchange="applyNodeSizing(this.value)">
+              <option value="betweenness">Intermédiarité (Betweenness)</option>
+              <option value="degree">Degré total (Connexions)</option>
+              <option value="cognitive">Pression cognitive (Indice)</option>
+            </select>
+          </div>
+
+          <!-- Partition Modularité -->
+          <div class="control-group">
+            <span class="field-label">Modularité (5 Communautés)</span>
+            <div class="modularity-list" id="modularity-list"></div>
+          </div>
+
+          <!-- Filtre Cercle OSINT -->
+          <div class="control-group">
+            <label for="circle-filter" class="field-label">Cercle de fiabilité OSINT</label>
+            <select id="circle-filter" class="select-input" onchange="handleCircleFilter(this.value)">
+              <option value="all">Tous les cercles (1 à 4)</option>
+              <option value="1">Cercle 1 — Sources institutionnelles</option>
+              <option value="2">Cercle 2 — Médias de référence</option>
+              <option value="3">Cercle 3 — Forensique / Expertise</option>
+              <option value="4">Cercle 4 — Bruit numérique &amp; amplif.</option>
+            </select>
+          </div>
+
+          <!-- Filtre par Récit cognitif -->
+          <div class="control-group">
+            <span class="field-label">Surligner un récit cognitif</span>
+            <div class="narrative-list" id="narrative-filter-list"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Canevas Central : Graphe interactif -->
+      <section class="graph-stage" aria-label="Canevas du graphe réseau">
+        <div class="graph-toolbar">
+          <div class="toolbar-group">
+            <button type="button" class="tool-icon-btn" onclick="zoomGraph(1.2)" aria-label="Zoom avant">
+              <i data-lucide="zoom-in" width="14" height="14" aria-hidden="true"></i> Zoom +
+            </button>
+            <button type="button" class="tool-icon-btn" onclick="zoomGraph(0.82)" aria-label="Zoom arrière">
+              <i data-lucide="zoom-out" width="14" height="14" aria-hidden="true"></i> Zoom −
+            </button>
+            <button type="button" class="tool-icon-btn" onclick="fitGraph()">
+              <i data-lucide="maximize-2" width="14" height="14" aria-hidden="true"></i> Ajuster
+            </button>
+          </div>
+          <div class="toolbar-group">
+            <button type="button" id="btn-toggle-labels" class="tool-icon-btn is-active" onclick="toggleLabelsMode()">
+              <i data-lucide="tag" width="14" height="14" aria-hidden="true"></i> Étiquettes : Toutes
+            </button>
+            <button type="button" id="btn-ego-mode" class="tool-icon-btn" onclick="toggleEgoMode()">
+              <i data-lucide="focus" width="14" height="14" aria-hidden="true"></i> Voisinage Ego
+            </button>
+            <button type="button" class="tool-icon-btn" onclick="clearSelection()">
+              <i data-lucide="rotate-ccw" width="14" height="14" aria-hidden="true"></i> Tout voir
+            </button>
+          </div>
+        </div>
+
+        <div class="cy-wrapper">
+          <div class="active-filter-banner" id="active-filter-banner">
+            <span id="active-filter-text">Filtre actif</span>
+            <button type="button" class="gephi-btn" style="min-height:24px;padding:0.1rem 0.45rem;" onclick="resetAllFilters()">Effacer</button>
+          </div>
+          <div id="cy" role="application" aria-label="Graphe interactif des acteurs de la guerre cognitive en Serbie"></div>
+          <div class="graph-hover-pill" id="graph-hover-pill"></div>
+        </div>
+
+        <div class="graph-legend-bar">
+          <div class="legend-items">
+            <span class="legend-entry"><span class="line-sample line-structural"></span> Flux structurel / institutionnel</span>
+            <span class="legend-entry"><span class="line-sample line-cognitive"></span> Amplification / cadrage cognitif</span>
+            <span class="legend-entry"><span class="line-sample line-hybrid"></span> Pression hybride / ciblage</span>
+            <span class="legend-entry"><span class="line-sample line-counter"></span> Contre-mesure / fact-check</span>
+          </div>
+          <span style="font-family:var(--font-label);font-size:0.7rem;">Cliquer un nœud ou une arête pour inspecter</span>
+        </div>
+      </section>
+
+      <!-- Panneau Droit : Inspecteur & Ego-network -->
+      <aside class="panel-card inspector-panel" aria-label="Inspecteur d'acteur Gephi">
+        <div class="panel-header">
+          <h2 class="panel-title"><i data-lucide="crosshair" width="14" height="14" aria-hidden="true"></i> Inspecteur &amp; Contexte</h2>
+          <span class="mono-tag" id="inspector-type-badge">Vue globale</span>
+        </div>
+        <div class="panel-body" id="inspector-body">
+          <!-- Rempli dynamiquement par JS -->
+        </div>
+      </aside>
+    </main>
+
+    <!-- Section 2 : Chronologie & Matrice des récits + Scénarios -->
+    <section class="section-block" aria-label="Chronologie opérationnelle et récits concurrents">
+      <div class="section-head-row">
+        <div>
+          <h2 class="section-h2">Séquence opérationnelle (Sept. – Déc. 2026) &amp; Matrice des récits</h2>
+          <p class="section-sub">Cliquez sur un jalon chronologique pour isoler les acteurs clés dans le graphe, puis comparez les six récits structurant l'espace cognitif serbe.</p>
+        </div>
+        <span class="mono-tag">Convergence : Sinistre industriel × Scrutin J-15</span>
+      </div>
+
+      <div class="timeline-grid" id="timeline-grid"></div>
+
+      <div class="dual-grid">
+        <div>
+          <h3 style="font-size:0.95rem;font-weight:600;margin:0 0 var(--space-sm) 0;">Les 6 récits cognitifs concurrents (12–19 déc. 2026)</h3>
+          <div class="narrative-cards" id="narrative-cards-grid"></div>
+        </div>
+        <div>
+          <h3 style="font-size:0.95rem;font-weight:600;margin:0 0 var(--space-sm) 0;">4 Scénarios prospectifs post-27 décembre (Horizon 2027–2030)</h3>
+          <div class="scenario-stack" id="scenario-stack"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3 : Laboratoire de données (Gephi Data Laboratory) -->
+    <section class="section-block" aria-label="Laboratoire de données Gephi">
+      <div class="section-head-row">
+        <div>
+          <h2 class="section-h2">Laboratoire de données (Table des nœuds &amp; métriques)</h2>
+          <p class="section-sub">Métriques topologiques calculées en direct sur le graphe (algorithme de Brandes pour l'intermédiarité). Cliquez sur une ligne pour centrer le graphe.</p>
+        </div>
+        <div class="table-controls">
+          <div>
+            <label for="table-filter-comm" class="field-label" style="margin-bottom:4px;">Filtrer par communauté</label>
+            <select id="table-filter-comm" class="select-input" style="min-width:240px;" onchange="renderDataLabTable()">
+              <option value="all">Toutes les communautés (22)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-lab" id="data-lab-table">
+          <thead>
+            <tr>
+              <th onclick="sortDataLab('id')">ID</th>
+              <th onclick="sortDataLab('label')">Acteur / Nœud</th>
+              <th onclick="sortDataLab('community')">Communauté</th>
+              <th onclick="sortDataLab('circle')">Cercle OSINT</th>
+              <th onclick="sortDataLab('degree')" style="text-align:right;">Degré</th>
+              <th onclick="sortDataLab('betweenness')" style="text-align:right;">Intermédiarité</th>
+              <th onclick="sortDataLab('cognitive')" style="text-align:right;">Indice cognitif</th>
+              <th>Vecteur principal</th>
+            </tr>
+          </thead>
+          <tbody id="data-lab-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Encart méthodologique final doctrinal -->
+    <section class="methodology-box" aria-label="Cadre doctrinal et méthodologique">
+      <div class="section-head-row">
+        <div>
+          <h2 class="section-h2">Encart méthodologique — Cadre doctrinal d'analyse cognitive</h2>
+          <p class="section-sub">Grille d'interprétation mobilisée pour distinguer les faits cinétiques vérifiés, les opérations d'influence opportunistes et la structuration réseau à la veille du 27 décembre 2026.</p>
+        </div>
+        <span class="mono-tag">Référentiel analytique · 4 piliers</span>
+      </div>
+
+      <div class="doctrine-grid">
+        <article class="doctrine-card">
+          <span class="doctrine-kicker">01 · Cadre historique d'agitation</span>
+          <h3 class="doctrine-title">Manuels d'agitprop de Leipzig (RDA)</h3>
+          <p class="doctrine-text">
+            Exploitation d'un choc émotionnel réel (bilan de 14 morts, 1 772 blessés, perception « comme une bombe atomique » à Barič) via des analogies mémorielles (rappel de l'effondrement de la gare de Novi Sad) afin de cristalliser le ressentiment collectif et de délégitimer les acteurs politiques adverses en période pré-électorale.
+          </p>
+        </article>
+
+        <article class="doctrine-card">
+          <span class="doctrine-kicker">02 · Doctrine opérationnelle</span>
+          <h3 class="doctrine-title">Contrôle réflexif russe</h3>
+          <p class="doctrine-text">
+            Transmission calibrée de signaux ambigus (concomitance Barič / Zastava TERVO, tension entre accusations antérieures du SVR et offre de solidarité de M. Zakharova, maintien du levier énergétique NIS) pour amener l'opinion et les décideurs serbes à intégrer le « coût politique élevé » d'un basculement euro-atlantique (analyse d'Anthony Dabila, franceinfo).
+          </p>
+        </article>
+
+        <article class="doctrine-card">
+          <span class="doctrine-kicker">03 · Cartographie d'écosystème</span>
+          <h3 class="doctrine-title">Étude MEDIWEB / ISD-Germany</h3>
+          <p class="doctrine-text">
+            Modélisation multi-couches des chaînes de circulation transfrontalières : articulation entre canaux affiliés (RT en français, portails type TopWar), relais de cadrage moralisateur (« karma des frères ») et chambres d'écho participatives (fils r/AskBalkans) où s'entrechoquent hypothèses russe, israélienne, britannique ou interne.
+          </p>
+        </article>
+
+        <article class="doctrine-card">
+          <span class="doctrine-kicker">04 · Qualification &amp; riposte</span>
+          <h3 class="doctrine-title">Référentiel VIGINUM</h3>
+          <p class="doctrine-text">
+            Séparation stricte entre <em>bruit numérique</em> (Cercle 4, dénué de valeur probatoire), <em>amplification opportuniste</em> et <em>ingérence numérique étrangère</em>. Confrontation systématique aux sources primaires (Cercle 1 : Institut sismologique M 2,8, parquet JTOK, fact-check v14 rectifiant les données non sourcées comme l'intérim attribué à tort à « Vuković » au lieu d'Aleksandar Čupić).
+          </p>
+        </article>
+      </div>
+
+      <div class="sources-footer">
+        <strong>Sources mobilisées et hiérarchisées (Corpus Barič, déc. 2026) :</strong>
+        <span><strong>Cercle 1 (Institutionnel &amp; scientifique) :</strong> Institut sismologique de Serbie (10+ détonations, M 2,8 à 03 h 40 min 37 s), Parquet JTOK &amp; Conseil national de sécurité, MUP Serbie (Luka Čaušić), Ambassade des États-Unis à Belgrade (Security Alert), Assemblée nationale (ParlamentSrbija, auditions 12/12), Commission européenne (Règlement ASAP 2023/1525 &amp; Directive Seveso III 2012/18/UE), bilans financiers APR Serbie &amp; FIA Sarajevo 2025.</span>
+        <span><strong>Cercle 2 &amp; 3 (Médias de référence, think tanks &amp; forensique) :</strong> Reuters, AP / PBS News, The Guardian, Al Jazeera, RFI, Franceinfo (entretien Anthony Dabila / IESD), Deutsche Welle, Courrier international, N1 Info, Insajder, Vreme, Danas, Blic, KoSSev, Klix.ba, Glas Šumadije, European Policy Centre (EPC), Rapports consolidés Barič V3/V15 &amp; Audit fact-checking v14.</span>
+        <span><strong>Cercle 4 (Veille des narratifs &amp; signaux faibles — sans valeur de preuve factuelle) :</strong> TopWar / Military Review FR, RT en français, Reddit r/AskBalkans, déclarations publiques sur Telegram et Instagram.</span>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DONNÉES DU RÉSEAU (100% SOURCÉES — CORPUS BARIČ / SERBIE DÉC. 2026)
+    // =========================================================================
+    const COMMUNITIES = {
+      1: { id: 1, name: `Sphère politique & sécuritaire serbe`, short: `Politique & Sécurité SRB`, colorVar: `--comm-1`, bgVar: `--comm-1-bg` },
+      2: { id: 2, name: `Complexe militaro-industriel (BITD)`, short: `BITD & Industrie`, colorVar: `--comm-2`, bgVar: `--comm-2-bg` },
+      3: { id: 3, name: `Écosystème info-cognitif russophone & hybride`, short: `Info-Cognitif & Hybride`, colorVar: `--comm-3`, bgVar: `--comm-3-bg` },
+      4: { id: 4, name: `Arènes médiatiques, balkaniques & OSINT`, short: `Médias & OSINT`, colorVar: `--comm-4`, bgVar: `--comm-4-bg` },
+      5: { id: 5, name: `Acteurs Euro-Atlantiques & extra-européens`, short: `UE / OTAN / Puissances`, colorVar: `--comm-5`, bgVar: `--comm-5-bg` }
+    };
+
+    const NARRATIVES = [
+      {
+        id: `N1`,
+        code: `N1`,
+        type: `hybrid`,
+        title: `Sabotage hybride russe (« Coût politique »)`,
+        summary: `Représailles imputées à Moscou contre les ~800 M€ d'obus serbes parvenus à Kiev, servant d'avertissement stratégique à J-15 de l'élection présidentielle pour bloquer un basculement otanien/européen.`,
+        sources: `Franceinfo (A. Dabila), DW (diverzija), Reuters, AP/PBS`
+      },
+      {
+        id: `N2`,
+        code: `N2`,
+        type: `hybrid`,
+        title: `Cadrage moral « Karma des frères »`,
+        summary: `Narratif russophone dénonçant la « trahison » du multivectorisme serbe (ventes à l'Ukraine et à Israël), présentant la catastrophe comme une rétribution méritée tout en fracturant l'opinion serbe.`,
+        sources: `TopWar FR (commentaires), réseaux Telegram`
+      },
+      {
+        id: `N3`,
+        code: `N3`,
+        type: `hybrid`,
+        title: `Diversion multi-cibles (UK / Kiev / Mossad)`,
+        summary: `Théories concurrentes attribuant l'explosion soit à Londres/Kiev pour pousser la Serbie contre la Russie, soit au Mossad en réaction au gel des ventes vers Israël promis par la Liste étudiante.`,
+        sources: `TopWar FR, Reddit r/AskBalkans (Cercle 4)`
+      },
+      {
+        id: `N4`,
+        code: `N4`,
+        type: `internal`,
+        title: `« Destruction de preuves » & Incompétence SNS`,
+        summary: `Cadrage d'opposition interne liant Barič à la gare de Novi Sad : l'incendie effacerait des documents compromettants sur les exportations passées de Vučić ou illustrerait la négligence chronique du système sortant.`,
+        sources: `Commentaires critiques, r/AskBalkans, syndicats (Vijesti)`
+      },
+      {
+        id: `N5`,
+        code: `N5`,
+        type: `hybrid`,
+        title: `Effet « Campagne coordonnée » (Zastava TERVO)`,
+        summary: `Amplification simultanée du sinistre mineur de l'atelier de peinture de Kragujevac (12/12 à 09 h 45, sans blessé) pour créer un sentiment psychologique d'attaque systématique contre toute la BITD.`,
+        sources: `RT en français, TopWar FR, Glas Šumadije, SANA`
+      },
+      {
+        id: `N6`,
+        code: `N6`,
+        type: `counter`,
+        title: `Contre-récit factuel OSINT & Réforme Seveso III`,
+        summary: `Vérification instrumentale (M 2,8, 14 morts, sur-stockage post-moratoire 2025, alerte initiale biaisée) et plaidoyer pour une Autorité indépendante de sûreté et la reconstruction hors zone urbaine.`,
+        sources: `JTOK, N1 Info, Insajder, EPC, Audit Fact-Check v14`
+      }
+    ];
+
+    const NODES_DATA = [
+      {
+        id: `A01`, label: `Prva Iskra (Barič)`, community: 2, circle: 1, cognitive: 88, x: 40, y: 20,
+        role: `Épicentre cinétique & point unique de défaillance amont (TNT/RDX/HMX/PETN)`,
+        details: `Complexe chimique dirigé par Stanoje Biočanin (depuis 2002). 10+ détonations le 12/12/2026 (03 h 14–03 h 45, Mag. 2,8). Bilan consolidé : 14 morts, 1 772 blessés, > 80 % des lignes détruites, 6 610 habitants évacués.`,
+        narratives: [`N1`, `N4`, `N6`],
+        sources: `Institut sismologique SRB, Reuters, Guardian, Audit v14`
+      },
+      {
+        id: `A02`, label: `Zastava TERVO`, community: 2, circle: 2, cognitive: 74, x: 165, y: 120,
+        role: `Amplificateur de concomitance psychologique (Kragujevac)`,
+        details: `Incendie maîtrisé le 12/12 à 09 h 45 dans l'atelier de peinture (~2 000 m² en rénovation), sans blessé. Exploité cognitivement dès l'après-midi comme preuve d'une « deuxième usine d'armement en feu en 24 h ».`,
+        narratives: [`N5`, `N1`],
+        sources: `Glas Šumadije, Danas, Tanjug, TopWar FR`
+      },
+      {
+        id: `A03`, label: `Parquet JTOK`, community: 1, circle: 1, cognitive: 82, x: -95, y: -60,
+        role: `Arbitre judiciaire du verdict « technique vs sabotage »`,
+        details: `Parquet spécialisé pour le crime organisé saisi par le Parquet suprême. Ses conclusions préliminaires avant ou après le 27 déc. conditionnent l'alignement géopolitique de Belgrade (scénarios S1 à S4).`,
+        narratives: [`N1`, `N6`],
+        sources: `RTS, Parquet suprême SRB, Audit v14`
+      },
+      {
+        id: `A04`, label: `Bratislav Gašić & VBA`, community: 1, circle: 1, cognitive: 79, x: -195, y: 35,
+        role: `Ministre sortant de la Défense & Renseignement militaire (N. Nešović)`,
+        details: `Gašić (qui a visité Barič le 05/10/2026) déclare ne pas exclure le sabotage (« diverzija »), maintenant une pression politique élevée, tandis que Nešović (VBA) juge la cause non déterminable à ce stade.`,
+        narratives: [`N1`, `N4`],
+        sources: `Franceinfo (A. Dabila), DW, Vreme, Audit v14`
+      },
+      {
+        id: `A05`, label: `Liste étudiante (Saičić)`, community: 1, circle: 2, cognitive: 92, x: -245, y: -115,
+        role: `Vainqueur d'octobre 2026 & cible électorale du 27 déc. (Radomir Saičić)`,
+        details: `Mouvement étudiant ayant battu le SNS aux législatives d'octobre 2026 ; présente le professeur de chimie Radomir Saičić à la présidentielle du 27 déc. Promet de stopper les livraisons d'armes vers Israël.`,
+        narratives: [`N1`, `N3`, `N6`],
+        sources: `AP/PBS News, Balkan Insight, Audit v14`
+      },
+      {
+        id: `A06`, label: `Aleksandar Vučić (SNS)`, community: 1, circle: 2, cognitive: 85, x: -165, y: -185,
+        role: `Ex-président (démission 27/09/2026) & pôle de cristallisation des récits`,
+        details: `Qualifie l'explosion de « coup dur » et « très suspecte » sur Instagram. Le SNS boycotte la présidentielle. Vučić est simultanément attaqué par le SVR (livraisons Kiev) et par ses détracteurs (contrebande).`,
+        narratives: [`N2`, `N4`],
+        sources: `PBS News, TopWar FR, Financial Times, Audit v14`
+      },
+      {
+        id: `A07`, label: `Intérim Čupić & Đ. Macut`, community: 1, circle: 1, cognitive: 62, x: -295, y: -20,
+        role: `Président par intérim (depuis 19/11) & Premier ministre technique`,
+        details: `Aleksandar Čupić (président de l'Assemblée, rectifié contre le nom erroné « Vuković ») et Đuro Macut gèrent l'état d'urgence à Obrenovac, les 3 jours de deuil national (13–15 déc.) et l'accueil des 1 772 blessés.`,
+        narratives: [`N6`],
+        sources: `N1 Info, Bulletin 14 déc., Audit v14`
+      },
+      {
+        id: `A08`, label: `ParlamentSrbija`, community: 1, circle: 1, cognitive: 58, x: -285, y: -205,
+        role: `Arène de transparence parlementaire (auditions diffusées en direct)`,
+        details: `Rupture doctrinale : contrairement aux accidents antérieurs (huis clos secret défense), la séance sur Barič du 12 déc. a été intégralement retransmise sur YouTube ParlamentSrbija, RTS et N1.`,
+        narratives: [`N6`],
+        sources: `Parlament.gov.rs, Rapport consolidé V3`
+      },
+      {
+        id: `A09`, label: `Assembleurs aval SRB`, community: 2, circle: 2, cognitive: 72, x: 155, y: -60,
+        role: `Krušik (157,1 M€), Sloboda (131,7 M€), Prvi Partizan, Yugoimport-SDPR`,
+        details: `Plus de 6 000 emplois menacés de chômage technique ; Krušik (Valjevo) suspend sa production. Canal historique des ~800 M€ à 1,5 Md€ d'exportations indirectes vers l'Ukraine via tiers depuis 2022.`,
+        narratives: [`N1`, `N2`, `N6`],
+        sources: `N1 Info (Krušik), APR 2025, SWOT Barič, FT`
+      },
+      {
+        id: `A10`, label: `Nitro-Chem (Pologne)`, community: 2, circle: 2, cognitive: 68, x: 280, y: -110,
+        role: `Quasi-monopole TNT européen & point d'infaillibilité unique OTAN`,
+        details: `Usine publique de Bydgoszcz (PGZ), fournissant ~90 % du TNT importé par les États-Unis. Subit le report massif de pression industrielle après l'arrêt de Barič tout en faisant face à une plainte pénale liée à Gaza.`,
+        narratives: [`N3`, `N6`],
+        sources: `Note Nitro-Chem, Al Jazeera, LDH / Plaintes Pologne`
+      },
+      {
+        id: `A11`, label: `SVR & MID (Zakharova)`, community: 3, circle: 1, cognitive: 94, x: 105, y: 245,
+        role: `Renseignement extérieur & diplomatie russe (double posture stratégique)`,
+        details: `Le SVR a publiquement accusé Belgrade (printemps–juin 2025) de livrer des obus à l'Ukraine via Tchéquie et Bulgarie. Simultanément, Maria Zakharova exprime sur Telegram sa « solidarité » et offre l'aide russe.`,
+        narratives: [`N1`, `N2`],
+        sources: `PBS News, RIA Novosti / TopWar, Al Jazeera`
+      },
+      {
+        id: `A12`, label: `TopWar & Sphère « Karma »`, community: 3, circle: 4, cognitive: 95, x: 235, y: 235,
+        role: `Caisse de résonance russophone & matrice de commentaires polarisants`,
+        details: `Relais du cadrage « karma pour nos soldats », critiques virulentes du multivectorisme serbe, et propagation de contre-feux attribuant le sinistre à Zelensky, aux Britanniques ou au Mossad.`,
+        narratives: [`N2`, `N3`, `N4`, `N5`],
+        sources: `TopWar FR (articles 295110 & 295118, Cercle 4)`
+      },
+      {
+        id: `A13`, label: `RT FR & Canaux Telegram`, community: 3, circle: 4, cognitive: 84, x: 295, y: 125,
+        role: `Amplification rapide des sinistres en série dans l'espace francophone/serbe`,
+        details: `Mise en séquence immédiate de Barič, du deuil national et de l'incendie de Kragujevac pour souligner la vulnérabilité sécuritaire et industrielle européenne.`,
+        narratives: [`N5`, `N3`],
+        sources: `RT en français (Telegram), Veille corpus`
+      },
+      {
+        id: `A14`, label: `Réseaux hybrides & Subotica`, community: 3, circle: 3, cognitive: 77, x: 10, y: 285,
+        role: `Zone grise logistique : sabotages Est-UE & contrebande d'explosifs`,
+        details: `Inculpation de 7 suspects à Subotica accusés de contrebande d'explosifs et drones depuis la Russie vers l'UE (AP/PBS — note : la date spécifique du 7/12 reste non confirmée par l'audit v14). Contexte des sinistres EMCO/Pardubice.`,
+        narratives: [`N1`],
+        sources: `AP/PBS News, Revue Conflits, Audit v14`
+      },
+      {
+        id: `A15`, label: `Presse ind. SRB (N1/Insajder)`, community: 4, circle: 2, cognitive: 78, x: -95, y: 165,
+        role: `N1 Info, Insajder, Vreme, Danas — vérification terrain & transparence`,
+        details: `Suivi factuel continu : bilan 1 642 (Čaušić) → 1 772 blessés (Macut), alerte eau potable à Obrenovac (Batut), suspension chez Krušik et auditions parlementaires.`,
+        narratives: [`N6`],
+        sources: `N1 Info, Insajder, Vreme, Danas`
+      },
+      {
+        id: `A16`, label: `Portails régionaux (KoSSev/Blic)`, community: 4, circle: 2, cognitive: 66, x: -225, y: 160,
+        role: `Relais balkaniques de solidarité civile & d'alerte communautaire`,
+        details: `Couverture de l'usine voisine Mei Ta (Blic), des 20+ travailleurs chinois blessés (Klix.ba), des offres d'aide de Bosnie, Croatie, Slovénie et Macédoine du Nord (KoSSev).`,
+        narratives: [`N6`],
+        sources: `KoSSev, Blic, B92, Klix.ba`
+      },
+      {
+        id: `A17`, label: `Reddit r/AskBalkans`, community: 4, circle: 4, cognitive: 86, x: -10, y: 145,
+        role: `Arène communautaire balkanique de brouillard cognitif (Cercle 4)`,
+        details: `Illustre la saturation de l'espace ouvert par 5 hypothèses incompatibles simultanées (Russie, Israël, Ukraine, renseignement intérieur, incompétence SNS) empêchant tout consensus civique.`,
+        narratives: [`N3`, `N4`, `N5`],
+        sources: `Reddit r/AskBalkans (Cercle 4)`
+      },
+      {
+        id: `A18`, label: `BITD Bosnie & Croatie`, community: 4, circle: 2, cognitive: 61, x: -290, y: 265,
+        role: `Pretis, Igman, Ginex (BIH) & HS Produkt, Đuro Đaković, Orqa (HR)`,
+        details: `Captent les commandes délaissées suite à l'arrêt de Barič mais restent dépendants aux poudres importées (faillite de Vitezit) et exposés à une contagion hybride ciblée.`,
+        narratives: [`N1`, `N6`],
+        sources: `SWOT Barič, FIA Sarajevo 2025, Conférence Zadar`
+      },
+      {
+        id: `A19`, label: `UE & France (ASAP / Seveso)`, community: 5, circle: 1, cognitive: 81, x: -145, y: -295,
+        role: `Ursula von der Leyen, MAE France, Règlement ASAP & Directive Seveso III`,
+        details: `Offre immédiate d'assistance financière, médicale et technique française (12 déc.) pour reconstruire hors zone urbaine selon Seveso III. Test de crédibilité géopolitique décisif face à Moscou et Pékin.`,
+        narratives: [`N6`, `N1`],
+        sources: `EPC, Franceinfo, MAE France, EUR-Lex`
+      },
+      {
+        id: `A20`, label: `Presse int. & Think Tanks`, community: 5, circle: 2, cognitive: 83, x: 10, y: -225,
+        role: `Reuters, AP/PBS, Guardian, RFI, DW, Franceinfo (A. Dabila), EPC`,
+        details: `Cadrage analytique reliant la perte de capacité TNT aux ~800 M€ d'obus pour Kiev, à l'enquête JTOK et au point de bascule électoral du 27 décembre 2026.`,
+        narratives: [`N1`, `N6`],
+        sources: `Reuters, AP, Guardian, Franceinfo, EPC`
+      },
+      {
+        id: `A21`, label: `USA & Chine (Mei Ta)`, community: 5, circle: 1, cognitive: 71, x: 185, y: -245,
+        role: `Alerte sécuritaire US (Obrenovac) vs diplomatie chinoise d'infrastructure`,
+        details: `L'Ambassade US diffuse une alerte sécuritaire dès le 12/12. La Chine, directement touchée via l'équipementier Mei Ta à Barič (20+ blessés), peut proposer une reconstruction clé en main sans conditionnalité Seveso III.`,
+        narratives: [`N6`],
+        sources: `Ambassade US, Ambassade de Chine / Klix.ba, Note V2`
+      },
+      {
+        id: `A22`, label: `Levier NIS & Moyen-Orient`, community: 5, circle: 3, cognitive: 75, x: 280, y: -265,
+        role: `Verrou énergétique russe (NIS / Gazprom Neft) & clients Israël / Golfe`,
+        details: `Le contrôle russe sur NIS freine toute rupture brutale de Belgrade avec Moscou. Parallèlement, la promesse de la Liste étudiante de geler les ventes à Israël alimente les spéculations autour du Mossad.`,
+        narratives: [`N3`, `N1`],
+        sources: `Note prospective V2, TopWar, r/AskBalkans`
+      }
+    ];
+
+    const EDGES_DATA = [
+      // Flux cinétiques et industriels
+      { id: `E01`, source: `A01`, target: `A09`, type: `structural`, weight: 5, label: `Rupture d'approvisionnement TNT/RDX (6 000+ emplois)` },
+      { id: `E02`, source: `A09`, target: `A20`, type: `structural`, weight: 4, label: `Flux indirects Kiev (~800 M€) documentés` },
+      { id: `E03`, source: `A09`, target: `A10`, type: `structural`, weight: 4, label: `Report de pression vers quasi-monopole Bydgoszcz` },
+      { id: `E04`, source: `A09`, target: `A18`, type: `structural`, weight: 3, label: `Transfert de parts de marché (Pretis, Igman, Ginex)` },
+      { id: `E05`, source: `A01`, target: `A21`, type: `structural`, weight: 3, label: `Dommages collatéraux Mei Ta Europe (20+ blessés CN)` },
+
+      // Enquête judiciaire & arène politique serbe
+      { id: `E06`, source: `A03`, target: `A01`, type: `counter`, weight: 5, label: `Enquête JTOK : piste technique vs sabotage` },
+      { id: `E07`, source: `A04`, target: `A03`, type: `cognitive`, weight: 4, label: `Maintien public de l'hypothèse diverzija (Gašić)` },
+      { id: `E08`, source: `A04`, target: `A05`, type: `cognitive`, weight: 4, label: `Signalement du coût politique à J-15 du scrutin` },
+      { id: `E09`, source: `A06`, target: `A01`, type: `cognitive`, weight: 3, label: `Déclaration Instagram « incident très suspect »` },
+      { id: `E10`, source: `A07`, target: `A08`, type: `counter`, weight: 3, label: `Deuil national & gestion transparente d'urgence` },
+      { id: `E11`, source: `A08`, target: `A15`, type: `counter`, weight: 4, label: `Retransmission directe YouTube / N1 (anti-huis clos)` },
+      { id: `E12`, source: `A03`, target: `A05`, type: `structural`, weight: 4, label: `Verdict conditionnant l'ancrage S1 du 27 déc.` },
+
+      // Pression hybride & contrôle réflexif russophone
+      { id: `E13`, source: `A11`, target: `A06`, type: `hybrid`, weight: 5, label: `Accusations SVR « coup de poignard » + offre Zakharova` },
+      { id: `E14`, source: `A11`, target: `A12`, type: `cognitive`, weight: 5, label: `Alimentation thématique des récits « trahison »` },
+      { id: `E15`, source: `A14`, target: `A01`, type: `hybrid`, weight: 4, label: `Hypothèse d'opération hybride sur sous-traitant rang 2/3` },
+      { id: `E16`, source: `A14`, target: `A18`, type: `hybrid`, weight: 3, label: `Risque de contagion hybride (Pretis / Ginex)` },
+      { id: `E17`, source: `A12`, target: `A05`, type: `cognitive`, weight: 4, label: `Pression cognitive & discrédit pré-électoral` },
+      { id: `E18`, source: `A12`, target: `A17`, type: `cognitive`, weight: 4, label: `Propagation des thèses UK / Kiev / Mossad` },
+      { id: `E19`, source: `A13`, target: `A02`, type: `cognitive`, weight: 4, label: `Liaison Barič + Zastava TERVO (« 2e usine en feu »)` },
+      { id: `E20`, source: `A13`, target: `A12`, type: `cognitive`, weight: 3, label: `Boucle d'amplification Telegram / TopWar` },
+      { id: `E21`, source: `A12`, target: `A06`, type: `cognitive`, weight: 3, label: `Narratif « destruction de preuves » & Novi Sad` },
+
+      // Arènes OSINT, médias et contre-récits
+      { id: `E22`, source: `A15`, target: `A01`, type: `counter`, weight: 5, label: `Vérification bilan (1 772 blessés) & alerte eau` },
+      { id: `E23`, source: `A15`, target: `A17`, type: `counter`, weight: 3, label: `Démystification des rumeurs (Fact-check v14)` },
+      { id: `E24`, source: `A16`, target: `A15`, type: `structural`, weight: 3, label: `Remontée terrain Obrenovac & solidarité régionale` },
+      { id: `E25`, source: `A17`, target: `A05`, type: `cognitive`, weight: 3, label: `Brouillard informationnel sur les intentions de vote` },
+      { id: `E26`, source: `A02`, target: `A17`, type: `cognitive`, weight: 3, label: `Effet psychologique de série sur les forums balkaniques` },
+
+      // Géopolitique UE / OTAN / Puissances extra-européennes
+      { id: `E27`, source: `A19`, target: `A07`, type: `counter`, weight: 4, label: `Aide d'urgence UE & offre technique France (Seveso III)` },
+      { id: `E28`, source: `A19`, target: `A05`, type: `structural`, weight: 4, label: `Test de crédibilité UE pour l'ancrage euro-atlantique` },
+      { id: `E29`, source: `A19`, target: `A18`, type: `structural`, weight: 3, label: `Financements FED / ASAP & feuille de route Zadar` },
+      { id: `E30`, source: `A20`, target: `A19`, type: `counter`, weight: 4, label: `Recommandations EPC & analyses Franceinfo / DW` },
+      { id: `E31`, source: `A20`, target: `A04`, type: `counter`, weight: 3, label: `Décryptage stratégique du signal pré-électoral` },
+      { id: `E32`, source: `A21`, target: `A07`, type: `structural`, weight: 3, label: `Concurrence géoéconomique reconstruction (Chine sans Seveso)` },
+      { id: `E33`, source: `A22`, target: `A05`, type: `hybrid`, weight: 4, label: `Verrou énergétique NIS limitant le basculement otanien` },
+      { id: `E34`, source: `A22`, target: `A12`, type: `cognitive`, weight: 3, label: `Prétexte du gel Israël pour la thèse Mossad` },
+      { id: `E35`, source: `A05`, target: `A22`, type: `structural`, weight: 3, label: `Promesse de gel des livraisons d'armes à Israël` },
+      { id: `E36`, source: `A11`, target: `A22`, type: `structural`, weight: 4, label: `Coordination levier énergétique Gazprom Neft / NIS` },
+      { id: `E37`, source: `A20`, target: `A15`, type: `counter`, weight: 3, label: `Recoupement agences internationales / médias serbes` },
+      { id: `E38`, source: `A10`, target: `A19`, type: `structural`, weight: 3, label: `Dépendance critique ASAP aux capacités de TNT polonaises` },
+      { id: `E39`, source: `A01`, target: `A04`, type: `structural`, weight: 3, label: `Inspection ministérielle antérieure (5 oct. 2026)` },
+      { id: `E40`, source: `A16`, target: `A19`, type: `structural`, weight: 3, label: `Protocole balkanique de sécurité civile transfrontalier` },
+      { id: `E41`, source: `A03`, target: `A14`, type: `counter`, weight: 4, label: `Investigation des réseaux de contrebande & piste russe` },
+      { id: `E42`, source: `A15`, target: `A09`, type: `counter`, weight: 3, label: `Médiatisation de l'arrêt de Krušik et du chômage technique` }
+    ];
+
+    const TIMELINE_EVENTS = [
+      {
+        id: `T1`, date: `27 sept. – Oct. 2026`, kind: `election`,
+        title: `Démission de Vučić & victoire de la Liste étudiante`,
+        desc: `Aleksandar Vučić démissionne le 27/09 ; le mouvement étudiant remporte les législatives d'octobre. Intérim présidentiel assuré par Aleksandar Čupić dès le 19 nov.`,
+        actors: [`A05`, `A06`, `A07`]
+      },
+      {
+        id: `T2`, date: `12 déc. · 03 h 14 – 03 h 45`, kind: `crisis`,
+        title: `Explosion en chaîne à Prva Iskra (Barič)`,
+        desc: `Feu dans l'atelier T3 du bloc A puis 10+ détonations (M 2,8). Alerte initiale biaisée « sans risque d'explosion ». 14 morts (bilan J+2), 1 772 blessés, 6 610 évacués.`,
+        actors: [`A01`, `A15`, `A21`]
+      },
+      {
+        id: `T3`, date: `12 déc. · 09 h 45 – Soir`, kind: `crisis`,
+        title: `Incendie Zastava TERVO & saturation cognitive`,
+        desc: `Feu maîtrisé à Kragujevac (sans blessé). Saisine immédiate des réseaux RT/TopWar/r/AskBalkans (« 2e usine en 24 h »). Audition publique sur ParlamentSrbija.`,
+        actors: [`A02`, `A12`, `A13`, `A17`, `A08`]
+      },
+      {
+        id: `T4`, date: `13 – 15 déc. 2026`, kind: `normal`,
+        title: `Deuil national, offres UE/Moscou & arrêt Krušik`,
+        desc: `Trois jours de deuil (Macut). Offres d'aide UE/France (Seveso III) et de M. Zakharova. Gašić n'exclut pas le sabotage ; suspension temporaire à Krušik.`,
+        actors: [`A03`, `A04`, `A09`, `A11`, `A19`]
+      },
+      {
+        id: `T5`, date: `27 déc. 2026 (J0)`, kind: `election`,
+        title: `Scrutin présidentiel décisif à Belgrade`,
+        desc: `Radomir Saičić (Liste étudiante) face à Ivica Dačić et Bogoljub Karić (boycott SNS). Point de bascule entre ancrage euro-atlantique (S1) et repli/crise (S2–S3).`,
+        actors: [`A05`, `A03`, `A19`, `A22`]
+      }
+    ];
+
+    const SCENARIOS = [
+      {
+        code: `S1`, name: `Ancrage Euro-Atlantique Conditionnel`, prob: 45, tag: `Probable`,
+        desc: `Victoire de Saičić le 27 déc., transparence JTOK, reconstruction Seveso III cofinancée par l'UE/France et marginalisation des réseaux russes.`
+      },
+      {
+        code: `S2`, name: `« Fin de Partie » de la Neutralité & Repli`, prob: 30, tag: `Plausible`,
+        desc: `Crise post-électorale ou moratoire strict (Ukraine/Israël). Chômage technique chez Krušik/Sloboda et report des commandes vers Bosnie et Croatie.`
+      },
+      {
+        code: `S3`, name: `Contagion Hybride & Tension Frontalière`, prob: 15, tag: `Risque critique`,
+        desc: `Sabotages ciblant Pretis/Ginex (Bosnie), tensions Nord-Kosovo/Republika Srpska face à l'axe Croatie–Albanie–Kosovo (exercices mai 2027).`
+      },
+      {
+        code: `S4`, name: `Grand Marché Énergétique & Industriel`, prob: 10, tag: `Rupture`,
+        desc: `Paquet global UE–Serbie liant soutien post-Barič, sécurisation énergétique (NIS) et intégration encadrée aux instruments ASAP/EDIP.`
+      }
+    ];
+
+    // =========================================================================
+    // 2. CALCULS TOPOLOGIQUES GEPHI (DEGRÉS & CENTRALITÉ DE BRANDES)
+    // =========================================================================
+    const graphMetrics = computeGephiMetrics(NODES_DATA, EDGES_DATA);
+
+    function computeGephiMetrics(nodes, edges) {
+      const inDeg = {};
+      const outDeg = {};
+      const adj = {};
+      const betweenness = {};
+
+      nodes.forEach(n => {
+        inDeg[n.id] = 0;
+        outDeg[n.id] = 0;
+        adj[n.id] = [];
+        betweenness[n.id] = 0;
+      });
+
+      edges.forEach(e => {
+        if (outDeg[e.source] !== undefined) outDeg[e.source] += 1;
+        if (inDeg[e.target] !== undefined) inDeg[e.target] += 1;
+        if (adj[e.source]) adj[e.source].push(e.target);
+        if (adj[e.target]) adj[e.target].push(e.source); // graphe d'influence non orienté pour Brandes structurel
+      });
+
+      // Algorithme de Brandes pour Betweenness Centrality
+      nodes.forEach(sNode => {
+        const s = sNode.id;
+        const stack = [];
+        const pred = {};
+        const sigma = {};
+        const dist = {};
+        nodes.forEach(v => {
+          pred[v.id] = [];
+          sigma[v.id] = 0;
+          dist[v.id] = -1;
+        });
+        sigma[s] = 1;
+        dist[s] = 0;
+        const queue = [s];
+
+        while (queue.length > 0) {
+          const v = queue.shift();
+          stack.push(v);
+          adj[v].forEach(w => {
+            if (dist[w] < 0) {
+              queue.push(w);
+              dist[w] = dist[v] + 1;
+            }
+            if (dist[w] === dist[v] + 1) {
+              sigma[w] += sigma[v];
+              pred[w].push(v);
+            }
+          });
+        }
+
+        const delta = {};
+        nodes.forEach(v => { delta[v.id] = 0; });
+        while (stack.length > 0) {
+          const w = stack.pop();
+          pred[w].forEach(v => {
+            if (sigma[w] > 0) {
+              delta[v] += (sigma[v] / sigma[w]) * (1 + delta[w]);
+            }
+          });
+          if (w !== s) {
+            betweenness[w] += delta[w];
+          }
+        }
+      });
+
+      const nCount = nodes.length;
+      const normFactor = nCount > 2 ? (nCount - 1) * (nCount - 2) : 1;
+      const result = {};
+      nodes.forEach(n => {
+        const deg = inDeg[n.id] + outDeg[n.id];
+        const normBetw = +(betweenness[n.id] / normFactor).toFixed(3);
+        result[n.id] = {
+          inDegree: inDeg[n.id],
+          outDegree: outDeg[n.id],
+          degree: deg,
+          betweenness: normBetw
+        };
+      });
+      return result;
+    }
+
+    // =========================================================================
+    // 3. ÉTAT APPLICATIF & LECTURE DES TOKENS CSS
+    // =========================================================================
+    let cy = null;
+    const state = {
+      hiddenCommunities: new Set(),
+      circleFilter: `all`,
+      activeNarrative: null,
+      searchQuery: ``,
+      sizeMetric: `betweenness`,
+      labelsMode: `all`,
+      egoMode: false,
+      selectedNodeId: null,
+      selectedEdgeId: null,
+      selectedTimelineId: null,
+      sortCol: `betweenness`,
+      sortAsc: false
+    };
+
+    function getCssVar(varName) {
+      return getComputedStyle(document.documentElement).getPropertyValue(varName).trim();
+    }
+
+    function getCommunityColor(commId) {
+      const c = COMMUNITIES[commId];
+      return c ? getCssVar(c.colorVar) : getCssVar(`--primary`);
+    }
+
+    function getCommunityBg(commId) {
+      const c = COMMUNITIES[commId];
+      return c ? getCssVar(c.bgVar) : getCssVar(`--surface-container-high`);
+    }
+
+    // =========================================================================
+    // 4. INITIALISATION CYTOSCAPE (MODÈLE GEPHI)
+    // =========================================================================
+    function initCytoscape() {
+      const container = document.getElementById(`cy`);
+      if (!container) return;
+
+      if (typeof cytoscape === `undefined`) {
+        container.innerHTML = `<div style="padding:2rem;color:var(--error);font-weight:600;">Le moteur graphique Cytoscape.js n'a pas pu être chargé. Consultez le Laboratoire de données ci-dessous pour explorer l'ensemble des 22 acteurs et de leurs métriques.</div>`;
+        return;
+      }
+
+      const elements = [];
+      NODES_DATA.forEach(n => {
+        const m = graphMetrics[n.id];
+        elements.push({
+          group: `nodes`,
+          data: {
+            id: n.id,
+            label: n.label,
+            community: n.community,
+            circle: n.circle,
+            cognitive: n.cognitive,
+            degree: m.degree,
+            betweenness: m.betweenness,
+            color: getCommunityColor(n.community),
+            narratives: n.narratives
+          },
+          position: { x: n.x * 1.45, y: n.y * 1.35 }
+        });
+      });
+
+      EDGES_DATA.forEach(e => {
+        let edgeColor = getCssVar(`--edge-structural`);
+        let lineStyle = `solid`;
+        if (e.type === `cognitive`) {
+          edgeColor = getCssVar(`--edge-cognitive`);
+          lineStyle = `dashed`;
+        } else if (e.type === `hybrid`) {
+          edgeColor = getCssVar(`--edge-hybrid`);
+          lineStyle = `dotted`;
+        } else if (e.type === `counter`) {
+          edgeColor = getCssVar(`--edge-counter`);
+          lineStyle = `solid`;
+        }
+        elements.push({
+          group: `edges`,
+          data: {
+            id: e.id,
+            source: e.source,
+            target: e.target,
+            type: e.type,
+            weight: e.weight,
+            label: e.label,
+            color: edgeColor,
+            lineStyle: lineStyle
+          }
+        });
+      });
+
+      cy = cytoscape({
+        container: container,
+        elements: elements,
+        wheelSensitivity: 0.25,
+        minZoom: 0.35,
+        maxZoom: 2.6,
+        layout: { name: `preset`, padding: 36 },
+        style: [
+          {
+            selector: `node`,
+            style: {
+              'background-color': `data(color)`,
+              'border-color': getCssVar(`--surface-container`),
+              'border-width': 2.5,
+              'width': function(ele) { return computeNodeDiameter(ele); },
+              'height': function(ele) { return computeNodeDiameter(ele); },
+              'label': `data(label)`,
+              'font-family': `Inter, system-ui, sans-serif`,
+              'font-size': 11,
+              'font-weight': 600,
+              'color': getCssVar(`--on-surface`),
+              'text-valign': `bottom`,
+              'text-halign': `center`,
+              'text-margin-y': 5,
+              'text-background-color': getCssVar(`--surface-canvas`),
+              'text-background-opacity': 0.85,
+              'text-background-padding': 2,
+              'text-background-shape': `roundrectangle`,
+              'transition-property': `opacity, width, height, border-color`,
+              'transition-duration': `160ms`
+            }
+          },
+          {
+            selector: `edge`,
+            style: {
+              'width': function(ele) { return 1 + (ele.data(`weight`) * 0.45); },
+              'line-color': `data(color)`,
+              'target-arrow-color': `data(color)`,
+              'target-arrow-shape': `triangle`,
+              'arrow-scale': 0.85,
+              'curve-style': `bezier`,
+              'line-style': `data(lineStyle)`,
+              'opacity': 0.65,
+              'transition-property': `opacity, width`,
+              'transition-duration': `160ms`
+            }
+          },
+          {
+            selector: `.dimmed`,
+            style: {
+              'opacity': 0.14
+            }
+          },
+          {
+            selector: `.highlighted`,
+            style: {
+              'opacity': 1,
+              'z-index': 20
+            }
+          },
+          {
+            selector: `node:selected, node.is-focal`,
+            style: {
+              'border-color': getCssVar(`--on-surface`),
+              'border-width': 4,
+              'z-index': 30
+            }
+          },
+          {
+            selector: `edge:selected`,
+            style: {
+              'width': 3.5,
+              'opacity': 1,
+              'z-index': 30
+            }
+          }
+        ]
+      });
+
+      // Événements d'interaction Gephi
+      cy.on(`tap`, `node`, function(evt) {
+        const nodeId = evt.target.id();
+        selectNode(nodeId);
+      });
+
+      cy.on(`tap`, `edge`, function(evt) {
+        const edgeId = evt.target.id();
+        selectEdge(edgeId);
+      });
+
+      cy.on(`tap`, function(evt) {
+        if (evt.target === cy) {
+          clearSelection();
+        }
+      });
+
+      cy.on(`mouseover`, `node`, function(evt) {
+        const n = NODES_DATA.find(item => item.id === evt.target.id());
+        if (!n) return;
+        const m = graphMetrics[n.id];
+        showHoverPill(`<strong>${n.label}</strong> · Cercle ${n.circle} · Degré ${m.degree} · Intermédiarité ${m.betweenness}`);
+      });
+
+      cy.on(`mouseover`, `edge`, function(evt) {
+        const e = EDGES_DATA.find(item => item.id === evt.target.id());
+        if (!e) return;
+        const src = NODES_DATA.find(n => n.id === e.source);
+        const tgt = NODES_DATA.find(n => n.id === e.target);
+        showHoverPill(`<strong>${src ? src.label : e.source} → ${tgt ? tgt.label : e.target}</strong><br>${e.label}`);
+      });
+
+      cy.on(`mouseout`, `node, edge`, function() {
+        hideHoverPill();
+      });
+
+      cy.fit(undefined, 36);
+    }
+
+    function computeNodeDiameter(ele) {
+      const metric = state.sizeMetric;
+      if (metric === `betweenness`) {
+        const b = ele.data(`betweenness`) || 0;
+        return Math.round(22 + b * 140);
+      } else if (metric === `degree`) {
+        const d = ele.data(`degree`) || 2;
+        return Math.round(18 + d * 3.4);
+      } else {
+        const c = ele.data(`cognitive`) || 60;
+        return Math.round(14 + (c - 45) * 0.6);
+      }
+    }
+
+    function showHoverPill(html) {
+      const pill = document.getElementById(`graph-hover-pill`);
+      if (!pill) return;
+      pill.innerHTML = html;
+      pill.classList.add(`is-visible`);
+    }
+
+    function hideHoverPill() {
+      const pill = document.getElementById(`graph-hover-pill`);
+      if (pill) pill.classList.remove(`is-visible`);
+    }
+
+    // =========================================================================
+    // 5. FILTRES, SÉLECTION & MODE EGO
+    // =========================================================================
+    function applyAllFilters() {
+      if (!cy) return;
+      const query = state.searchQuery.trim().toLowerCase();
+
+      cy.batch(function() {
+        cy.elements().removeClass(`dimmed highlighted is-focal`);
+
+        const visibleNodes = new Set();
+        cy.nodes().forEach(node => {
+          const d = node.data();
+          const matchComm = !state.hiddenCommunities.has(d.community);
+          const matchCircle = state.circleFilter === `all` || String(d.circle) === state.circleFilter;
+          const matchNarr = !state.activeNarrative || (d.narratives && d.narratives.includes(state.activeNarrative));
+          const matchQuery = !query || d.label.toLowerCase().includes(query) || d.id.toLowerCase().includes(query);
+
+          if (matchComm && matchCircle && matchNarr && matchQuery) {
+            visibleNodes.add(d.id);
+          }
+        });
+
+        // Mode Voisinage Ego si un nœud est sélectionné
+        let egoSet = null;
+        if (state.egoMode && state.selectedNodeId) {
+          egoSet = new Set([state.selectedNodeId]);
+          const selNode = cy.getElementById(state.selectedNodeId);
+          if (selNode && selNode.length) {
+            selNode.neighborhood(`node`).forEach(nb => egoSet.add(nb.id()));
+          }
+        }
+
+        // Application visuelle
+        const hasFilter = state.hiddenCommunities.size > 0 || state.circleFilter !== `all` || state.activeNarrative || query.length > 0 || egoSet !== null;
+
+        cy.nodes().forEach(node => {
+          const id = node.id();
+          const keep = visibleNodes.has(id) && (!egoSet || egoSet.has(id));
+          if (hasFilter) {
+            node.addClass(keep ? `highlighted` : `dimmed`);
+          }
+          if (id === state.selectedNodeId) {
+            node.addClass(`is-focal`);
+          }
+        });
+
+        cy.edges().forEach(edge => {
+          const s = edge.data(`source`);
+          const t = edge.data(`target`);
+          const keep = visibleNodes.has(s) && visibleNodes.has(t) && (!egoSet || (egoSet.has(s) && egoSet.has(t)));
+          if (hasFilter) {
+            edge.addClass(keep ? `highlighted` : `dimmed`);
+          }
+        });
+      });
+
+      updateFilterBanner();
+    }
+
+    function updateFilterBanner() {
+      const banner = document.getElementById(`active-filter-banner`);
+      const textEl = document.getElementById(`active-filter-text`);
+      if (!banner || !textEl) return;
+
+      const parts = [];
+      if (state.activeNarrative) parts.push(`Récit ${state.activeNarrative}`);
+      if (state.circleFilter !== `all`) parts.push(`Cercle ${state.circleFilter}`);
+      if (state.hiddenCommunities.size > 0) parts.push(`${5 - state.hiddenCommunities.size}/5 communautés`);
+      if (state.searchQuery.trim()) parts.push(`Recherche : "${state.searchQuery.trim()}"`);
+      if (state.egoMode && state.selectedNodeId) parts.push(`Voisinage Ego : ${state.selectedNodeId}`);
+
+      if (parts.length > 0) {
+        textEl.textContent = `Filtre : ${parts.join(` · `)}`;
+        banner.classList.add(`is-visible`);
+      } else {
+        banner.classList.remove(`is-visible`);
+      }
+    }
+
+    function selectNode(nodeId) {
+      state.selectedNodeId = nodeId;
+      state.selectedEdgeId = null;
+      if (cy) {
+        cy.elements().unselect();
+        const ele = cy.getElementById(nodeId);
+        if (ele && ele.length) {
+          ele.select();
+        }
+      }
+      applyAllFilters();
+      renderInspectorForNode(nodeId);
+      renderDataLabTable();
+    }
+
+    function selectNodeFromTable(nodeId) {
+      selectNode(nodeId);
+      const ws = document.querySelector(`.gephi-workspace`);
+      if (ws) ws.scrollIntoView({ behavior: `smooth`, block: `nearest` });
+    }
+
+    function selectEdge(edgeId) {
+      state.selectedEdgeId = edgeId;
+      state.selectedNodeId = null;
+      state.egoMode = false;
+      const egoBtn = document.getElementById(`btn-ego-mode`);
+      if (egoBtn) egoBtn.classList.remove(`is-active`);
+      applyAllFilters();
+      renderInspectorForEdge(edgeId);
+      renderDataLabTable();
+    }
+
+    function clearSelection() {
+      state.selectedNodeId = null;
+      state.selectedEdgeId = null;
+      state.selectedTimelineId = null;
+      state.egoMode = false;
+      const egoBtn = document.getElementById(`btn-ego-mode`);
+      if (egoBtn) egoBtn.classList.remove(`is-active`);
+      if (cy) cy.elements().unselect();
+      applyAllFilters();
+      renderInspectorGlobal();
+      renderTimeline();
+      renderDataLabTable();
+    }
+
+    function resetAllFilters() {
+      state.hiddenCommunities.clear();
+      state.circleFilter = `all`;
+      state.activeNarrative = null;
+      state.searchQuery = ``;
+      state.egoMode = false;
+      state.selectedNodeId = null;
+      state.selectedEdgeId = null;
+      state.selectedTimelineId = null;
+
+      const searchEl = document.getElementById(`search-actor`);
+      if (searchEl) searchEl.value = ``;
+      const circleEl = document.getElementById(`circle-filter`);
+      if (circleEl) circleEl.value = `all`;
+      const egoBtn = document.getElementById(`btn-ego-mode`);
+      if (egoBtn) egoBtn.classList.remove(`is-active`);
+
+      if (cy) {
+        cy.elements().unselect();
+        cy.fit(undefined, 36);
+      }
+      renderModularityControls();
+      renderNarrativeFilters();
+      renderTimeline();
+      applyAllFilters();
+      renderInspectorGlobal();
+      renderDataLabTable();
+    }
+
+    // Handlers UI (déclarés avec function pour hoisting)
+    function handleSearch(val) {
+      state.searchQuery = val || ``;
+      applyAllFilters();
+    }
+
+    function handleCircleFilter(val) {
+      state.circleFilter = val || `all`;
+      applyAllFilters();
+    }
+
+    function toggleCommunity(commId) {
+      if (state.hiddenCommunities.has(commId)) {
+        state.hiddenCommunities.delete(commId);
+      } else {
+        state.hiddenCommunities.add(commId);
+      }
+      renderModularityControls();
+      applyAllFilters();
+    }
+
+    function toggleNarrativeFilter(narrId) {
+      state.activeNarrative = state.activeNarrative === narrId ? null : narrId;
+      renderNarrativeFilters();
+      applyAllFilters();
+    }
+
+    function applyNodeSizing(metric) {
+      state.sizeMetric = metric;
+      if (cy) {
+        cy.style().update();
+      }
+    }
+
+    function applyGraphLayout(layoutName) {
+      [`preset`, `cose`, `circle`, `concentric`].forEach(id => {
+        const btn = document.getElementById(`layout-${id}`);
+        if (btn) btn.classList.toggle(`is-active`, id === layoutName);
+      });
+      if (!cy) return;
+
+      if (layoutName === `preset`) {
+        cy.nodes().forEach(n => {
+          const orig = NODES_DATA.find(item => item.id === n.id());
+          if (orig) n.position({ x: orig.x * 1.45, y: orig.y * 1.35 });
+        });
+        cy.fit(undefined, 36);
+      } else if (layoutName === `cose`) {
+        cy.layout({ name: `cose`, animate: true, animationDuration: 420, nodeRepulsion: 5500, idealEdgeLength: 95, padding: 36 }).run();
+      } else if (layoutName === `circle`) {
+        cy.layout({
+          name: `circle`,
+          animate: true,
+          animationDuration: 360,
+          padding: 36,
+          sort: function(a, b) { return a.data(`community`) - b.data(`community`); }
+        }).run();
+      } else if (layoutName === `concentric`) {
+        cy.layout({
+          name: `concentric`,
+          animate: true,
+          animationDuration: 360,
+          padding: 36,
+          concentric: function(node) { return (node.data(`betweenness`) * 100) + node.data(`degree`); },
+          levelWidth: function() { return 6; }
+        }).run();
+      }
+    }
+
+    function zoomGraph(factor) {
+      if (!cy) return;
+      const current = cy.zoom();
+      const target = Math.max(0.35, Math.min(2.6, current * factor));
+      cy.zoom({ level: target, renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 } });
+    }
+
+    function fitGraph() {
+      if (cy) cy.fit(undefined, 36);
+    }
+
+    function toggleLabelsMode() {
+      state.labelsMode = state.labelsMode === `all` ? `auto` : `all`;
+      const btn = document.getElementById(`btn-toggle-labels`);
+      if (btn) {
+        btn.classList.toggle(`is-active`, state.labelsMode === `all`);
+        btn.innerHTML = `<i data-lucide="tag" width="14" height="14" aria-hidden="true"></i> Étiquettes : ${state.labelsMode === `all` ? `Toutes` : `Focales`}`;
+        if (typeof lucide !== `undefined`) lucide.createIcons();
+      }
+      if (cy) {
+        cy.style().selector(`node`).style(`label`, state.labelsMode === `all` ? `data(label)` : ``).update();
+        cy.style().selector(`node.highlighted, node:selected, node.is-focal`).style(`label`, `data(label)`).update();
+      }
+    }
+
+    function toggleEgoMode() {
+      if (!state.selectedNodeId) {
+        // Sélectionner le nœud le plus central si aucun n'est sélectionné
+        state.selectedNodeId = `A01`;
+        renderInspectorForNode(`A01`);
+      }
+      state.egoMode = !state.egoMode;
+      const btn = document.getElementById(`btn-ego-mode`);
+      if (btn) btn.classList.toggle(`is-active`, state.egoMode);
+      applyAllFilters();
+    }
+
+    function focusTimelineEvent(eventId) {
+      const ev = TIMELINE_EVENTS.find(t => t.id === eventId);
+      if (!ev) return;
+      if (state.selectedTimelineId === eventId) {
+        clearSelection();
+        return;
+      }
+      state.selectedTimelineId = eventId;
+      state.selectedNodeId = ev.actors[0];
+      state.egoMode = false;
+      renderTimeline();
+
+      if (cy) {
+        cy.batch(function() {
+          cy.elements().removeClass(`dimmed highlighted is-focal`);
+          const set = new Set(ev.actors);
+          cy.nodes().forEach(n => {
+            n.addClass(set.has(n.id()) ? `highlighted` : `dimmed`);
+            if (n.id() === ev.actors[0]) n.addClass(`is-focal`);
+          });
+          cy.edges().forEach(e => {
+            const keep = set.has(e.data(`source`)) && set.has(e.data(`target`));
+            e.addClass(keep ? `highlighted` : `dimmed`);
+          });
+        });
+      }
+      renderInspectorForNode(ev.actors[0]);
+    }
+
+    // =========================================================================
+    // 6. RENDU DES COMPOSANTS UI
+    // =========================================================================
+    function renderModularityControls() {
+      const container = document.getElementById(`modularity-list`);
+      const selectTable = document.getElementById(`table-filter-comm`);
+      if (!container) return;
+
+      container.innerHTML = Object.values(COMMUNITIES).map(c => {
+        const count = NODES_DATA.filter(n => n.community === c.id).length;
+        const muted = state.hiddenCommunities.has(c.id) ? `is-muted` : ``;
+        const color = getCssVar(c.colorVar);
+        return `
+          <button type="button" class="mod-item ${muted}" onclick="toggleCommunity(${c.id})" aria-pressed="${!state.hiddenCommunities.has(c.id)}">
+            <span class="mod-left">
+              <span class="mod-dot" style="background:${color};"></span>
+              <span class="mod-name">${c.short}</span>
+            </span>
+            <span class="mod-count">${count}</span>
+          </button>
+        `;
+      }).join(``);
+
+      if (selectTable && selectTable.options.length <= 1) {
+        Object.values(COMMUNITIES).forEach(c => {
+          const opt = document.createElement(`option`);
+          opt.value = String(c.id);
+          opt.textContent = `${c.name} (${NODES_DATA.filter(n => n.community === c.id).length})`;
+          selectTable.appendChild(opt);
+        });
+      }
+    }
+
+    function renderNarrativeFilters() {
+      const container = document.getElementById(`narrative-filter-list`);
+      if (!container) return;
+      container.innerHTML = NARRATIVES.map(n => {
+        const active = state.activeNarrative === n.id ? `is-active` : ``;
+        return `
+          <button type="button" class="narr-btn ${active}" onclick="toggleNarrativeFilter('${n.id}')">
+            <span class="narr-code">${n.code}</span>
+            <span>${n.title}</span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function renderInspectorGlobal() {
+      const badge = document.getElementById(`inspector-type-badge`);
+      const body = document.getElementById(`inspector-body`);
+      if (!body) return;
+      if (badge) badge.textContent = `Vue globale`;
+
+      const topBetweenness = [...NODES_DATA]
+        .sort((a, b) => graphMetrics[b.id].betweenness - graphMetrics[a.id].betweenness)
+        .slice(0, 6);
+
+      const density = ((EDGES_DATA.length) / (NODES_DATA.length * (NODES_DATA.length - 1))).toFixed(3);
+
+      body.innerHTML = `
+        <div class="inspector-empty">
+          <div class="metrics-grid-3">
+            <div class="metric-box">
+              <span class="m-lbl">Densité</span>
+              <span class="m-val">${density}</span>
+            </div>
+            <div class="metric-box">
+              <span class="m-lbl">Modularité</span>
+              <span class="m-val">5 cl.</span>
+            </div>
+            <div class="metric-box">
+              <span class="m-lbl">Degré moy.</span>
+              <span class="m-val">${((EDGES_DATA.length * 2) / NODES_DATA.length).toFixed(1)}</span>
+            </div>
+          </div>
+
+          <div class="detail-block">
+            <h4>Nœuds pivots (Intermédiarité Brandes)</h4>
+            <p style="margin-bottom:0.5rem;color:var(--on-surface-variant);">Les acteurs ci-dessous assurent la jonction entre sphère cinétique, arènes médiatiques et contrôle réflexif :</p>
+            <div class="top-list">
+              ${topBetweenness.map(n => {
+                const m = graphMetrics[n.id];
+                const color = getCommunityColor(n.community);
+                return `
+                  <button type="button" class="top-row" onclick="selectNode('${n.id}')">
+                    <span style="display:inline-flex;align-items:center;gap:0.4rem;">
+                      <span class="mod-dot" style="background:${color};"></span>
+                      <strong>${n.label}</strong>
+                    </span>
+                    <span class="top-score">${m.betweenness}</span>
+                  </button>
+                `;
+              }).join(``)}
+            </div>
+          </div>
+
+          <div class="detail-block">
+            <h4>Mode d'emploi rapide</h4>
+            <p>Sélectionnez un nœud sur le graphe ou dans le tableau pour afficher son réseau d'ego (voisins directs), ses vecteurs cognitifs et les sources OSINT associées.</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInspectorForNode(nodeId) {
+      const node = NODES_DATA.find(n => n.id === nodeId);
+      const badge = document.getElementById(`inspector-type-badge`);
+      const body = document.getElementById(`inspector-body`);
+      if (!node || !body) return;
+
+      const comm = COMMUNITIES[node.community];
+      const m = graphMetrics[node.id];
+      const color = getCommunityColor(node.community);
+      const bg = getCommunityBg(node.community);
+      if (badge) badge.textContent = `Acteur · ${node.id}`;
+
+      const incoming = EDGES_DATA.filter(e => e.target === node.id);
+      const outgoing = EDGES_DATA.filter(e => e.source === node.id);
+
+      const narrTags = (node.narratives || []).map(nid => {
+        const nr = NARRATIVES.find(item => item.id === nid);
+        return nr ? `<button type="button" class="gephi-btn" style="min-height:26px;padding:0.15rem 0.45rem;font-size:0.7rem;" onclick="toggleNarrativeFilter('${nr.id}')">${nr.code} · ${nr.title.split(` (`)[0]}</button>` : ``;
+      }).join(``);
+
+      body.innerHTML = `
+        <div class="inspector-detail">
+          <div class="actor-badge-bar">
+            <span class="comm-pill" style="color:${color};background:${bg};">${comm.short}</span>
+            <span class="mono-tag">Cercle OSINT ${node.circle}</span>
+          </div>
+
+          <div>
+            <h3 class="actor-heading">${node.label}</h3>
+            <p class="actor-role">${node.role}</p>
+          </div>
+
+          <div class="metrics-grid-3">
+            <div class="metric-box">
+              <span class="m-lbl">Degré (E/S)</span>
+              <span class="m-val">${m.degree} <span style="font-size:0.7rem;color:var(--on-surface-muted);">(${m.inDegree}/${m.outDegree})</span></span>
+            </div>
+            <div class="metric-box">
+              <span class="m-lbl">Intermédiarité</span>
+              <span class="m-val">${m.betweenness}</span>
+            </div>
+            <div class="metric-box">
+              <span class="m-lbl">Pression cogn.</span>
+              <span class="m-val">${node.cognitive}/100</span>
+            </div>
+          </div>
+
+          <div class="detail-block">
+            <h4>Analyse &amp; positionnement (Déc. 2026)</h4>
+            <p>${node.details}</p>
+          </div>
+
+          <div class="detail-block">
+            <h4>Récits cognitifs associés</h4>
+            <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">${narrTags}</div>
+          </div>
+
+          <div class="detail-block">
+            <h4>Voisinage Ego (${outgoing.length} sortants · ${incoming.length} entrants)</h4>
+            <div class="neighbor-list">
+              ${outgoing.map(e => {
+                const tgt = NODES_DATA.find(item => item.id === e.target);
+                return `
+                  <button type="button" class="neighbor-btn" onclick="selectNode('${e.target}')">
+                    <span class="neighbor-top">
+                      <span>→ ${tgt ? tgt.label : e.target}</span>
+                      <span class="mono-tag" style="padding:0 0.3rem;font-size:0.625rem;">Poids ${e.weight}</span>
+                    </span>
+                    <span class="neighbor-rel">${e.label}</span>
+                  </button>
+                `;
+              }).join(``)}
+              ${incoming.map(e => {
+                const src = NODES_DATA.find(item => item.id === e.source);
+                return `
+                  <button type="button" class="neighbor-btn" onclick="selectNode('${e.source}')">
+                    <span class="neighbor-top">
+                      <span>← ${src ? src.label : e.source}</span>
+                      <span class="mono-tag" style="padding:0 0.3rem;font-size:0.625rem;">Poids ${e.weight}</span>
+                    </span>
+                    <span class="neighbor-rel">${e.label}</span>
+                  </button>
+                `;
+              }).join(``)}
+            </div>
+          </div>
+
+          <div class="detail-block">
+            <h4>Sources de référence</h4>
+            <p style="font-family:var(--font-label);font-size:0.74rem;color:var(--on-surface-variant);">${node.sources}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInspectorForEdge(edgeId) {
+      const edge = EDGES_DATA.find(e => e.id === edgeId);
+      const badge = document.getElementById(`inspector-type-badge`);
+      const body = document.getElementById(`inspector-body`);
+      if (!edge || !body) return;
+
+      const src = NODES_DATA.find(n => n.id === edge.source);
+      const tgt = NODES_DATA.find(n => n.id === edge.target);
+      const typeNames = {
+        structural: `Flux structurel / institutionnel`,
+        cognitive: `Amplification / cadrage cognitif`,
+        hybrid: `Pression hybride / ciblage`,
+        counter: `Contre-mesure / fact-check`
+      };
+      if (badge) badge.textContent = `Lien · ${edge.id}`;
+
+      body.innerHTML = `
+        <div class="inspector-detail">
+          <div class="actor-badge-bar">
+            <span class="mono-tag">${typeNames[edge.type] || edge.type}</span>
+            <span class="mono-tag">Poids ${edge.weight}/5</span>
+          </div>
+
+          <div>
+            <h3 class="actor-heading">${src ? src.label : edge.source} → ${tgt ? tgt.label : edge.target}</h3>
+            <p class="actor-role" style="margin-top:0.35rem;">${edge.label}</p>
+          </div>
+
+          <div class="detail-block">
+            <h4>Naviguer vers les extrémités</h4>
+            <div class="btn-grid-2">
+              <button type="button" class="gephi-btn" onclick="selectNode('${edge.source}')">Source : ${src ? src.id : edge.source}</button>
+              <button type="button" class="gephi-btn" onclick="selectNode('${edge.target}')">Cible : ${tgt ? tgt.id : edge.target}</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTimeline() {
+      const container = document.getElementById(`timeline-grid`);
+      if (!container) return;
+      container.innerHTML = TIMELINE_EVENTS.map(ev => {
+        const cls = ev.kind === `crisis` ? `is-crisis` : (ev.kind === `election` ? `is-election` : ``);
+        const sel = state.selectedTimelineId === ev.id ? `is-selected` : ``;
+        return `
+          <button type="button" class="time-card ${cls} ${sel}" onclick="focusTimelineEvent('${ev.id}')">
+            <span class="time-date">${ev.date}</span>
+            <span class="time-title">${ev.title}</span>
+            <span class="time-desc">${ev.desc}</span>
+          </button>
+        `;
+      }).join(``);
+    }
+
+    function renderNarrativesAndScenarios() {
+      const nGrid = document.getElementById(`narrative-cards-grid`);
+      if (nGrid) {
+        nGrid.innerHTML = NARRATIVES.map(n => {
+          const cls = n.type === `hybrid` ? `is-hybrid` : (n.type === `internal` ? `is-internal` : `is-counter`);
+          return `
+            <article class="narr-card ${cls}">
+              <div class="narr-card-head">
+                <h4 class="narr-card-title">${n.code} · ${n.title}</h4>
+                <button type="button" class="gephi-btn" style="min-height:24px;padding:0.1rem 0.45rem;font-size:0.6875rem;" onclick="toggleNarrativeFilter('${n.id}')">Isoler</button>
+              </div>
+              <p class="narr-card-body">${n.summary}</p>
+              <span class="narr-card-meta">Sources : ${n.sources}</span>
+            </article>
+          `;
+        }).join(``);
+      }
+
+      const sStack = document.getElementById(`scenario-stack`);
+      if (sStack) {
+        sStack.innerHTML = SCENARIOS.map(s => `
+          <div class="scenario-row">
+            <div class="scenario-top">
+              <span class="scenario-name">${s.code}. ${s.name}</span>
+              <span class="prob-pill">${s.tag} · ${s.prob} %</span>
+            </div>
+            <div class="prob-bar-track" aria-hidden="true">
+              <div class="prob-bar-fill" style="width:${s.prob}%;"></div>
+            </div>
+            <span style="font-size:0.78rem;color:var(--on-surface-variant);">${s.desc}</span>
+          </div>
+        `).join(``);
+      }
+    }
+
+    function sortDataLab(col) {
+      if (state.sortCol === col) {
+        state.sortAsc = !state.sortAsc;
+      } else {
+        state.sortCol = col;
+        state.sortAsc = col === `id` || col === `label`;
+      }
+      renderDataLabTable();
+    }
+
+    function renderDataLabTable() {
+      const tbody = document.getElementById(`data-lab-tbody`);
+      const filterEl = document.getElementById(`table-filter-comm`);
+      if (!tbody) return;
+      const commFilter = filterEl ? filterEl.value : `all`;
+
+      let rows = NODES_DATA.filter(n => commFilter === `all` || String(n.community) === commFilter);
+      rows.sort((a, b) => {
+        let va, vb;
+        if (state.sortCol === `degree` || state.sortCol === `betweenness`) {
+          va = graphMetrics[a.id][state.sortCol];
+          vb = graphMetrics[b.id][state.sortCol];
+        } else {
+          va = a[state.sortCol];
+          vb = b[state.sortCol];
+        }
+        if (typeof va === `string`) {
+          return state.sortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+        }
+        return state.sortAsc ? va - vb : vb - va;
+      });
+
+      tbody.innerHTML = rows.map(n => {
+        const m = graphMetrics[n.id];
+        const comm = COMMUNITIES[n.community];
+        const color = getCommunityColor(n.community);
+        const sel = state.selectedNodeId === n.id ? `is-selected` : ``;
+        return `
+          <tr class="${sel}" onclick="selectNodeFromTable('${n.id}')">
+            <td style="font-family:var(--font-label);font-weight:600;">${n.id}</td>
+            <td><strong>${n.label}</strong></td>
+            <td>
+              <span style="display:inline-flex;align-items:center;gap:0.35rem;">
+                <span class="mod-dot" style="background:${color};"></span>
+                <span>${comm.short}</span>
+              </span>
+            </td>
+            <td style="font-family:var(--font-label);">Cercle ${n.circle}</td>
+            <td class="num-cell">${m.degree}</td>
+            <td class="num-cell" style="font-weight:600;color:var(--primary);">${m.betweenness}</td>
+            <td class="num-cell">${n.cognitive}</td>
+            <td style="color:var(--on-surface-variant);">${n.role}</td>
+          </tr>
+        `;
+      }).join(``);
+    }
+
+    // =========================================================================
+    // 7. DÉMARRAGE
+    // =========================================================================
+    document.addEventListener(`DOMContentLoaded`, function() {
+      renderModularityControls();
+      renderNarrativeFilters();
+      renderInspectorGlobal();
+      renderTimeline();
+      renderNarrativesAndScenarios();
+      renderDataLabTable();
+      initCytoscape();
+      if (typeof lucide !== `undefined`) {
+        lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>
