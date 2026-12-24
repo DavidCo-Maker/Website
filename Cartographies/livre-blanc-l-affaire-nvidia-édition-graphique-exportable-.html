@@ -1,0 +1,604 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Livre blanc — L'Affaire NVIDIA : radiographie stratégique complète</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --panel: #ffffff;
+    --ink: #2e2a45;
+    --muted: #6b6a85;
+    --teal: #0ea5a0;
+    --teal-soft: #d7f2f0;
+    --violet: #7c6ce0;
+    --violet-soft: #ece8fb;
+    --sand: #e8b34b;
+    --sand-soft: #fbf1da;
+    --line: #dfe4ef;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: Inter, "Segoe UI", system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.6;
+  }
+  .page {
+    max-width: 880px;
+    margin: 24px auto;
+    background: var(--panel);
+    border-radius: 18px;
+    padding: 48px 56px;
+    box-shadow: 0 10px 30px rgba(60, 70, 110, 0.08);
+  }
+  h1, h2, h3, h4 { line-height: 1.25; }
+  h2 {
+    font-size: 26px;
+    margin: 0 0 6px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, var(--violet-soft), transparent);
+    border-left: 5px solid var(--violet);
+  }
+  h2.t-teal { background: linear-gradient(90deg, var(--teal-soft), transparent); border-left-color: var(--teal); }
+  h2.t-sand { background: linear-gradient(90deg, var(--sand-soft), transparent); border-left-color: var(--sand); }
+  h3 { font-size: 19px; margin: 30px 0 8px; color: #463f70; }
+  h4 { font-size: 16px; margin: 20px 0 6px; color: var(--teal); }
+  p { margin: 10px 0; }
+  .kicker {
+    text-transform: uppercase;
+    letter-spacing: 2.5px;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--violet);
+  }
+  .tagline { color: var(--muted); font-size: 15px; }
+  blockquote {
+    margin: 18px 0;
+    padding: 14px 20px;
+    border-left: 4px solid var(--teal);
+    background: var(--teal-soft);
+    border-radius: 0 12px 12px 0;
+    font-style: italic;
+  }
+  blockquote .who { display: block; margin-top: 8px; font-style: normal; font-weight: 700; font-size: 13px; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 22px; font-size: 14px; }
+  th {
+    background: var(--violet-soft);
+    color: #463f70;
+    text-align: left;
+    padding: 9px 12px;
+    border-bottom: 2px solid var(--violet);
+  }
+  td { padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #f8f9fe; }
+  .cover {
+    text-align: center;
+    padding: 70px 40px;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(14,165,160,0.16), transparent 45%),
+      radial-gradient(circle at 85% 15%, rgba(124,108,224,0.18), transparent 45%),
+      radial-gradient(circle at 50% 100%, rgba(232,179,75,0.14), transparent 50%),
+      var(--panel);
+  }
+  .cover h1 {
+    font-size: 40px;
+    margin: 16px 0 10px;
+    background: linear-gradient(90deg, var(--teal), var(--violet));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .cover .subtitle { font-size: 18px; color: #463f70; margin-bottom: 4px; }
+  .cover .author { margin-top: 34px; font-weight: 700; }
+  .cover .author span { display: block; font-weight: 400; color: var(--muted); font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 30px 0 10px; }
+  .chip {
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    background: var(--violet-soft);
+    color: #463f70;
+  }
+  .chip b { display: block; font-size: 17px; color: var(--violet); }
+  .chip.c-teal { background: var(--teal-soft); }
+  .chip.c-teal b { color: var(--teal); }
+  .chip.c-sand { background: var(--sand-soft); }
+  .chip.c-sand b { color: #b07d1a; }
+  .toc { counter-reset: toc; }
+  .toc ol { list-style: none; padding: 0; margin: 12px 0; }
+  .toc li {
+    counter-increment: toc;
+    display: flex;
+    gap: 14px;
+    align-items: baseline;
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    margin: 6px 0;
+  }
+  .toc li::before {
+    content: counter(toc, decimal-leading-zero);
+    font-weight: 800;
+    color: var(--violet);
+  }
+  .edito {
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 26px 30px;
+    background:
+      radial-gradient(circle at 90% 0%, rgba(124,108,224,0.10), transparent 50%),
+      #fdfdff;
+  }
+  .edito .signature { margin-top: 18px; font-weight: 800; }
+  .edito .signature span { display: block; font-weight: 400; font-size: 13px; color: var(--muted); }
+  figure { margin: 22px 0; padding: 20px; border: 1px solid var(--line); border-radius: 16px; background: #fbfcff; }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 10px; text-align: center; }
+  .idx li { margin: 4px 0; }
+  .note { font-size: 13px; color: var(--muted); }
+  footer { text-align: center; font-size: 12px; color: var(--muted); padding: 10px 0 40px; }
+  hr.soft { border: none; border-top: 1px dashed var(--line); margin: 34px 0; }
+
+  @media print {
+    body { background: #fff; }
+    .page { max-width: none; margin: 0; border-radius: 0; box-shadow: none; padding: 28px 34px; }
+    .cover, .toc-section, .edito-section, section { page-break-before: always; }
+    .cover, .toc-section, .edito-section:first-of-type { page-break-before: avoid; }
+    figure, table, blockquote { page-break-inside: avoid; }
+    h2, h3 { page-break-after: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ COUVERTURE ============ -->
+<div class="page cover">
+  <div class="kicker">Livre blanc stratégique &amp; analyse d'intelligence économique</div>
+  <h1>L'AFFAIRE NVIDIA</h1>
+  <p class="subtitle">Radiographie des risques stratégiques</p>
+  <p class="tagline">Gouvernance, réseaux de contournement et contrôle des exportations d'IA</p>
+  <div class="chips">
+    <div class="chip c-teal">CA DATA CENTER<b>107,6 Mds $</b>+110 % / an</div>
+    <div class="chip">CONTRATS MEGASPEED<b>13,3 Mds $</b>110 validations</div>
+    <div class="chip c-sand">SEUIL RASA (BIS)<b>12 M TPP</b>≈ 750 GPU H100/H200</div>
+    <div class="chip">KEYMAN RISK CEO<b>60 directs</b>structure ultra-plate</div>
+  </div>
+  <p class="author">David Commarmond<span>Analyste Osinter — Intelligence économique &amp; souveraineté IA</span></p>
+  <p class="note">Décembre 2026 — Édition consolidée</p>
+</div>
+
+<!-- ============ ÉDITO ============ -->
+<div class="page edito-section">
+  <div class="kicker">Éditorial</div>
+  <h2 class="t-teal">L'IA, nouveau théâtre des ombres de la guerre économique globale</h2>
+  <div class="edito">
+    <p>L'émergence de l'intelligence artificielle générative et agentique constitue désormais le pivot central de la géopolitique du XXI<sup>e</sup> siècle. Au cœur de cette confrontation pour la suprématie computationnelle, les puces électroniques de pointe ne sont plus de simples composants commerciaux, mais des infrastructures critiques de souveraineté nationale.</p>
+    <p>L'affaire NVIDIA agit comme un puissant révélateur. Elle expose au grand jour la fragilité des architectures de conformité traditionnelles face à la détermination d'acteurs étatiques et privés résolus à contourner les embargos technologiques. De la gestion centralisée du pouvoir au sommet des géants de la Tech aux failles de sécurité humaine, en passant par l'essor de réseaux d'intermédiaires clandestins en Asie du Sud-Est et la prolifération des services cloud distants, les méthodes traditionnelles de contrôle à l'exportation (Know Your Customer) se révèlent obsolètes.</p>
+    <p>Ce livre blanc propose une lecture structurée de cette affaire hors norme : contrebande industrielle, opération d'influence du Ministère de la Sécurité d'État chinois, crise de gouvernance sans précédent et sursis réglementaire américain. Il se conclut par des recommandations opérationnelles concrètes, du KYC au KYCU.</p>
+    <p class="signature">David Commarmond<span>Analyste Osinter — Décembre 2026</span></p>
+  </div>
+</div>
+
+<!-- ============ SOMMAIRE ============ -->
+<div class="page toc-section">
+  <div class="kicker">Sommaire</div>
+  <h2>Sommaire exécutif</h2>
+  <nav class="toc">
+    <ol>
+      <li>Partie 1 — Guerre économique &amp; IA : dépendance systémique aux GPU et arsenalisation des puces</li>
+      <li>Partie 2 — Réseaux de contournement : hub de Singapour, rôle d'Alibaba (Apex), fraudes physiques à Taïwan</li>
+      <li>Partie 3 — Gouvernance &amp; sûreté : risque d'homme clé, affaire Alice Huang, failles de contre-espionnage</li>
+      <li>Partie 4 — Évolution réglementaire &amp; judiciaire : règle RASA, réformes taïwanaises, enquêtes SEC/Sénat, réponse UE &amp; France</li>
+      <li>Partie 5 — Chronologie exhaustive 2015-2026</li>
+      <li>Partie 6 — Recommandations opérationnelles : du KYC au KYCU, traçabilité embarquée, matrice de risques</li>
+      <li>Partie 7 — Index des noms cités et sources (32 références)</li>
+    </ol>
+  </nav>
+  <h3>L'affaire en une page</h3>
+  <table>
+    <tr><th>Indicateur</th><th>Valeur</th></tr>
+    <tr><td>Chiffre d'affaires Data Center NVIDIA (T3)</td><td>107,6 Mds $ (+110 % sur un an)</td></tr>
+    <tr><td>Contrats Megaspeed</td><td>13,3 Mds $ — 110 validations internes</td></tr>
+    <tr><td>Seuil RASA (BIS)</td><td>12 M TPP ≈ 750 GPU H100/H200</td></tr>
+    <tr><td>Keyman Risk CEO</td><td>60 collaborateurs directs, aucun dauphin</td></tr>
+    <tr><td>Achats de puces Megaspeed (2 ans)</td><td>Plus de 4,8 Mds $</td></tr>
+    <tr><td>Actifs Megaspeed</td><td>33 M$ (2023) → 3,0 Mds $ (2024)</td></tr>
+    <tr><td>Capitalisation NVIDIA</td><td>Plus de 4 000 Mds $</td></tr>
+    <tr><td>Puces livrées malgré le blocage</td><td>800 M$ (révélation NYT, 1er décembre 2026)</td></tr>
+  </table>
+</div>
+
+<!-- ============ PARTIE 1 ============ -->
+<section class="page">
+  <div class="kicker">Partie 1</div>
+  <h2 class="t-teal">L'IA au cœur de la guerre économique</h2>
+
+  <h3>1.1 — NVIDIA, verrou technologique mondial</h3>
+  <p>L'industrie mondiale des semi-conducteurs a franchi un seuil critique avec l'avènement des modèles de fondation. NVIDIA contrôle <b>80 à 90 % du marché des GPU pour centres de données</b>. Les architectures Hopper (A100, H100, H200) et Blackwell (B200, B300, GB200 NVL72) sont le moteur quasi exclusif de l'entraînement et de l'inférence des modèles de frontière. Chaque requête adressée à ChatGPT, Claude, Gemini ou Grok mobilise une technologie NVIDIA.</p>
+
+  <table>
+    <tr><th>Métrique stratégique</th><th>Valeur / trajectoire (FY25-FY27)</th><th>Signification géopolitique</th></tr>
+    <tr><td>Chiffre d'affaires Data Center</td><td>107,6 Mds $ (T3 FY27, +110 %/an)</td><td>Monopole de fait sur la puissance de calcul mondiale</td></tr>
+    <tr><td>Investissements R&amp;D cumulés</td><td>Plus de 76,7 Mds $ depuis la création</td><td>Écosystème CUDA créant une barrière infranchissable</td></tr>
+    <tr><td>Coûts de transition réglementaire</td><td>Charge de 4,5 Mds $ au T1 FY26 (H20)</td><td>Impact financier immédiat des embargos américains</td></tr>
+    <tr><td>Revenus imputés à Singapour / Asie</td><td>23,6 Mds $ (18 à 22 % du CA FY25)</td><td>Épicentre des flux de transbordement et de facturation</td></tr>
+  </table>
+
+  <figure>
+    <svg viewBox="0 0 760 300" width="100%" role="img" aria-label="Évolution du chiffre d'affaires Data Center NVIDIA">
+      <defs>
+        <linearGradient id="barGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#7c6ce0"/><stop offset="100%" stop-color="#0ea5a0"/>
+        </linearGradient>
+      </defs>
+      <text x="20" y="26" font-size="15" font-weight="700" fill="#2e2a45">Évolution du CA Data Center NVIDIA (Mds $)</text>
+      <line x1="50" y1="250" x2="730" y2="250" stroke="#dfe4ef" stroke-width="2"/>
+      <g font-size="12" fill="#6b6a85">
+        <rect x="80"  y="212" width="70" height="38"  rx="8" fill="url(#barGrad)" opacity="0.45"/>
+        <rect x="220" y="188" width="70" height="62"  rx="8" fill="url(#barGrad)" opacity="0.6"/>
+        <rect x="360" y="150" width="70" height="100" rx="8" fill="url(#barGrad)" opacity="0.75"/>
+        <rect x="500" y="90"  width="70" height="160" rx="8" fill="url(#barGrad)" opacity="0.9"/>
+        <rect x="640" y="58"  width="70" height="192" rx="8" fill="url(#barGrad)"/>
+        <text x="103" y="272" text-anchor="middle">T3 FY25</text>
+        <text x="243" y="272" text-anchor="middle">T3 FY26</text>
+        <text x="383" y="272" text-anchor="middle">T1 FY27</text>
+        <text x="523" y="272" text-anchor="middle">T2 FY27</text>
+        <text x="663" y="272" text-anchor="middle">T3 FY27</text>
+        <text x="115" y="205" text-anchor="middle" font-weight="700" fill="#2e2a45">22,6</text>
+        <text x="255" y="181" text-anchor="middle" font-weight="700" fill="#2e2a45">34,1</text>
+        <text x="395" y="143" text-anchor="middle" font-weight="700" fill="#2e2a45">51,2</text>
+        <text x="535" y="83"  text-anchor="middle" font-weight="700" fill="#2e2a45">81,0</text>
+        <text x="675" y="51"  text-anchor="middle" font-weight="700" fill="#2e2a45">107,6</text>
+      </g>
+      <rect x="80" y="40" width="180" height="34" rx="17" fill="#fbf1da"/>
+      <text x="170" y="62" text-anchor="middle" font-size="12" fill="#b07d1a" font-weight="700">Charge H20 : −4,5 Mds $ (T1 FY26)</text>
+    </svg>
+    <figcaption>Figure 1 — Croissance du CA Data Center NVIDIA et charge d'ajustement H20.</figcaption>
+  </figure>
+
+  <h3>1.2 — L'embargo et sa faille structurelle</h3>
+  <p>Fin 2022, les États-Unis restreignent l'accès de la Chine aux meilleures puces NVIDIA. Mais une faille majeure subsiste : <b>NVIDIA peut vendre des puces à des entreprises d'Asie du Sud-Est</b>, lesquelles peuvent ensuite fournir un accès à distance à cette technologie à des entreprises chinoises. Megaspeed devient « l'enfant poster » de l'exploitation de cette faille (Tripp Mickle, The New York Times).</p>
+
+  <h3>1.3 — Une exposition macroéconomique sans précédent</h3>
+  <p>NVIDIA n'est pas seulement une entreprise : c'est le premier poids du S&amp;P 500, avec une capitalisation supérieure à 4 000 Mds $. La Bourse monte et descend au rythme de son action ; l'épargne-retraite de millions d'Américains y est exposée. Toute mise en cause du PDG constitue donc, de fait, un risque systémique pour l'économie américaine et le financement mondial de l'IA.</p>
+</section>
+
+<!-- ============ PARTIE 2 ============ -->
+<section class="page">
+  <div class="kicker">Partie 2</div>
+  <h2>Anatomie des réseaux de contournement</h2>
+
+  <h3>2.1 — Megaspeed International Pte. Ltd., le hub de Singapour</h3>
+  <p>L'enquête menée par le <i>New York Times</i>, <i>Reuters</i> et <i>The Straits Times</i> révèle le rôle central de <b>Megaspeed International</b> : fondée en 2015 (7Road International), acquise en mars 2023 par Alice Huang (Huang Le) — ancienne journaliste télévisée devenue PDG —, elle achète <b>plus de 4,8 Mds $ de puces</b> en deux ans, alors même que son bureau n'abrite que deux employés, que ses clients et dirigeants sont presque tous chinois, et que la société est détenue par une coquille logée dans un cabinet comptable. Les actifs passent de 33 M$ (2023) à 3,0 Mds $ (2024). Megaspeed est détenue par Swiftdata (société de Tan Yong Pong).</p>
+
+  <h3>2.2 — Apex Enterprise Solutions / Alibaba : le financeur</h3>
+  <p>Le principal client et financeur du réseau est <b>Apex Enterprise Solutions</b>, filiale singapourienne d'<b>Alibaba</b> : acompte remboursable de 2,12 Mds $ pour 615 systèmes, commande de 1,52 Md $ pour 440 systèmes Blackwell, et contrats d'accès cloud distant (<i>Compute Agreements</i>) portant le total des contrats de puissance à <b>13,3 Mds $</b>, couverts par 110 validations internes chez NVIDIA.</p>
+
+  <figure>
+    <svg viewBox="0 0 760 320" width="100%" role="img" aria-label="Flux Megaspeed / Apex">
+      <text x="20" y="26" font-size="15" font-weight="700" fill="#2e2a45">Flux contractuels Megaspeed / Apex (Mds $)</text>
+      <g font-size="12" fill="#6b6a85">
+        <rect x="60" y="60" width="200" height="46" rx="12" fill="#d7f2f0" stroke="#0ea5a0" stroke-width="2"/>
+        <text x="160" y="80" text-anchor="middle" font-weight="700" fill="#0b7b78">APEX / ALIBABA</text>
+        <text x="160" y="97" text-anchor="middle">Financeur — Singapour</text>
+        <rect x="300" y="60" width="200" height="46" rx="12" fill="#ece8fb" stroke="#7c6ce0" stroke-width="2"/>
+        <text x="400" y="80" text-anchor="middle" font-weight="700" fill="#5b4bc4">MEGASPEED</text>
+        <text x="400" y="97" text-anchor="middle">Hub — 2 employés à Singapour</text>
+        <rect x="540" y="60" width="180" height="46" rx="12" fill="#fbf1da" stroke="#e8b34b" stroke-width="2"/>
+        <text x="630" y="80" text-anchor="middle" font-weight="700" fill="#b07d1a">NVIDIA</text>
+        <text x="630" y="97" text-anchor="middle">Fournisseur de puces</text>
+        <path d="M260 83 L298 83" stroke="#7c6ce0" stroke-width="3" marker-end="url(#arrowV)"/>
+        <path d="M500 83 L538 83" stroke="#e8b34b" stroke-width="3" marker-end="url(#arrowS)"/>
+        <path d="M400 106 C 400 180, 250 190, 200 228" stroke="#0ea5a0" stroke-width="3" fill="none" marker-end="url(#arrowT)"/>
+        <text x="320" y="150" fill="#5b4bc4" font-weight="700">Commandes : 2,12 Mds $ (acompte, 615 systèmes)</text>
+        <text x="320" y="167" fill="#5b4bc4" font-weight="700">+ 1,52 Md $ (440 systèmes Blackwell)</text>
+        <text x="520" y="75" fill="#b07d1a" font-weight="700">Puces &gt; 4,8 Mds $ / 2 ans</text>
+        <text x="90" y="255" fill="#0b7b78" font-weight="700">Accès distant vers la Chine</text>
+        <text x="90" y="272">Contrats de puissance cloud : 13,3 Mds $</text>
+      </g>
+      <defs>
+        <marker id="arrowV" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="none" stroke="#7c6ce0" stroke-width="1.5"/></marker>
+        <marker id="arrowS" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="none" stroke="#e8b34b" stroke-width="1.5"/></marker>
+        <marker id="arrowT" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6" fill="none" stroke="#0ea5a0" stroke-width="1.5"/></marker>
+      </defs>
+    </svg>
+    <figcaption>Figure 2 — Flux contractuels Megaspeed / Apex et contournement par accès distant.</figcaption>
+  </figure>
+
+  <h3>2.3 — Les deux canaux de contournement</h3>
+  <table>
+    <tr><th>Critère</th><th>Canal physique (contrebande)</th><th>Canal virtuel (contournement cloud)</th></tr>
+    <tr><td>Méthode d'accès</td><td>Falsification de bordereaux douaniers</td><td>Contrats de location distante (Compute Agreements)</td></tr>
+    <tr><td>Structures relais</td><td>Sociétés écrans de transit (Indonésie, Hong Kong)</td><td>Intermédiaires Neoclouds (Megaspeed, Apex)</td></tr>
+    <tr><td>Vérification d'identité</td><td>Contrôles douaniers physiques interceptables</td><td>Absence de vérification des identités IP réseau</td></tr>
+    <tr><td>Volume financier</td><td>130 serveurs B300 (Keelung, ≈ 50 M$)</td><td>13,3 Mds $ de contrats de puissance cloud</td></tr>
+  </table>
+
+  <h3>2.4 — Le volet taïwanais : Keelung et les serveurs B300</h3>
+  <p>En août 2026, la justice taïwanaise inculpe <b>neuf personnes</b> pour contrebande de serveurs NVIDIA B300 vers la Chine (affaire de Keelung : 130 serveurs, ≈ 50 M$). Taïwan engage ensuite une réforme de sa loi sur le commerce extérieur (<i>Foreign Trade Act</i>) pour criminaliser explicitement la contrebande de puces IA vers la Chine, avec des peines pouvant atteindre <b>dix ans de prison</b>. Le puzzle juridique américano-taïwanais (analyse Lawfare) reste complexe : Taïwan n'applique pas mécaniquement l'EAR américaine.</p>
+
+  <h3>2.5 — Les révélations du New York Times (1er décembre 2026)</h3>
+  <p>L'enquête du NYT établit que <b>800 M$ de puces ont néanmoins été livrées</b> vers la Chine malgré le blocage officiel, et que NVIDIA a ignoré des alertes internes et externes sur la contrebande. Les coulisses (Talking Biz News) montrent une équipe menée par Tripp Mickle et Ana Swanson, déclenchée à l'été 2025 par un signalement d'un contact de l'industrie tech, et une montée en puissance rapide du service de presse de NVIDIA face à l'orage médiatique.</p>
+</section>
+
+<!-- ============ PARTIE 3 ============ -->
+<section class="page">
+  <div class="kicker">Partie 3</div>
+  <h2 class="t-teal">Gouvernance &amp; risque d'homme clé</h2>
+
+  <h3>3.1 — Le Keyman Risk : 60 direct reports, aucun dauphin</h3>
+  <p>La gouvernance de NVIDIA présente une vulnérabilité majeure : <b>Jensen Huang supervise directement 60 cadres dirigeants</b>, sans échelons intermédiaires de contrôle et <b>sans successeur désigné ni plan B</b>. Le podcast du New York Times (<i>The Daily</i>, 10 novembre 2026) qualifie NVIDIA de « structure à point de défaillance unique ».</p>
+
+  <blockquote>« Avec 60 direct reports et aucun dauphin désigné, la gouvernance de NVIDIA présente un manquement inacceptable pour une entreprise de 4 000 milliards de dollars garante de la sécurité nationale des États-Unis. »<span class="who">— Sénateur Mark Warner, audition du 3 décembre 2026</span></blockquote>
+
+  <p>Le conseil d'administration, largement composé d'investisseurs historiques devenus très riches grâce à Huang, a toujours été très déférent envers le PDG, ce qui limite sa capacité à le sanctionner.</p>
+
+  <h3>3.2 — L'affaire Alice Huang : espionnage et influence</h3>
+  <ol>
+    <li><b>Été 2025</b> : un contact de l'industrie alerte les journalistes du NYT sur Megaspeed ; enquête de terrain à Singapour (Paul Mozur, depuis Taipei).</li>
+    <li><b>Surveillance américaine</b> : Alice Huang est surveillée depuis environ un an ; les services concluent qu'elle est <b>un actif du Ministère de la Sécurité d'État chinois (MSS)</b>, chargé de collecter des informations sur les puces IA américaines et d'influencer la politique d'exportation.</li>
+    <li><b>Fin 2025</b> : le Président Trump est briefé — et <b>ne prend aucune mesure</b>. Aucun <i>defensive briefing</i> du FBI n'est délivré à Jensen Huang, contrairement à la procédure standard.</li>
+    <li><b>Printemps 2026</b> : Marco Rubio demande une mise à jour du renseignement ; un second mémorandum qualifie explicitement Huang d'espionne, peu avant le sommet de Trump à Pékin.</li>
+    <li><b>Sommet de Pékin</b> : Huang écarté de la liste des 17 délégués, puis invité in extremis ; il rejoint Air Force One sur le tarmac en Alaska.</li>
+    <li><b>Début novembre 2026</b> : publication NYT ; NVIDIA déclare ignorer la surveillance ; Huang qualifie ses interactions avec Mme Huang de « complètement normales » (Bloomberg).</li>
+    <li><b>Week-end des 8-9 novembre 2026</b> : Huang avoue au conseil et à tous les employés sa <b>relation extraconjugale</b> : « J'ai été infidèle envers ma femme. Mes actes l'ont blessée, elle et nos enfants. Il n'y a aucune excuse. Je suis profondément désolé. »</li>
+    <li><b>Réaction de Trump</b> : « Je n'ai pas entendu dire qu'il avait fait quoi que ce soit de mal. Il a fréquenté quelqu'un, mais tout le monde le fait. »</li>
+    <li><b>Conséquence stratégique</b> : toute l'advocacy de Huang en faveur de ventes de puces à la Chine doit être relue à travers le prisme de sa relation avec une agente du MSS aux intérêts alignés. Il est « compromis », au sens du renseignement.</li>
+  </ol>
+
+  <h3>3.3 — Démission, réintégration et ingérence</h3>
+  <ul>
+    <li><b>12 novembre 2026</b> : Jensen Huang démissionne, officiellement en raison de liaisons personnelles.</li>
+    <li><b>23 novembre 2026</b> : réintégration par le conseil <b>après intervention du pouvoir exécutif américain</b> — une ingérence politique remarquée.</li>
+    <li><b>15 novembre 2026</b> : Scott Bessent (Trésor) s'interroge publiquement sur un possible <b>gonflement des revenus</b> NVIDIA.</li>
+    <li><b>20 novembre 2026</b> : la <b>SEC confirme l'ouverture d'une procédure</b> sur les pratiques comptables (rappel : accord NVIDIA-SEC de mai 2022 sur le minage crypto).</li>
+    <li>Le conseil ouvre parallèlement une <b>enquête indépendante</b> sur la relation, du micro (transactions Megaspeed) au macro (influence sur la politique d'exportation).</li>
+  </ul>
+
+  <h3>3.4 — Les failles de contre-espionnage</h3>
+  <ul>
+    <li>Absence de <i>defensive briefing</i> malgré un an de surveillance d'une personne en contact étroit avec le PDG.</li>
+    <li>Questions non traitées : accès possibles aux <b>terminaux de Huang</b>, communications en temps réel, influence sur la politique publique.</li>
+    <li>Conflit d'intérêts institutionnel : un président proche de Huang, sensible au marché, arbitre sur une affaire impliquant son allié.</li>
+  </ul>
+
+  <figure>
+    <svg viewBox="0 0 760 210" width="100%" role="img" aria-label="Canaux d'influence identifiés">
+      <text x="20" y="26" font-size="15" font-weight="700" fill="#2e2a45">Canaux d'influence identifiés (évaluation qualitative)</text>
+      <g font-size="12" fill="#6b6a85">
+        <text x="60" y="70">Accès aux terminaux du PDG</text><rect x="290" y="58" width="330" height="18" rx="9" fill="#ece8fb"/><rect x="290" y="58" width="300" height="18" rx="9" fill="#7c6ce0" opacity="0.85"/>
+        <text x="60" y="106">Influence sur la politique d'exportation</text><rect x="290" y="94" width="330" height="18" rx="9" fill="#ece8fb"/><rect x="290" y="94" width="200" height="18" rx="9" fill="#0ea5a0" opacity="0.85"/>
+        <text x="60" y="142">Collecte d'informations industrielles</text><rect x="290" y="130" width="330" height="18" rx="9" fill="#ece8fb"/><rect x="290" y="130" width="250" height="18" rx="9" fill="#e8b34b" opacity="0.9"/>
+        <text x="60" y="178">Absence de defensive briefing</text><rect x="290" y="166" width="330" height="18" rx="9" fill="#ece8fb"/><rect x="290" y="166" width="330" height="18" rx="9" fill="#7c6ce0" opacity="0.85"/>
+      </g>
+      <text x="290" y="200" font-size="10" fill="#6b6a85">Barres indicatives — niveaux de préoccupation établis par les enquêtes citées (incertitude élevée)</text>
+    </svg>
+    <figcaption>Figure 3 — Canaux d'influence identifiés par les services de renseignement et la presse.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ PARTIE 4 ============ -->
+<section class="page">
+  <div class="kicker">Partie 4</div>
+  <h2>Évolution réglementaire &amp; judiciaire</h2>
+
+  <h3>4.1 — La règle RASA du BIS (16 novembre 2026)</h3>
+  <p>Face au <b>blocage présumé de 50 à 60 enquêtes au sein du BIS</b> révélé par des lanceurs d'alerte (qui ont saisi le FBI), le BIS publie une règle intérimaire instaurant la réglementation <b>RASA (Remote Access Security Act)</b> :</p>
+  <ul>
+    <li><b>Licence d'exportation obligatoire</b> dès que la capacité fournie dépasse <b>12 millions de TPP</b> (≈ 750 GPU H100/H200) ;</li>
+    <li><b>Application mondiale</b> pour toute entité rattachée au groupe D:5 (dont la Chine) ;</li>
+    <li>Inclusion explicite de <b>Singapour, la Malaisie, la Thaïlande, l'Indonésie et le Brésil</b> dans les zones sous contrôle strict ;</li>
+    <li>La Chambre des représentants avait adopté dès le <b>12 janvier 2026</b> le projet <b>H.R. 2683</b> sur l'accès distant (vote RASA).</li>
+  </ul>
+
+  <h3>4.2 — Mesures américaines de novembre-décembre 2026</h3>
+  <ul>
+    <li><b>16 nov. 2026</b> : règle RASA — accès distant aux supercalculateurs restreint.</li>
+    <li><b>30 nov. 2026</b> : NVIDIA impose le programme <b>Fleet Intelligence</b> : traçabilité géographique embarquée des GPU.</li>
+    <li><b>1er déc. 2026</b> : NYT révèle les 800 M$ de puces livrées malgré le blocage.</li>
+    <li><b>2 déc. 2026</b> : le Comité des finances du Sénat adresse à Huang des <b>injonctions financières</b>.</li>
+    <li><b>3 déc. 2026</b> : <b>audition publique sous serment</b> de Huang devant le Comité sénatorial de la Banque (Tim Scott, Elizabeth Warren) ; il <b>reconnaît sous serment la contrebande d'ordinateurs</b> ; vote d'un <b>subpoena contre Howard Lutnick</b>.</li>
+    <li><b>17 déc. 2026</b> : témoignage public prévu de Lutnick, après report et menaces de citation (Al Jazeera ; The New Republic : « Trump jette Lutnick aux loups »).</li>
+  </ul>
+
+  <h3>4.3 — Taïwan, France, Union européenne</h3>
+  <ul>
+    <li><b>Taïwan</b> : 9 inculpations (24 août 2026) ; projet de peines de 10 ans (Foreign Trade Act) ; débat juridique sur l'alignement avec l'EAR (Lawfare).</li>
+    <li><b>France</b> : l'<b>Autorité de la concurrence</b> (Benoît Cœuré) confirme le <b>25 novembre 2024</b> enquêter sur NVIDIA (antitrust).</li>
+    <li><b>SEC</b> : procédure ouverte le 20 novembre 2026 sur les pratiques comptables ; rappel de l'accord de mai 2022.</li>
+    <li><b>10-K / 8-K</b> : fin 2025, NVIDIA <b>masque la ligne de revenus géographiques « Singapour »</b> dans son rapport annuel — changement comptable majeur au cœur des questions du Sénat.</li>
+    <li><b>Concurrence</b> : à la conférence UBS Tech &amp; AI du 1er décembre 2026, AMD souligne une demande IA en forte hausse et des perspectives renforcées, dans un contexte où la crédibilité NVIDIA est fragilisée.</li>
+  </ul>
+</section>
+
+<!-- ============ PARTIE 5 ============ -->
+<section class="page">
+  <div class="kicker">Partie 5</div>
+  <h2 class="t-sand">Chronologie exhaustive 2015-2026</h2>
+
+  <h3>2015-2024 : origines, contournements et premières alertes</h3>
+  <table>
+    <tr><th>Date</th><th>Événement</th></tr>
+    <tr><td>2015</td><td>Fondation de 7Road International à Singapour</td></tr>
+    <tr><td>Mai 2022</td><td>Accord NVIDIA-SEC sur la divulgation du minage crypto</td></tr>
+    <tr><td>Mars 2023</td><td>Alice Huang acquiert et renomme l'entreprise Megaspeed</td></tr>
+    <tr><td>Octobre 2023</td><td>Restriction des puces pour entités chinoises contrôlées</td></tr>
+    <tr><td>Mars 2024</td><td>Commandes massives : Megaspeed achète pour des milliards de GPU NVIDIA</td></tr>
+    <tr><td>2024</td><td>Enquête du Bureau of Industry and Security sur Megaspeed</td></tr>
+    <tr><td>Septembre 2024</td><td>Inspection à Singapour : des puces NVIDIA encore en cartons éveillent des soupçons</td></tr>
+    <tr><td>25 novembre 2024</td><td>L'Autorité de la concurrence (France) enquête sur NVIDIA (antitrust)</td></tr>
+    <tr><td>11 décembre 2024</td><td>Cour suprême : rejet du recours de NVIDIA en certiorari</td></tr>
+  </table>
+
+  <h3>Mai 2025 - début 2026 : enquêtes fédérales et modifications comptables</h3>
+  <table>
+    <tr><th>Date</th><th>Événement</th></tr>
+    <tr><td>Mai 2025</td><td>Le Commerce réclame à NVIDIA les relevés Megaspeed (réquisition)</td></tr>
+    <tr><td>Juin 2025</td><td>NVIDIA bloque Megaspeed ; le DOJ ouvre une enquête</td></tr>
+    <tr><td>Juillet 2025</td><td>Assouplissement sur l'H20, maintien du blocage Blackwell</td></tr>
+    <tr><td>Fin 2025</td><td>Changement comptable 10-K : la ligne de revenus « Singapour » est masquée</td></tr>
+    <tr><td>12 janvier 2026</td><td>Adoption du projet d'accès distant H.R. 2683 (vote RASA à la Chambre)</td></tr>
+    <tr><td>Mars 2026</td><td>Inculpations par le DOJ : trois individus poursuivis pour détournement de technologie</td></tr>
+  </table>
+
+  <h3>Août - novembre 2026 : inculpations, démission et sanctions</h3>
+  <table>
+    <tr><th>Date</th><th>Événement</th></tr>
+    <tr><td>24 août 2026</td><td>Taïwan : neuf personnes inculpées pour contrebande de serveurs B300</td></tr>
+    <tr><td>10 novembre 2026</td><td>Podcast NYT <i>The Daily</i> : révélations sur l'affaire d'espionnage</td></tr>
+    <tr><td>12 novembre 2026</td><td>Démission de Jensen Huang (liaisons personnelles)</td></tr>
+    <tr><td>15 novembre 2026</td><td>Bessent (Trésor) s'interroge sur le gonflement des revenus</td></tr>
+    <tr><td>16 novembre 2026</td><td>Règle RASA du BIS : restriction de l'accès distant aux supercalculateurs</td></tr>
+    <tr><td>20 novembre 2026</td><td>Enquête SEC confirmée sur les pratiques comptables NVIDIA</td></tr>
+    <tr><td>23 novembre 2026</td><td>Megaspeed inscrite sur l'Entity List après 410 jours d'attente ; réintégration de Huang après intervention du pouvoir exécutif</td></tr>
+    <tr><td>30 novembre 2026</td><td>Programme Fleet Intelligence : traçabilité géographique des GPU</td></tr>
+  </table>
+
+  <h3>Décembre 2026 : auditions sénatoriales et révélations</h3>
+  <table>
+    <tr><th>Date</th><th>Événement</th></tr>
+    <tr><td>1er décembre 2026</td><td>Enquête NYT : 800 M$ de puces livrées malgré le blocage ; conférence UBS Tech &amp; AI (AMD)</td></tr>
+    <tr><td>2 décembre 2026</td><td>Le Comité des finances du Sénat adresse des injonctions financières à Huang</td></tr>
+    <tr><td>3 décembre 2026</td><td>Audition sous serment de Huang : il reconnaît la contrebande d'ordinateurs ; vote de subpoena contre Lutnick</td></tr>
+    <tr><td>17 décembre 2026</td><td>Témoignage public prévu du Secrétaire au Commerce Howard Lutnick</td></tr>
+  </table>
+
+  <figure>
+    <svg viewBox="0 0 760 190" width="100%" role="img" aria-label="Frise chronologique">
+      <text x="20" y="26" font-size="15" font-weight="700" fill="#2e2a45">Frise des points de bascule 2024-2026</text>
+      <line x1="50" y1="100" x2="720" y2="100" stroke="#dfe4ef" stroke-width="4"/>
+      <g font-size="11" fill="#6b6a85" text-anchor="middle">
+        <circle cx="90"  cy="100" r="9" fill="#0ea5a0"/><text x="90"  y="80">Sept. 2024</text><text x="90"  y="128" font-weight="700" fill="#0b7b78">Puces en cartons</text>
+        <circle cx="230" cy="100" r="9" fill="#0ea5a0"/><text x="230" y="80">Mai 2025</text><text x="230" y="128" font-weight="700" fill="#0b7b78">Blocage Megaspeed</text>
+        <circle cx="370" cy="100" r="9" fill="#7c6ce0"/><text x="370" y="80">Nov. 2026</text><text x="370" y="128" font-weight="700" fill="#5b4bc4">Démission / RASA</text>
+        <circle cx="510" cy="100" r="9" fill="#7c6ce0"/><text x="510" y="80">Nov. 2026</text><text x="510" y="128" font-weight="700" fill="#5b4bc4">Entity List / réintégration</text>
+        <circle cx="650" cy="100" r="9" fill="#e8b34b"/><text x="650" y="80">Déc. 2026</text><text x="650" y="128" font-weight="700" fill="#b07d1a">Auditions Sénat</text>
+      </g>
+    </svg>
+    <figcaption>Figure 4 — Frise des points de bascule de l'affaire.</figcaption>
+  </figure>
+</section>
+
+<!-- ============ PARTIE 6 ============ -->
+<section class="page">
+  <div class="kicker">Partie 6</div>
+  <h2 class="t-teal">Recommandations opérationnelles (KYCU)</h2>
+
+  <p>Les directions de la conformité doivent opérer une mutation stratégique : passer du contrôle du client direct (<b>KYC</b>) à l'évaluation permanente de l'utilisateur final du cloud (<b>KYCU</b> — <i>Know Your Cloud User</i>).</p>
+
+  <h3>6.1 — Matrice d'évaluation des risques</h3>
+  <table>
+    <tr><th>Axe de risque</th><th>Indicateurs d'alerte</th><th>Mesures correctives recommandées</th></tr>
+    <tr><td>Gouvernance</td><td>Plus de 20 direct reports ; absence de dauphin</td><td>Comité d'urgence du conseil ; séparation CEO/Président ; plan de succession formalisé</td></tr>
+    <tr><td>Sûreté humaine</td><td>Relations non déclarées ; déplacements non briefés</td><td>Defensive briefings obligatoires ; audits des terminaux ; divulgation des liens personnels</td></tr>
+    <tr><td>Export control</td><td>Croissance anormale des ventes dans des hubs (ex. Singapour)</td><td>Comptabilité basée sur la localisation physique finale réelle des puces</td></tr>
+    <tr><td>Conformité cloud</td><td>Contrats de puissance sans visibilité sur l'utilisateur final</td><td>Audit cryptographique embarqué (type Fleet Intelligence) ; vérification des identités IP</td></tr>
+  </table>
+
+  <h3>6.2 — Principes directeurs</h3>
+  <ol>
+    <li><b>Traçabilité matérielle embarquée</b> : généraliser le type de programme Fleet Intelligence (attestation géographique des GPU en exploitation), auditée par des tiers.</li>
+    <li><b>Redevabilité géographique</b> : imputer les revenus au lieu physique d'exploitation final, non au lieu de facturation ; interdire le masquage des lignes géographiques sensibles.</li>
+    <li><b>Séparation des pouvoirs</b> : pour les entreprises d'infrastructures critiques, plafonner le nombre de subordonnés directs du CEO et instaurer un dauphin désigné validé par le conseil.</li>
+    <li><b>Indépendance des enquêtes internes</b> : mandat indépendant (conseil + conseil externe) dès suspicion de compromission, hors de l'influence du pouvoir exécutif.</li>
+    <li><b>Coopération public-privé</b> : délivrance systématique de <i>defensive briefings</i> aux dirigeants cités dans des surveillances de contre-espionnage.</li>
+    <li><b>Veille OSINT</b> : surveiller les signaux faibles (bureaux vides, coquilles dans des cabinets comptables, croissance de commandes incohérente avec les effectifs).</li>
+  </ol>
+</section>
+
+<!-- ============ PARTIE 7 ============ -->
+<section class="page">
+  <div class="kicker">Partie 7</div>
+  <h2>Index des noms cités &amp; sources</h2>
+
+  <h3>7.1 — Index des noms cités</h3>
+  <ul class="idx">
+    <li><b>Bessent, Scott</b> — Secrétaire au Trésor des États-Unis.</li>
+    <li><b>Cœuré, Benoît</b> — Président de l'Autorité de la concurrence (France).</li>
+    <li><b>Commarmond, David</b> — Analyste Osinter, auteur de l'éditorial.</li>
+    <li><b>Huang, Alice (Huang Le / Wong La)</b> — Dirigeante de Megaspeed International ; identifiée comme actif du MSS.</li>
+    <li><b>Huang, Jensen (Jen-Hsun)</b> — Cofondateur, Président et PDG de NVIDIA Corporation.</li>
+    <li><b>Kitroeff, Natalie</b> — Présentatrice du NYT <i>The Daily</i>.</li>
+    <li><b>Liaw, Yih-Shyan « Wally »</b> — Cofondateur de Super Micro Computer Inc.</li>
+    <li><b>Lutnick, Howard</b> — Secrétaire au Commerce des États-Unis.</li>
+    <li><b>Mickle, Tripp / Swanson, Ana / Mozur, Paul</b> — Journalistes d'investigation du New York Times.</li>
+    <li><b>Rubio, Marco</b> — Secrétaire d'État (mise à jour du renseignement, printemps 2026).</li>
+    <li><b>Schmidt, Parker</b> — Cadre tech, auteur de la photo Huang-Huang à Taipei.</li>
+    <li><b>Scott, Tim</b> — Sénateur républicain, Président du Comité de la Banque du Sénat.</li>
+    <li><b>Tan Yong Pong</b> — Propriétaire de Swiftdata, société mère de Megaspeed.</li>
+    <li><b>Trump, Donald / Xi Jinping</b> — Président des États-Unis / Président chinois.</li>
+    <li><b>Warner, Mark</b> — Sénateur démocrate, critique de la gouvernance NVIDIA.</li>
+    <li><b>Warren, Elizabeth</b> — Sénatrice démocrate, membre du Comité de la Banque.</li>
+  </ul>
+
+  <h3>7.2 — Sources (32 références du carnet de notes)</h3>
+  <h4>Auditions, déclarations et documents officiels (États-Unis)</h4>
+  <ol>
+    <li>Statement of Jensen Huang — US Senate Banking Committee, 3 décembre 2026</li>
+    <li>Lettre de sommation du Sénat (Comité des finances) à Jensen Huang, 2 décembre 2026</li>
+    <li>Vidéo WSJ : audition intégrale de Jensen Huang</li>
+    <li>Cadre réglementaire RASA et règles du BIS sur l'accès distant aux centres de données IA</li>
+    <li>Annonce officielle : audition de Howard Lutnick devant le Sénat, 17 décembre</li>
+    <li>Vidéo : vote du subpoena contre Lutnick (N18G)</li>
+  </ol>
+  <h4>Rapports financiers et communication NVIDIA</h4>
+  <ol start="7">
+    <li>Form 10-K NVIDIA Corporation (facteurs de risque)</li>
+    <li>Financial Reports — NVIDIA Investor Relations</li>
+    <li>NVIDIA / Groq Licensing Deal — SEC Form 10-K &amp; 8-K</li>
+    <li>NVIDIA : programmes de conformité « National Security and Export Controls »</li>
+    <li>« A Message to Our Company » (communication interne)</li>
+    <li>Jensen Huang — NVIDIA Newsroom (biographie, communiqués)</li>
+  </ol>
+  <h4>Enquêtes d'investigation et presse internationale</h4>
+  <ol start="13">
+    <li><i>The Daily</i> (NYT), 10 novembre 2026 : « Secrets, Chips and Spycraft » (transcription HappyScribe)</li>
+    <li>NYT : « Nvidia ignored China smuggling warnings as $800M reached Megaspeed » (1er décembre 2026)</li>
+    <li>Vidéo : Tripp Mickle sur la montée en puissance du service de presse NVIDIA</li>
+    <li>Talking Biz News : coulisses de l'enquête du NYT</li>
+    <li>The Straits Times : « The Megaspeed mystery » (enquête à Singapour)</li>
+    <li>Megaspeed International, au cœur de l'affaire Jensen Huang (réseau d'intermédiaires)</li>
+    <li>BigGo Finance : enquête BIS bloquée, lanceurs d'alerte, témoignage Lutnick</li>
+    <li>Couverture média de la convocation de Lutnick</li>
+    <li>Al Jazeera : audition « reprogrammée » de Lutnick (Maison Blanche)</li>
+    <li>The New Republic : « Trump jette Lutnick aux loups »</li>
+  </ol>
+  <h4>Réglementations régionales et enquêtes (Taïwan, France, UE)</h4>
+  <ol start="23">
+    <li>AI Weekly : neuf inculpations à Taïwan (serveurs B300, Keelung)</li>
+    <li>Forkast : Taïwan criminalise la contrebande de puces IA (Foreign Trade Act)</li>
+    <li>Projet de peines de 10 ans pour contrebande de puces IA vers la Chine</li>
+    <li>Lawfare : le puzzle des contrôles d'exportation américano-taïwanais (ART)</li>
+    <li>Autorité de la concurrence : confirmation de l'enquête sur NVIDIA</li>
+  </ol>
+  <h4>Concurrence et analyse de marché (AMD / UBS)</h4>
+  <ol start="28">
+    <li>Investing.com : AMD à la conférence UBS Tech &amp; IA, demande IA et perspectives</li>
+    <li>Transcription de la conférence UBS Global Technology &amp; AI, 1er décembre 2026 (r/AMD_Stock)</li>
+  </ol>
+  <h4>Rapports de synthèse internes</h4>
+  <ol start="30">
+    <li>Fiches et sources sur Mega Speed International</li>
+    <li>Sources officielles complémentaires NVIDIA &amp; IA (synthèse réglementaire)</li>
+    <li>Sources taïwanaises : NVIDIA &amp; puces IA (synthèse judiciaire)</li>
+  </ol>
+  <h4>Documents primaires analysés</h4>
+  <ul>
+    <li>Livre blanc stratégique « L'affaire NVIDIA » (PDF, 4 pages)</li>
+    <li>Transcription <i>The Daily</i> NYT, 10 novembre 2026 (PDF, 11 pages)</li>
+    <li>Chronologie visuelle « Chronologie de l'Affaire Nvidia &amp; Megaspeed » (infographie)</li>
+  </ul>
+
+  <hr class="soft" />
+  <p class="note" style="text-align:center">Document stratégique &amp; analyse OSINT — confidentiel &amp; usage professionnel. Décembre 2026.</p>
+</section>
+
+<footer>L'Affaire NVIDIA — Livre blanc stratégique · David Commarmond, Analyste Osinter · Décembre 2026</footer>
+
+</body>
+</html>
