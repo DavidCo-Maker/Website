@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Observatoire OSINT, Stratégie &amp; IA — Portail de Veille</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --light: #64748b;
+      --accent: #1d4ed8;
+      --accent-hover: #1e40af;
+      --accent-soft: #eff6ff;
+      --tag-osint: #dc2626;
+      --tag-geo: #d97706;
+      --tag-cyber: #7c3aed;
+      --tag-ia: #059669;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1.25rem;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    /* En-tête */
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem;
+      margin-bottom: 1.75rem;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .badge-top {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.85rem;
+    }
+
+    header h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.5rem;
+      color: var(--text);
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 1rem;
+      max-width: 820px;
+    }
+
+    /* Barre de filtres & recherche */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 260px;
+      flex: 1;
+      max-width: 340px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.55rem 0.9rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: var(--card);
+      color: var(--text);
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
+    }
+
+    /* Grille de cartes */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.35rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: #cbd5e1;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.07);
+    }
+
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.85rem;
+      font-size: 0.75rem;
+    }
+
+    .tag {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      color: #fff;
+    }
+
+    .tag-osint { background-color: var(--tag-osint); }
+    .tag-geo { background-color: var(--tag-geo); }
+    .tag-cyber { background-color: var(--tag-cyber); }
+    .tag-ia { background-color: var(--tag-ia); }
+
+    .format-badge {
+      color: var(--light);
+      font-weight: 600;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 0.18rem 0.5rem;
+      border-radius: 5px;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.55rem;
+      line-height: 1.35;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 1.35rem;
+    }
+
+    .card-footer {
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-open {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--accent);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.5rem 0.95rem;
+      border-radius: 8px;
+      transition: background 0.15s ease;
+    }
+
+    .btn-open:hover {
+      background: var(--accent-hover);
+    }
+
+    .date-label {
+      font-size: 0.78rem;
+      color: var(--light);
+    }
+
+    /* Pied de page */
+    footer {
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--light);
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <span class="badge-top">Dépôt Documentaire &amp; Cartographies Interactives</span>
+    <h1>Observatoire OSINT, Géopolitique &amp; Conseil IA</h1>
+    <p>Portail centralisant les dossiers d'investigation en sources ouvertes, les modélisations relationnelles type Gephi, les analyses sur les ressources critiques et les publications stratégiques.</p>
+  </header>
+
+  <div class="toolbar">
+    <div class="filters">
+      <button class="filter-btn active" data-filter="all">Tous les dossiers (5)</button>
+      <button class="filter-btn" data-filter="osint">OSINT &amp; Balkans</button>
+      <button class="filter-btn" data-filter="geo">Ressources &amp; Colloques</button>
+      <button class="filter-btn" data-filter="cyber">Cyber &amp; OT</button>
+      <button class="filter-btn" data-filter="ia">IA &amp; Conseil</button>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="Filtrer par mot-clé (Barič, Gephi, Cyber, IA...)">
+    </div>
+  </div>
+
+  <main class="grid" id="cardsGrid">
+    
+    <!-- Carte 1 : L'incident serbe -->
+    <article class="card" data-category="osint">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-osint">OSINT &amp; Sécurité Industrielle</span>
+          <span class="format-badge">HTML Interactif</span>
+        </div>
+        <h2>L'Incident Serbe — Catastrophe de Barič (Prva Iskra)</h2>
+        <p>Dossier d'analyse consolidé et investigation forensique sur les explosions du complexe pyrotechnique de Barič (décembre 2026), enjeux Seveso III et impacts sur la BITD européenne.</p>
+      </div>
+      <div class="card-footer">
+        <span class="date-label">Décembre 2026</span>
+        <a href="L_incident_serbe.html" class="btn-open">Consulter le dossier →</a>
+      </div>
+    </article>
+
+    <!-- Carte 2 : Cartographie Gephi -->
+    <article class="card" data-category="osint">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-osint">Guerre Cognitive • Gephi</span>
+          <span class="format-badge">Graphe D3.js</span>
+        </div>
+        <h2>Cartographie Gephi — Guerre Cognitive en Serbie</h2>
+        <p>Modélisation interactive (30 acteurs, 45 flux d'influence) croisant le blanchiment médiatique russe (Portal Kombat), la crise politique interne et l'exploitation hybride de Barič.</p>
+      </div>
+      <div class="card-footer">
+        <span class="date-label">Décembre 2026</span>
+        <a href="Cartographie_Gephi_%E2%80%94_Guerre_cognitive_fr_Serbie_(Decembre_.html" class="btn-open">Explorer le graphe →</a>
+      </div>
+    </article>
+
+    <!-- Carte 3 : Minerais stratégiques -->
+    <article class="card" data-category="geo">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-geo">Géoéconomie &amp; Ressources</span>
+          <span class="format-badge">HTML Interactif</span>
+        </div>
+        <h2>Minerais Stratégiques 2026 — Synthèse &amp; Colloques</h2>
+        <p>Panorama géopolitique et industriel des chaînes d'approvisionnement en métaux critiques, dépendances extractives et recompositions stratégiques à l'horizon 2026.</p>
+      </div>
+      <div class="card-footer">
+        <span class="date-label">Édition 2026</span>
+        <a href="minerais_strat%C3%A9gique_2026_colloques.html" class="btn-open">Ouvrir la synthèse →</a>
+      </div>
+    </article>
+
+    <!-- Carte 4 : Dossier Cyber Frigos OT -->
+    <article class="card" data-category="cyber">
+      <div>
+        <div class="card-meta">
+          <span class="tag tag-cyber">Cybersécurité &amp; Systèmes OT</span>
+          <span class="format-badge">Dossier PDF (V12)</span>
+        </div>
+        <h2>Dossier d'Enquête Cyber — Infrastructures Frigorifiques OT</h2>
+        <p>Investigation technique sur les vulnérabilités des systèmes industriels (Operational Technology), exposition des automates de froid industriel et vecteurs d'intrusion.</p>
+      </div>
+      <div class="card-footer">
+        <span class="date-label">Version 12</span>
+        <a href="03%2007%20Dossier%20d'Enqu%C3%AAte%20Cyber%20-%20Frigos%20OT%20V12.pdf" target="_blank" rel="noopener" class="btn-open">Ouvrir le PDF ↗</a>
+      </div>
+    </article>
+
+    <!-- Carte 5 : David Commarmond -->
+    <article class="card" data-category="ia">
+      <div>
+        <div class="card-meta">
