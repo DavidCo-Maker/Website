@@ -1,6 +1,6 @@
 # 🧭 Observatoire OSINT, Cartographies Stratégiques & Conseil IA
 
-Ce dépôt héberge un portail documentaire interactif dédié à l'analyse en sources ouvertes (**OSINT**), à la modélisation relationnelle des conflits cognitifs, à la géoéconomie des ressources critiques et à la cybersécurité des systèmes industriels (**OT**).
+Ce dépôt héberge mon portail documentaire interactif dédié à l'analyse en sources ouvertes (**OSINT**), à la modélisation relationnelle : des conflits cognitifs, à la géoéconomie des ressources critiques et à la cybersécurité des systèmes industriels (**OT**), ou d'autres thèmes.
 
 ---
 
