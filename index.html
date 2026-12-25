@@ -319,19 +319,86 @@
     <a href="Cartographies/LB-Affaire-Nvidia.html" target="_blank" rel="noopener" class="btn-open">Consulter le dossier ↗</a>
   </div>
 
-</article>
-<article class="whitepaper-card" style="display: flex; flex-direction: column; gap: var(--space-sm);">
-  <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
-    <span class="stamp-tag stamp-tag-green">Fiche de Synthèse &amp; Lecture</span>
-    <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">ESPRIT CRITIQUE</span>
-  </div>
-  <h3 style="margin: 0;">Fiche de lecture — Petit traité de manipulation</h3>
-  <p style="margin: 0; color: var(--on-surface-variant); line-height: 1.5;">Analyse méthodique des mécanismes d'engagement, d’influence et d’autodéfense intellectuelle (<i>Petit traité de manipulation à l'usage des honnêtes gens</i> par Joule &amp; Beauvois).</p>
+<!-- SECTION 4: PUBLICATIONS -->
+    <section id="publications" class="section-block reveal-item">
+      <div class="section-head">
+        <div>
+          <p class="section-label">04 · Dossier &amp; Publications</p>
+          <h2>Livre Blanc sur la confiance numérique &amp; Fiche de lecture</h2>
+        </div>
+        <p class="section-intro">Des travaux éditoriaux et fiches de synthèse centrés sur la maîtrise des risques informatiques, l'esprit critique et l’intégration des outils numériques.</p>
+      </div>
 
-  <div style="margin-top: auto; padding-top: var(--space-xs);">
-    <a href="Livres/Fiche-lecture-petit-traite-manipulation.pdf" target="_blank" rel="noopener" class="btn btn-secondary">
-      Consulter la fiche de lecture (PDF) <i data-lucide="file-text" width="14" height="14" aria-hidden="true"></i>
-    </a>
-  </div>
-</article>
+      <div class="publications-layout">
+        <div style="display: grid; gap: var(--space-lg);">
+          <!-- ÉLÉMENT 1 : LIVRE BLANC -->
+          <article class="whitepaper-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+              <span class="stamp-tag">Livre Blanc · 1 000+ téléchargements</span>
+              <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">GOUVERNANCE &amp; SÉCURITÉ</span>
+            </div>
+            <h3>« Confiance numérique et gouvernance digitale »</h3>
+            <p style="margin: 0; color: var(--on-surface-variant);">Synthèse destinée aux responsables de conformité et dirigeants pour organiser les flux de données en maîtrisant l’exposition réglementaire.</p>
+
+            <div style="margin-top: var(--space-xs); margin-bottom: var(--space-xs);">
+              <a href="https://www.veillemag.com/Livre-Blanc-A-telecharger-Confiance-numerique-et-gouvernance-digitale-Par-David-Commarmond_a4883.html" target="_blank" rel="noopener" class="btn btn-primary">
+                Consulter le Livre Blanc (Veille Mag) <i data-lucide="external-link" width="14" height="14" aria-hidden="true"></i>
+              </a>
+            </div>
+
+            <div class="chapter-tabs" role="tablist" aria-label="Axes du Livre Blanc">
+              <button type="button" class="chapter-btn is-active" id="chap-btn-0" onclick="selectChapter(0)">01 · Flux &amp; Données</button>
+              <button type="button" class="chapter-btn" id="chap-btn-1" onclick="selectChapter(1)">02 · RGPD &amp; AI Act</button>
+              <button type="button" class="chapter-btn" id="chap-btn-2" onclick="selectChapter(2)">03 · Risque Shadow AI</button>
+              <button type="button" class="chapter-btn" id="chap-btn-3" onclick="selectChapter(3)">04 · Veille OSINT</button>
+            </div>
+            <div class="chapter-excerpt" id="chapter-excerpt" aria-live="polite"></div>
+          </article>
+
+          <!-- ÉLÉMENT 2 : FICHE DE LECTURE -->
+          <article class="whitepaper-card" style="display: flex; flex-direction: column; gap: var(--space-sm);">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+              <span class="stamp-tag stamp-tag-green">Fiche de Synthèse &amp; Lecture</span>
+              <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">ESPRIT CRITIQUE</span>
+            </div>
+            <h3 style="margin: 0;">Fiche de lecture — Petit traité de manipulation</h3>
+            <p style="margin: 0; color: var(--on-surface-variant); line-height: 1.5;">Analyse méthodique des mécanismes d'engagement, d’influence et d’autodéfense intellectuelle (<i>Petit traité de manipulation à l'usage des honnêtes gens</i> par Joule &amp; Beauvois).</p>
+
+            <div style="margin-top: auto; padding-top: var(--space-xs);">
+              <a href="Livres/Fiche-lecture-petit-traite-manipulation.pdf" target="_blank" rel="noopener" class="btn btn-secondary">
+                Consulter la fiche de lecture (PDF) <i data-lucide="file-text" width="14" height="14" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <article class="immo-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+            <span class="stamp-tag stamp-tag-green">Zoom Cas Métier · Terrain</span>
+            <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">IMMOBILIER &amp; SYNDIC</span>
+          </div>
+          <h3>Modernisation numérique de la gestion immobilière</h3>
+          <p style="margin: 0; color: var(--on-surface-variant);">Comment la structuration des données et l'encadrement des outils numériques améliorent la qualité de service et la conformité.</p>
+
+          <div class="immo-grid">
+            <div class="immo-col">
+              <h4>Pratiques traditionnelles</h4>
+              <ul>
+                <li>Information dispersée entre baux PDF, courriels et comptes rendus d’assemblées générales.</li>
+                <li>Temps élevé consacré à la rédaction manuelle de relances et réponses locataires.</li>
+                <li>Usage informel d’outils web sans cadrage précis des données personnelles.</li>
+              </ul>
+            </div>
+            <div class="immo-col immo-col-after">
+              <h4>Avec gouvernance adaptée</h4>
+              <ul>
+                <li>Base documentaire organisée permettant une consultation rapide des contrats et diagnostics.</li>
+                <li>Assistants encadrés pour préparer les synthèses et accélérer le suivi documentaire.</li>
+                <li>Cadre conforme aux exigences de protection des données et de traçabilité.</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
 
