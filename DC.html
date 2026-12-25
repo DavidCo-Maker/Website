@@ -5,15 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="artifact-type" content="narrative">
   <meta name="design-style" content="charter">
-  <title>David Commarmond — Conseil en Intelligence Économique &amp; Governance des Données</title>
-  <link href="[suspicious link removed]" rel="stylesheet">
+  <title>David Commarmond — Conseil en Intelligence Économique &amp; Gouvernance des Données</title>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@100..900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
-  <script src="[suspicious link removed]"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
   <style>
     :root {
       color-scheme: light;
 
-      /* 1. Palette Charter */
       --background: #f7f4ec;
       --surface-container-low: #fffdf8;
       --surface-container: #ece5d4;
@@ -34,24 +33,20 @@
       --error: #9b2c2c;
       --on-error: #f7f4ec;
 
-      /* Séries de données */
       --data-1: #14213d;
       --data-2: #7a5c2a;
       --data-3: #2d5a4a;
       --data-4: #5b7aa0;
       --data-context: #c2bba9;
 
-      /* Typographie */
       --font-headline: 'Libre Caslon Text', serif;
       --font-body: 'Inter', sans-serif;
       --font-label: 'Inter', sans-serif;
 
-      /* Formes */
       --rounded: 0.125rem;
       --rounded-lg: 0.125rem;
       --rounded-full: 0.125rem;
 
-      /* Effets */
       --brass-rule: 2px solid var(--outline);
       --brass-rule-thin: 1px solid var(--outline);
       --hairline: 1px solid var(--outline-variant);
@@ -63,19 +58,16 @@
       --positive-bg: color-mix(in srgb, var(--secondary) 10%, var(--surface-container-low));
       --error-bg: color-mix(in srgb, var(--error) 8%, var(--surface-container-low));
 
-      /* Jetons partagés */
       --positive: #2d5a4a;
       --warning: #7a5c2a;
       --focus: #14213d;
 
-      /* Échelle narrative */
       --display-size: clamp(2.15rem, 1.35rem + 2.8vw, 3.35rem);
       --headline-size: clamp(1.65rem, 1.2rem + 1.5vw, 2.25rem);
       --subhead-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.375rem);
       --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
       --label-size: clamp(0.75rem, 0.72rem + 0.1vw, 0.8125rem);
 
-      /* Espacement */
       --space-xs: 0.25rem;
       --space-sm: 0.5rem;
       --space-md: 1rem;
@@ -84,7 +76,6 @@
       --space-2xl: 4rem;
       --space-3xl: 6rem;
 
-      /* Transitions */
       --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
       --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
       --dur-micro: 120ms;
@@ -129,7 +120,6 @@
       outline-offset: 2px;
     }
 
-    /* Barre de navigation */
     .top-nav {
       background-color: var(--primary);
       border-bottom: 1px solid var(--navy-border);
@@ -175,7 +165,6 @@
       color: var(--navy-brass-text);
     }
 
-    /* Bandeau d'en-tête */
     .title-band {
       background-color: var(--primary);
       color: var(--on-primary);
@@ -274,7 +263,6 @@
       line-height: 1.45;
     }
 
-    /* Boutons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -329,7 +317,6 @@
       background-color: var(--primary-container);
     }
 
-    /* Chiffres clés */
     .figures-band {
       background-color: var(--background);
       border-bottom: var(--hairline);
@@ -372,7 +359,6 @@
       margin: var(--space-xs) 0 0 0;
     }
 
-    /* En-têtes de sections */
     .section-block {
       display: grid;
       gap: var(--space-lg);
@@ -413,7 +399,6 @@
       margin: 0;
     }
 
-    /* Tags */
     .stamp-tag {
       display: inline-block;
       border: 1px solid var(--outline);
@@ -432,7 +417,6 @@
       color: var(--secondary);
     }
 
-    /* Grilles et cartes */
     .pillars-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1471,7 +1455,7 @@
 
         <div class="network-card">
           <span class="stamp-tag">Information &amp; Veille</span>
-          <h3>GF2I &amp; Filière Information</h3>
+          <h3>GF2I &amp; Filière Information</h3>
           <p>Veille active sur l’économie du document, la structuration des données (GF2I) et le développement de l'IA responsable.</p>
         </div>
       </div>
@@ -1658,7 +1642,7 @@
       },
       {
         title: `Phase 5 — Ancrage & Bonnes pratiques`,
-        body: `Mise en place de repères simples pour pérennisations les usages en conformité.`,
+        body: `Mise en place de repères simples pour pérenniser les usages en conformité.`,
         week: `Étape 5 : Synthèse des retours et charte d'usage.`
       }
     ];
@@ -1844,7 +1828,7 @@
             `Moyenne nationale (10+ sal.)`,
             `Petites entreprises (< 50 sal.)`
           ],
-         ,
+          [42, 33, 32, 10, 9],
           [
             getCssToken('--data-3'),
             getCssToken('--data-1'),
@@ -1862,7 +1846,7 @@
             `Actifs sans formation spécifique à l'IA`,
             `Salariés souhaitant un accompagnement`
           ],
-         ,
+          [90, 76, 61],
           [
             getCssToken('--error'),
             getCssToken('--data-1'),
