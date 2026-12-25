@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Observatoire OSINT, Stratégie & IA — Portail Général</title>
+  <title>Observatoire OSINT, Stratégie &amp; IA — Portail Général</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
   <style>
@@ -19,6 +19,10 @@
       --accent-hover: #1e40af;
       --accent-soft: #eff6ff;
 
+      --primary-navy: #14213d;
+      --navy-border: #2a3a5e;
+      --navy-brass-text: #b08d57;
+
       /* Couleurs dédiées aux 5 rubriques */
       --tag-carto: #2563eb;      /* Bleue pour Cartographies */
       --tag-livres: #d97706;     /* Ambre pour Livres & Fiches */
@@ -31,19 +35,98 @@
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
 
     body {
       font-family: var(--font-body);
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.6;
-      padding: 2rem 1.25rem 4rem;
       -webkit-font-smoothing: antialiased;
+    }
+
+    /* BARRE DE NAVIGATION PRINCIPALE (STICKY) */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background-color: var(--primary-navy);
+      border-bottom: 2px solid var(--navy-brass-text);
+      padding: 0.75rem 0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+
+    .top-nav-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand-mark {
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+    }
+
+    .brand-mark span {
+      color: var(--navy-brass-text);
+    }
+
+    .nav-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 1.25rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      text-decoration: none;
+      padding: 0.35rem 0.6rem;
+      border-radius: 6px;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      cursor: pointer;
+    }
+
+    .nav-links a:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .nav-links a.profile-btn {
+      background: var(--navy-brass-text);
+      color: var(--primary-navy);
+      font-weight: 700;
+      padding: 0.4rem 0.85rem;
+    }
+
+    .nav-links a.profile-btn:hover {
+      background: #ffffff;
+      color: var(--primary-navy);
     }
 
     .container {
       max-width: 1200px;
       margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
     }
 
     /* En-tête */
@@ -118,6 +201,9 @@
 
     /* Barre de filtres & recherche */
     .toolbar {
+      position: sticky;
+      top: 54px;
+      z-index: 900;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -128,6 +214,7 @@
       border: 1px solid var(--border);
       padding: 1rem 1.25rem;
       border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
     }
 
     .filters {
@@ -214,6 +301,7 @@
       grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
       gap: 1.5rem;
       margin-bottom: 3rem;
+      scroll-margin-top: 130px;
     }
 
     .card {
@@ -337,7 +425,7 @@
     .integration-guide {
       background: var(--card);
       border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
+      border-left: 4px solid var(--navy-brass-text);
       border-radius: 12px;
       padding: 1.5rem 1.75rem;
       margin-bottom: 3rem;
@@ -389,14 +477,35 @@
       gap: 1rem;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 860px) {
+      .top-nav-inner { flex-direction: column; align-items: flex-start; }
+      .nav-links { width: 100%; justify-content: flex-start; }
       .grid { grid-template-columns: 1fr; }
-      .toolbar { flex-direction: column; align-items: stretch; }
+      .toolbar { flex-direction: column; align-items: stretch; top: 110px; }
       .search-box { max-width: 100%; }
     }
   </style>
 </head>
 <body>
+
+  <!-- BARRE DE NAVIGATION PRINCIPALE (STICKY) -->
+  <nav class="top-nav" aria-label="Navigation principale">
+    <div class="top-nav-inner">
+      <a href="index.html" class="brand-mark">
+        <i data-lucide="compass" width="18" height="18"></i>
+        Observatoire OSINT <span>&amp; IA</span>
+      </a>
+      <ul class="nav-links">
+        <li><a class="nav-filter-link active" data-nav-filter="all"><i data-lucide="home" width="14" height="14"></i> Accueil</a></li>
+        <li><a class="nav-filter-link" data-nav-filter="cartographies"><i data-lucide="network" width="14" height="14"></i> Cartographies</a></li>
+        <li><a class="nav-filter-link" data-nav-filter="livres"><i data-lucide="book-open" width="14" height="14"></i> Livres</a></li>
+        <li><a class="nav-filter-link" data-nav-filter="osint"><i data-lucide="search" width="14" height="14"></i> OSINT</a></li>
+        <li><a class="nav-filter-link" data-nav-filter="rapport-pdf"><i data-lucide="file-text" width="14" height="14"></i> Rapports PDF</a></li>
+        <li><a class="nav-filter-link" data-nav-filter="conference"><i data-lucide="video" width="14" height="14"></i> Conférences</a></li>
+        <li><a href="DC.html" class="profile-btn"><i data-lucide="user" width="14" height="14"></i> Profil &amp; Parcours</a></li>
+      </ul>
+    </div>
+  </nav>
 
 <div class="container">
   
@@ -634,12 +743,12 @@
           <span class="tag tag-rapport"><i data-lucide="file-text" width="12" height="12"></i> Rapport-pdf</span>
           <span class="format-badge">Rapport d'Étude PDF</span>
         </div>
-        <h2>XXX XXXX  </h2>
+        <h2>Naissance de Mémosine — Structuration des Débunkers</h2>
         <p>Rapport prospectif sur la structuration de la communauté des acteurs de la lutte contre la désinformation, de la zététique et du fact-checking en France.</p>
       </div>
       <div class="card-footer">
         <span class="path-label">/Rapport-pdf/</span>
-        <a href="Rapports/en_attente.pdf" target="_blank" rel="noopener" class="btn-open">Consulter le PDF <i data-lucide="file-text" width="14" height="14"></i></a>
+        <a href="Rapports/Naissance_de_Memosine.pdf" target="_blank" rel="noopener" class="btn-open">Consulter le PDF <i data-lucide="file-text" width="14" height="14"></i></a>
       </div>
     </article>
 
@@ -673,7 +782,7 @@
           <span class="tag tag-conference"><i data-lucide="video" width="12" height="12"></i> Conférence</span>
           <span class="format-badge">Webinaire / Replay</span>
         </div>
-        <h2>Compte Rendu Semji — </h2>
+        <h2>Compte Rendu Semji — Stratégie de la Fédération du Debunk</h2>
         <p>Synthèse de la session Semji et application stratégique des principes de visibilité et d'information de confiance pour le projet associatif.</p>
       </div>
       <div class="card-footer">
@@ -694,7 +803,7 @@
       </div>
       <div class="card-footer">
         <span class="path-label">/Conference/</span>
-        <a href="conférences/en_attente.pdf" class="btn-open">Lire la synthèse <i data-lucide="arrow-right" width="14" height="14"></i></a>
+        <a href="Conferences/Rencontre-Nexus-Osint.html" class="btn-open">Lire la synthèse <i data-lucide="arrow-right" width="14" height="14"></i></a>
       </div>
     </article>
 
@@ -764,6 +873,7 @@
     }
 
     const filterBtns = document.querySelectorAll('.filter-btn');
+    const navFilterLinks = document.querySelectorAll('.nav-filter-link');
     const cards = document.querySelectorAll('#cardsGrid .card');
     const searchInput = document.getElementById('searchInput');
     const emptyState = document.getElementById('emptyState');
@@ -796,6 +906,27 @@
       document.getElementById('count-conf').textContent = counts.conference;
     }
 
+    // Synchronisation de l'état actif sur les deux barres de filtres
+    function setActiveFilterUI(filterValue) {
+      activeFilter = filterValue;
+
+      filterBtns.forEach(btn => {
+        if (btn.getAttribute('data-filter') === filterValue) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      navFilterLinks.forEach(link => {
+        if (link.getAttribute('data-nav-filter') === filterValue) {
+          link.classList.add('active');
+        } else {
+          link.classList.remove('active');
+        }
+      });
+    }
+
     // Filtrage dynamique des cartes (Rubriques + Recherche par texte)
     function filterCards() {
       const query = searchInput.value.toLowerCase().trim();
@@ -821,13 +952,31 @@
       }
     }
 
-    // Événements sur les boutons de rubrique
+    function applyFilter(filterValue) {
+      setActiveFilterUI(filterValue);
+      filterCards();
+    }
+
+    // Événements sur les boutons de la toolbar
     filterBtns.forEach(btn => {
       btn.addEventListener('click', function() {
-        filterBtns.forEach(b => b.classList.remove('active'));
-        this.classList.add('active');
-        activeFilter = this.getAttribute('data-filter');
-        filterCards();
+        const f = this.getAttribute('data-filter');
+        applyFilter(f);
+      });
+    });
+
+    // Événements sur les liens de la top-nav
+    navFilterLinks.forEach(link => {
+      link.addEventListener('click', function(e) {
+        e.preventDefault();
+        const f = this.getAttribute('data-nav-filter');
+        applyFilter(f);
+
+        // Défilement fluide vers la grille
+        const cardsGrid = document.getElementById('cardsGrid');
+        if (cardsGrid) {
+          cardsGrid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       });
     });
 
@@ -843,5 +992,6 @@
 </script>
 </body>
 </html>
+
 
 
