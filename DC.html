@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="artifact-type" content="narrative">
   <meta name="design-style" content="charter">
-  <title>David Commarmond — Intelligence Économique &amp; Gouvernance des Données</title>
+  <title>David Commarmond — Conseil en Intelligence Économique &amp; Gouvernance des Données</title>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@100..900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
@@ -1268,35 +1268,6 @@
               <li>Double culture associant méthode de veille stratégique, OSINT et recherche d’information à la rigueur juridique.</li>
             </ul>
           </li>
-<!-- SECTION 4: PUBLICATIONS -->
-<section id="publications" class="section-block reveal-item">
-  <div class="section-head">
-    <div>
-      <p class="section-label">04 · Dossier &amp; Publications</p>
-      <h2>Livre Blanc sur la confiance numérique &amp; cas d’application</h2>
-    </div>
-    ...
-  </div>
-
-  <div class="publications-layout">
-    <article class="whitepaper-card">
-      <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
-        <span class="stamp-tag">Livre Blanc · 1 000+ téléchargements</span>
-        <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">GOUVERNANCE &amp; SÉCURITÉ</span>
-      </div>
-      <h3>« Confiance numérique et gouvernance digitale »</h3>
-      <p style="margin: 0; color: var(--on-surface-variant);">Synthèse destinée aux responsables de conformité et dirigeants...</p>
-
-      <!-- 👈 INSÉREZ LE CODE DU BOUTON ICI -->
-      <div style="margin-top: var(--space-md);">
-        <a href="Livres/Fiche-lecture-petit-traite-manipulation.pdf" target="_blank" rel="noopener" class="btn btn-primary">
-          Consulter la fiche de lecture (PDF) <i data-lucide="file-text" width="14" height="14" aria-hidden="true"></i>
-        </a>
-      </div>
-
-      <div class="chapter-tabs" role="tablist" aria-label="Axes du Livre Blanc">
-
-        
         </ul>
 
         <div class="charter-table-wrap">
@@ -1353,6 +1324,15 @@
           </div>
           <h3>« Confiance numérique et gouvernance digitale »</h3>
           <p style="margin: 0; color: var(--on-surface-variant);">Synthèse destinée aux responsables de conformité et dirigeants pour organiser les flux de données en maîtrisant l’exposition réglementaire.</p>
+
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xs); margin-bottom: var(--space-xs);">
+            <a href="https://www.veillemag.com/Livre-Blanc-A-telecharger-Confiance-numerique-et-gouvernance-digitale-Par-David-Commarmond_a4883.html" target="_blank" rel="noopener" class="btn btn-primary">
+              Télécharger le Livre Blanc (Veille Mag) <i data-lucide="external-link" width="14" height="14" aria-hidden="true"></i>
+            </a>
+            <a href="Livres/Fiche-lecture-petit-traite-manipulation.pdf" target="_blank" rel="noopener" class="btn btn-secondary">
+              Fiche de lecture (PDF) <i data-lucide="file-text" width="14" height="14" aria-hidden="true"></i>
+            </a>
+          </div>
 
           <div class="chapter-tabs" role="tablist" aria-label="Axes du Livre Blanc">
             <button type="button" class="chapter-btn is-active" id="chap-btn-0" onclick="selectChapter(0)">01 · Flux &amp; Données</button>
@@ -1837,7 +1817,7 @@
       return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     }
 
-  function switchChart(mode) {
+    function switchChart(mode) {
       const btnAdoption = document.getElementById('chart-btn-adoption');
       const btnFreins = document.getElementById('chart-btn-freins');
       if (btnAdoption) btnAdoption.classList.toggle('is-active', mode === 'adoption');
@@ -2049,3 +2029,4 @@
   </script>
 </body>
 </html>
+
