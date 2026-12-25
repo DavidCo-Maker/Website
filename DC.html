@@ -1311,37 +1311,53 @@
       <div class="section-head">
         <div>
           <p class="section-label">04 · Dossier &amp; Publications</p>
-          <h2>Livre Blanc sur la confiance numérique &amp; cas d’application en gestion immobilière</h2>
+          <h2>Livre Blanc sur la confiance numérique &amp; Fiche de lecture</h2>
         </div>
-        <p class="section-intro">Des travaux éditoriaux centrés sur la maîtrise des risques informatiques et l’intégration pragmatique des outils numériques dans les métiers du patrimoine.</p>
+        <p class="section-intro">Des travaux éditoriaux et fiches de synthèse centrés sur la maîtrise des risques informatiques, l'esprit critique et l’intégration des outils numériques.</p>
       </div>
 
       <div class="publications-layout">
-        <article class="whitepaper-card">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
-            <span class="stamp-tag">Livre Blanc · 1 000+ téléchargements</span>
-            <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">GOUVERNANCE &amp; SÉCURITÉ</span>
-          </div>
-          <h3>« Confiance numérique et gouvernance digitale »</h3>
-          <p style="margin: 0; color: var(--on-surface-variant);">Synthèse destinée aux responsables de conformité et dirigeants pour organiser les flux de données en maîtrisant l’exposition réglementaire.</p>
+        <div style="display: grid; gap: var(--space-lg);">
+          <!-- ÉLÉMENT 1 : LIVRE BLANC -->
+          <article class="whitepaper-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+              <span class="stamp-tag">Livre Blanc · 1 000+ téléchargements</span>
+              <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">GOUVERNANCE &amp; SÉCURITÉ</span>
+            </div>
+            <h3>« Confiance numérique et gouvernance digitale »</h3>
+            <p style="margin: 0; color: var(--on-surface-variant);">Synthèse destinée aux responsables de conformité et dirigeants pour organiser les flux de données en maîtrisant l’exposition réglementaire.</p>
 
-          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); margin-top: var(--space-xs); margin-bottom: var(--space-xs);">
-            <a href="https://www.veillemag.com/Livre-Blanc-A-telecharger-Confiance-numerique-et-gouvernance-digitale-Par-David-Commarmond_a4883.html" target="_blank" rel="noopener" class="btn btn-primary">
-              Télécharger le Livre Blanc (Veille Mag) <i data-lucide="external-link" width="14" height="14" aria-hidden="true"></i>
-            </a>
-            <a href="Livres/Fiche-lecture-petit-traite-manipulation.pdf" target="_blank" rel="noopener" class="btn btn-secondary">
-              Fiche de lecture (PDF) <i data-lucide="file-text" width="14" height="14" aria-hidden="true"></i>
-            </a>
-          </div>
+            <div style="margin-top: var(--space-xs); margin-bottom: var(--space-xs);">
+              <a href="https://www.veillemag.com/Livre-Blanc-A-telecharger-Confiance-numerique-et-gouvernance-digitale-Par-David-Commarmond_a4883.html" target="_blank" rel="noopener" class="btn btn-primary">
+                Consulter le Livre Blanc (Veille Mag) <i data-lucide="external-link" width="14" height="14" aria-hidden="true"></i>
+              </a>
+            </div>
 
-          <div class="chapter-tabs" role="tablist" aria-label="Axes du Livre Blanc">
-            <button type="button" class="chapter-btn is-active" id="chap-btn-0" onclick="selectChapter(0)">01 · Flux &amp; Données</button>
-            <button type="button" class="chapter-btn" id="chap-btn-1" onclick="selectChapter(1)">02 · RGPD &amp; AI Act</button>
-            <button type="button" class="chapter-btn" id="chap-btn-2" onclick="selectChapter(2)">03 · Risque Shadow AI</button>
-            <button type="button" class="chapter-btn" id="chap-btn-3" onclick="selectChapter(3)">04 · Veille OSINT</button>
-          </div>
-          <div class="chapter-excerpt" id="chapter-excerpt" aria-live="polite"></div>
-        </article>
+            <div class="chapter-tabs" role="tablist" aria-label="Axes du Livre Blanc">
+              <button type="button" class="chapter-btn is-active" id="chap-btn-0" onclick="selectChapter(0)">01 · Flux &amp; Données</button>
+              <button type="button" class="chapter-btn" id="chap-btn-1" onclick="selectChapter(1)">02 · RGPD &amp; AI Act</button>
+              <button type="button" class="chapter-btn" id="chap-btn-2" onclick="selectChapter(2)">03 · Risque Shadow AI</button>
+              <button type="button" class="chapter-btn" id="chap-btn-3" onclick="selectChapter(3)">04 · Veille OSINT</button>
+            </div>
+            <div class="chapter-excerpt" id="chapter-excerpt" aria-live="polite"></div>
+          </article>
+
+          <!-- ÉLÉMENT 2 : FICHE DE LECTURE -->
+          <article class="whitepaper-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+              <span class="stamp-tag stamp-tag-green">Fiche de Synthèse &amp; Lecture</span>
+              <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">ESPRIT CRITIQUE</span>
+            </div>
+            <h3>Fiche de lecture — Petit traité de manipulation</h3>
+            <p style="margin: 0; color: var(--on-surface-variant);">Analyse méthodique des mécanismes d'engagement, d’influence et d’autodéfense intellectuelle (<i>Petit traité de manipulation à l'usage des honnêtes gens</i> par Joule &amp; Beauvois).</p>
+
+            <div style="margin-top: var(--space-sm);">
+              <a href="Livres/Fiche-lecture-petit-traite-manipulation.pdf" target="_blank" rel="noopener" class="btn btn-secondary">
+                Consulter la fiche de lecture (PDF) <i data-lucide="file-text" width="14" height="14" aria-hidden="true"></i>
+              </a>
+            </div>
+          </article>
+        </div>
 
         <article class="immo-card">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
