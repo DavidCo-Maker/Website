@@ -1808,7 +1808,7 @@
       return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
     }
 
-    function switchChart(mode) {
+  function switchChart(mode) {
       const btnAdoption = document.getElementById('chart-btn-adoption');
       const btnFreins = document.getElementById('chart-btn-freins');
       if (btnAdoption) btnAdoption.classList.toggle('is-active', mode === 'adoption');
@@ -1846,7 +1846,7 @@
             `Actifs sans formation spécifique à l'IA`,
             `Salariés souhaitant un accompagnement`
           ],
-          [90, 76, 61],
+          [90, 76, 45],
           [
             getCssToken('--error'),
             getCssToken('--data-1'),
