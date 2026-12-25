@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="artifact-type" content="narrative">
   <meta name="design-style" content="charter">
-  <title>David Commarmond — Conseil en Intelligence Économique &amp; Gouvernance des Données</title>
+  <title>David Commarmond — Ambassadeur de l’IA &amp; Intelligence Économique</title>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Inter:wght@100..900&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
@@ -96,7 +96,6 @@
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
-    header { position: static !important; }
 
     .page-grid {
       display: grid;
@@ -119,11 +118,20 @@
       outline: 2px solid var(--focus);
       outline-offset: 2px;
     }
+    .title-band :focus-visible {
+      outline: 2px solid var(--on-primary);
+      outline-offset: 2px;
+    }
 
+    /* BARRE DE NAVIGATION PRINCIPALE (STICKY) */
     .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
       background-color: var(--primary);
-      border-bottom: 1px solid var(--navy-border);
-      padding: var(--space-md) 0;
+      border-bottom: 2px solid var(--outline);
+      padding: var(--space-sm) 0;
+      box-shadow: 0 4px 12px rgba(20, 33, 61, 0.25);
     }
     .top-nav-inner {
       display: flex;
@@ -134,16 +142,24 @@
     }
     .brand-mark {
       font-family: var(--font-label);
-      font-size: var(--label-size);
-      font-weight: 600;
-      letter-spacing: 0.08em;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
+      color: var(--on-primary);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .brand-mark span {
       color: var(--navy-brass-text);
     }
     .nav-links {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--space-md) var(--space-lg);
+      align-items: center;
+      gap: var(--space-sm) var(--space-md);
       list-style: none;
       margin: 0;
       padding: 0;
@@ -151,18 +167,31 @@
     .nav-links a {
       font-family: var(--font-label);
       font-size: var(--label-size);
-      font-weight: 500;
-      letter-spacing: 0.06em;
+      font-weight: 600;
+      letter-spacing: 0.05em;
       text-transform: uppercase;
       color: var(--on-primary);
       text-decoration: none;
-      padding-bottom: var(--space-xs);
-      border-bottom: 2px solid transparent;
-      transition: border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      padding: 0.35rem 0.65rem;
+      border-radius: var(--rounded);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
     }
     .nav-links a:hover {
-      border-bottom-color: var(--outline);
+      background-color: var(--navy-panel-bg);
       color: var(--navy-brass-text);
+    }
+    .nav-links a.index-btn {
+      background-color: var(--navy-brass-text);
+      color: var(--primary);
+      font-weight: 700;
+      padding: 0.4rem 0.85rem;
+    }
+    .nav-links a.index-btn:hover {
+      background-color: var(--on-primary);
+      color: var(--primary);
     }
 
     .title-band {
@@ -362,6 +391,7 @@
     .section-block {
       display: grid;
       gap: var(--space-lg);
+      scroll-margin-top: 80px;
     }
     .section-head {
       border-top: var(--brass-rule);
@@ -455,6 +485,9 @@
       text-transform: uppercase;
       color: var(--tertiary);
     }
+    .pillar-card.is-active .pillar-num {
+      color: var(--primary);
+    }
     .pillar-card h3 {
       font-family: var(--font-headline);
       font-weight: 700;
@@ -517,6 +550,18 @@
       background-color: var(--primary);
       color: var(--on-primary);
     }
+    .engagement-detail h3 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: 1.5rem;
+      margin: 0 0 var(--space-sm) 0;
+      color: var(--on-surface);
+    }
+    .engagement-detail p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 62ch;
+      color: var(--on-surface);
+    }
     .engagement-meta-grid {
       background-color: var(--background);
       border: var(--hairline);
@@ -532,10 +577,15 @@
       padding-bottom: var(--space-xs);
       font-size: 0.9rem;
     }
+    .meta-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
     .meta-key {
       font-family: var(--font-label);
       font-size: var(--label-size);
       text-transform: uppercase;
+      letter-spacing: 0.05em;
       color: var(--on-surface-variant);
       font-weight: 600;
     }
@@ -551,7 +601,7 @@
       gap: var(--space-xl);
       align-items: start;
     }
-    .chart-panel, .stepper-panel, .matrix-panel {
+    .chart-panel {
       background-color: var(--surface-container-low);
       border-top: var(--brass-rule);
       box-shadow: var(--leaf-underline);
@@ -567,6 +617,18 @@
       padding-bottom: var(--space-sm);
       border-bottom: var(--hairline);
     }
+    .chart-header h3 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: 1.3rem;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--on-surface);
+    }
+    .chart-caption {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
     .chart-canvas-wrap {
       position: relative;
       min-height: 310px;
@@ -581,6 +643,18 @@
       border-top: var(--hairline);
     }
 
+    .stepper-panel {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      padding: var(--space-lg);
+    }
+    .stepper-panel h3 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: 1.3rem;
+      margin: 0 0 var(--space-md) 0;
+    }
     .phase-tabs {
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -598,6 +672,10 @@
       color: var(--on-surface);
       border-radius: var(--rounded);
       cursor: pointer;
+      text-align: center;
+    }
+    .phase-btn:hover {
+      background-color: var(--surface-container);
     }
     .phase-btn.is-active {
       background-color: var(--primary);
@@ -608,6 +686,17 @@
       border-top: var(--hairline);
       padding-top: var(--space-md);
     }
+    .phase-content h4 {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.125rem;
+      margin: 0 0 var(--space-xs) 0;
+      color: var(--primary);
+    }
+    .phase-content p {
+      margin: 0 0 var(--space-md) 0;
+      font-size: 0.95rem;
+    }
     .week-schedule {
       background-color: var(--surface-container);
       padding: var(--space-md);
@@ -615,6 +704,12 @@
       font-size: 0.9rem;
     }
 
+    .matrix-panel {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      padding: var(--space-lg);
+    }
     .matrix-controls {
       display: flex;
       flex-wrap: wrap;
@@ -642,6 +737,9 @@
       border-radius: var(--rounded);
       cursor: pointer;
     }
+    .role-btn:hover {
+      background-color: var(--surface-container);
+    }
     .role-btn.is-active {
       background-color: var(--primary);
       color: var(--on-primary);
@@ -660,6 +758,7 @@
       font-family: var(--font-label);
       font-size: var(--label-size);
       text-transform: uppercase;
+      letter-spacing: 0.05em;
       color: var(--on-surface-variant);
       margin: 0 0 var(--space-xs) 0;
     }
@@ -698,6 +797,7 @@
       font-size: var(--label-size);
       font-weight: 600;
       text-transform: uppercase;
+      letter-spacing: 0.06em;
       color: var(--tertiary);
       margin: 0 0 var(--space-xs) 0;
     }
@@ -740,6 +840,7 @@
       font-size: var(--label-size);
       font-weight: 600;
       text-transform: uppercase;
+      letter-spacing: 0.06em;
       color: var(--on-surface);
       padding: var(--space-sm) var(--space-md);
       border-bottom: var(--brass-rule-thin);
@@ -748,6 +849,9 @@
       padding: var(--space-md);
       border-bottom: var(--hairline);
       vertical-align: top;
+    }
+    .charter-table tbody tr:last-child td {
+      border-bottom: none;
     }
     .num-col {
       text-align: right;
@@ -762,7 +866,7 @@
       gap: var(--space-xl);
       align-items: start;
     }
-    .whitepaper-card, .immo-card {
+    .whitepaper-card {
       background-color: var(--surface-container-low);
       border-top: var(--brass-rule);
       box-shadow: var(--leaf-underline);
@@ -770,11 +874,12 @@
       display: grid;
       gap: var(--space-md);
     }
-    .whitepaper-card h3, .immo-card h3 {
+    .whitepaper-card h3 {
       font-family: var(--font-headline);
       font-weight: 400;
       font-size: 1.5rem;
       margin: 0;
+      line-height: 1.2;
     }
     .chapter-tabs {
       display: flex;
@@ -805,6 +910,20 @@
       font-size: 0.9375rem;
     }
 
+    .immo-card {
+      background-color: var(--surface-container-low);
+      border-top: var(--brass-rule);
+      box-shadow: var(--leaf-underline);
+      padding: var(--space-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .immo-card h3 {
+      font-family: var(--font-headline);
+      font-weight: 400;
+      font-size: 1.5rem;
+      margin: 0;
+    }
     .immo-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -824,6 +943,7 @@
       font-size: var(--label-size);
       font-weight: 600;
       text-transform: uppercase;
+      letter-spacing: 0.06em;
       margin: 0 0 var(--space-sm) 0;
       color: var(--on-surface-variant);
     }
@@ -874,6 +994,7 @@
       font-size: var(--label-size);
       font-weight: 600;
       text-transform: uppercase;
+      letter-spacing: 0.06em;
       color: var(--primary);
       cursor: pointer;
       min-height: 44px;
@@ -919,6 +1040,7 @@
       font-size: var(--label-size);
       font-weight: 600;
       text-transform: uppercase;
+      letter-spacing: 0.05em;
       color: var(--on-surface);
     }
     .field-input, .field-select, .field-textarea {
@@ -932,9 +1054,17 @@
       padding: var(--space-sm) var(--space-md);
       min-height: 44px;
     }
+    .field-select {
+      padding-right: var(--space-xl);
+    }
     .field-textarea {
       min-height: 110px;
       resize: vertical;
+    }
+    .field-input:focus, .field-select:focus, .field-textarea:focus {
+      border-color: var(--primary);
+      outline: 2px solid var(--focus);
+      outline-offset: 1px;
     }
     .form-feedback {
       padding: var(--space-md);
@@ -983,6 +1113,10 @@
       border-bottom: var(--hairline);
       padding-bottom: var(--space-sm);
     }
+    .contact-channels li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
     .deontology-box {
       background-color: var(--surface-container-low);
       border-left: 3px solid var(--outline);
@@ -1006,6 +1140,17 @@
       gap: var(--space-md);
       font-size: 0.875rem;
     }
+    .footer-note {
+      color: var(--navy-lede-text);
+      margin: 0;
+    }
+    .footer-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--navy-brass-text);
+    }
 
     .reveal-item {
       opacity: 0;
@@ -1018,39 +1163,79 @@
     }
 
     @media (max-width: 960px) {
-      .hero-layout, .engagement-panel, .analytics-layout, .parcours-layout, .publications-layout, .contact-layout {
+      .hero-layout,
+      .engagement-panel,
+      .analytics-layout,
+      .parcours-layout,
+      .publications-layout,
+      .contact-layout {
         grid-template-columns: 1fr;
       }
-      .figures-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .pillars-grid { grid-template-columns: 1fr; }
-      .role-output { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .figures-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .pillars-grid {
+        grid-template-columns: 1fr;
+      }
+      .role-output {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     @media (max-width: 640px) {
-      .page-grid { grid-template-columns: 1fr; padding: var(--space-lg) var(--space-md) var(--space-2xl); gap: var(--space-xl); }
-      .container-inner { padding-left: var(--space-md); padding-right: var(--space-md); }
-      .figures-grid, .network-grid, .immo-grid, .form-row-2, .role-output { grid-template-columns: 1fr; }
-      .phase-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-lg) var(--space-md) var(--space-2xl);
+        gap: var(--space-xl);
+      }
+      .container-inner {
+        padding-left: var(--space-md);
+        padding-right: var(--space-md);
+      }
+      .figures-grid,
+      .network-grid,
+      .immo-grid,
+      .form-row-2,
+      .role-output {
+        grid-template-columns: 1fr;
+      }
+      .phase-tabs {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .title-band {
+        padding: var(--space-xl) 0;
+      }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
-      .reveal-item { opacity: 1; transform: none; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal-item {
+        opacity: 1;
+        transform: none;
+      }
     }
   </style>
 </head>
 <body>
 
+  <!-- BARRE DE NAVIGATION PRINCIPALE GENERAL (STICKY) -->
   <header>
     <nav class="top-nav" aria-label="Navigation principale">
       <div class="container-inner top-nav-inner">
-        <span class="brand-mark">David Commarmond · Intelligence Économique &amp; Data</span>
+        <a href="index.html" class="brand-mark">
+          <i data-lucide="arrow-left" width="16" height="16"></i>
+          <span>Retour à l'Index</span> · David Commarmond
+        </a>
         <ul class="nav-links">
+          <li><a href="index.html" class="index-btn"><i data-lucide="home" width="14" height="14"></i> Index Général</a></li>
           <li><a href="#positionnement">Positionnement</a></li>
           <li><a href="#constat">Méthode &amp; Outils</a></li>
           <li><a href="#parcours">Parcours</a></li>
           <li><a href="#publications">Publications</a></li>
-          <li><a href="#debunker">Debunker.fr</a></li>
           <li><a href="#ecosysteme">Réseau</a></li>
           <li><a href="#contact">Contact</a></li>
         </ul>
@@ -1060,29 +1245,29 @@
     <div class="title-band">
       <div class="container-inner hero-layout">
         <div>
-          <span class="hero-kicker">Démarche en cours : Candidature Ambassadeur IA (Plan Osez l’IA) &amp; Académie de l’IE</span>
-          <h1>David Commarmond — Conseil en Intelligence Économique &amp; Gouvernance des Données</h1>
-          <p class="lede">15 ans d’expérience en gestion de données, cybersécurité et OSINT au service de l’acculturation numérique, de la rigueur de l'information et de la valorisation du patrimoine.</p>
+          <span class="hero-kicker">Membre de l’Académie de l’Intelligence Économique (Académie de l’IE) &amp; Candidat Ambassadeur IA (Plan Osez l’IA)</span>
+          <h1>David Commarmond — Ambassadeur de l’IA &amp; Intelligence Économique</h1>
+          <p class="lede">15 ans d’expertise en gestion de données, cybersécurité et OSINT au service de l’acculturation IA des entreprises et de la valeur patrimoniale.</p>
           <div class="hero-actions">
-            <a href="#positionnement" class="btn btn-on-navy">Découvrir mes domaines d'action</a>
+            <a href="#positionnement" class="btn btn-on-navy">Découvrir mes engagements</a>
             <a href="#contact" class="btn btn-outline-on-navy">Me contacter</a>
           </div>
         </div>
 
         <aside class="hero-brief" aria-label="Synthèse du positionnement">
-          <p class="hero-brief-title">Repères &amp; Parcours</p>
+          <p class="hero-brief-title">Double ancrage · Posture &amp; Mandat</p>
           <ul class="hero-brief-list">
             <li>
-              <span class="hero-brief-label">Démarche bénévole (en cours)</span>
-              <span class="hero-brief-text">Candidature Ambassadeur IA (DGE / Plan « Osez l’IA ») : sensibilisation neutre des TPE, PME et acteurs territoriaux aux usages responsables de l’IA.</span>
+              <span class="hero-brief-label">Intérêt général · Bénévolat</span>
+              <span class="hero-brief-text">Candidature Ambassadeur IA (DGE / Plan « Osez l’IA ») : sensibilisation neutre et non commerciale des TPE, PME et acteurs territoriaux (objectif ≥ 12 actions/an).</span>
             </li>
             <li>
-              <span class="hero-brief-label">Expertise · Conseil &amp; Portage</span>
-              <span class="hero-brief-text">Gouvernance des données, conformité RGPD &amp; AI Act (art. 4), intelligence économique (OSINT) et valorisation patrimoniale immobilière.</span>
+              <span class="hero-brief-label">Expertise · Portage &amp; Mission</span>
+              <span class="hero-brief-text">Gouvernance des données, conformité RGPD &amp; AI Act (article 4), intelligence économique (OSINT) et valorisation patrimoniale immobilière.</span>
             </li>
             <li>
-              <span class="hero-brief-label">Socle académique &amp; associatif</span>
-              <span class="hero-brief-text">Démarche d'adhésion à l'Académie de l'IE · Contributeur associatif (La Fédération des Debunkers) · Licence Pro IE (UPEC) · DU Droit &amp; Expertise de l’Art (Paris-Panthéon-Assas).</span>
+              <span class="hero-brief-label">Adossement académique</span>
+              <span class="hero-brief-text">Membre de l’Académie de l’IE · Licence Pro Intelligence Économique (UPEC) · DU Droit &amp; Expertise de l’Art (Paris-Panthéon-Assas).</span>
             </li>
           </ul>
         </aside>
@@ -1121,31 +1306,31 @@
     <section id="positionnement" class="section-block reveal-item">
       <div class="section-head">
         <div>
-          <p class="section-label">01 · Positionnement &amp; Domaines d'Action</p>
-          <h2>Trois piliers pour relier acculturation numérique, intelligence économique et gouvernance</h2>
+          <p class="section-label">01 · Positionnement &amp; Engagements</p>
+          <h2>Trois piliers pour relier acculturation IA, intelligence économique et gouvernance</h2>
         </div>
-        <p class="section-intro">Sélectionnez un pilier ci-dessous pour découvrir le cadre d'action envisagé (sensibilisation bénévole ou accompagnement sur mesure en conseil / portage).</p>
+        <p class="section-intro">Sélectionnez un pilier ci-dessous et basculez entre l’action bénévole d’Ambassadeur IA et l’accompagnement opérationnel en portage salarial ou mission.</p>
       </div>
 
       <div class="pillars-grid" role="tablist" aria-label="Piliers d’engagement">
         <button type="button" class="pillar-card is-active" id="pillar-btn-0" onclick="selectPillar(0)">
           <span class="pillar-num">Pilier 01 · Pédagogie</span>
           <h3>Acculturation &amp; Pédagogie IA</h3>
-          <p>Sensibiliser les TPE/PME et les acteurs du secteur aux cas d’usage concrets de l’IA générative : gains de productivité et levée des freins d'usage.</p>
+          <p>Sensibiliser les TPE/PME et les acteurs de l’immobilier aux cas d’usage concrets de l’IA générative : gains de productivité mesurables et levée des freins culturels.</p>
           <span class="pillar-cta-hint">Consulter le cadre d’action <i data-lucide="arrow-right" width="14" height="14" aria-hidden="true"></i></span>
         </button>
 
         <button type="button" class="pillar-card" id="pillar-btn-1" onclick="selectPillar(1)">
           <span class="pillar-num">Pilier 02 · Stratégie</span>
           <h3>Intelligence Économique &amp; OSINT</h3>
-          <p>Analyse stratégique, veille qualifiée, cartographie d’écosystèmes et recherche d'information pour éclairer les décisions de direction.</p>
+          <p>Analyse stratégique, veille qualifiée, cartographie d’écosystèmes et contribution aux travaux de l’Académie de l’IE pour éclairer les décisions de direction.</p>
           <span class="pillar-cta-hint">Consulter le cadre d’action <i data-lucide="arrow-right" width="14" height="14" aria-hidden="true"></i></span>
         </button>
 
         <button type="button" class="pillar-card" id="pillar-btn-2" onclick="selectPillar(2)">
           <span class="pillar-num">Pilier 03 · Confiance</span>
           <h3>Données &amp; Confiance Numérique</h3>
-          <p>Gouvernance des données, conformité (RGPD / AI Act), prévention des usages informels (Shadow AI) et rédaction de contenus de fond.</p>
+          <p>Gouvernance des données, conformité (RGPD / AI Act), prévention du Shadow AI, rédaction de contenus de fond et fiabilisation des flux d’information.</p>
           <span class="pillar-cta-hint">Consulter le cadre d’action <i data-lucide="arrow-right" width="14" height="14" aria-hidden="true"></i></span>
         </button>
       </div>
@@ -1153,8 +1338,8 @@
       <div class="engagement-panel" aria-live="polite">
         <div class="engagement-detail">
           <div class="mode-switch" role="group" aria-label="Cadre d’intervention">
-            <button type="button" class="mode-btn is-active" id="mode-btn-benevole" onclick="setEngagementMode('benevole')">Sensibilisation (Bénévole)</button>
-            <button type="button" class="mode-btn" id="mode-btn-conseil" onclick="setEngagementMode('conseil')">Conseil &amp; Portage (Mission)</button>
+            <button type="button" class="mode-btn is-active" id="mode-btn-benevole" onclick="setEngagementMode('benevole')">Volet Ambassadeur IA (Bénévole)</button>
+            <button type="button" class="mode-btn" id="mode-btn-conseil" onclick="setEngagementMode('conseil')">Volet Accompagnement &amp; Portage (Mission)</button>
           </div>
           <h3 id="engagement-title">Acculturation &amp; Pédagogie IA — Action d’intérêt général</h3>
           <p id="engagement-desc"></p>
@@ -1167,14 +1352,14 @@
       </div>
     </section>
 
-    <!-- SECTION 2: CONSTAT CHIFFRÉ & MÉTHODE -->
+    <!-- SECTION 2: CONSTAT CHIFFRÉ, MÉTHODE EN 5 PHASES & OUTILS -->
     <section id="constat" class="section-block reveal-item">
       <div class="section-head">
         <div>
           <p class="section-label">02 · Diagnostic de marché &amp; Méthode</p>
-          <h2>Réduire l’écart entre dirigeants convaincus et équipes non encore formées</h2>
+          <h2>Réduire l’écart entre dirigeants convaincus et équipes encore non formées</h2>
         </div>
-        <p class="section-intro">Alors que les entreprises adoptant l’IA pèsent 50 % du chiffre d’affaires français (INSEE 2025), 76 % des actifs n’ont reçu aucune formation et l’article 4 de l’AI Act encourage l'obligation de compétence IA.</p>
+        <p class="section-intro">Alors que les entreprises adoptant l’IA pèsent déjà 50 % du chiffre d’affaires français (INSEE 2025), 76 % des actifs n’ont reçu aucune formation et l’article 4 de l’AI Act impose la maîtrise de l’IA depuis février 2025.</p>
       </div>
 
       <div class="analytics-layout">
@@ -1192,11 +1377,11 @@
           <div class="chart-canvas-wrap">
             <canvas id="adoptionChart"></canvas>
           </div>
-          <p class="source-note" id="chart-source">Sources : INSEE (2025) · Bpifrance Le Lab (1 209 dirigeants) · Plan national Osez l’IA.</p>
+          <p class="source-note" id="chart-source">Sources : INSEE (2025) · Enquête Bpifrance Le Lab (1 209 dirigeants) · Plan national Osez l’IA (cibles 2030).</p>
         </div>
 
         <div class="stepper-panel">
-          <h3>Méthode d’acculturation en 5 phases</h3>
+          <h3>Méthode d’acculturation en 5 phases &amp; déploiement type</h3>
           <div class="phase-tabs" role="tablist" aria-label="Phases de la méthode">
             <button type="button" class="phase-btn is-active" id="phase-btn-0" onclick="selectPhase(0)">01 · Audit</button>
             <button type="button" class="phase-btn" id="phase-btn-1" onclick="selectPhase(1)">02 · Culture</button>
@@ -1212,7 +1397,7 @@
         <div class="matrix-controls">
           <div>
             <p class="section-label">Référentiel opérationnel</p>
-            <h3 style="font-family: var(--font-headline); font-weight: 400; font-size: 1.35rem; margin: 0;">Outils prioritaires et opportunités par profil métier</h3>
+            <h3 style="font-family: var(--font-headline); font-weight: 400; font-size: 1.35rem; margin: 0;">Outils prioritaires et gains estimés par profil métier</h3>
           </div>
           <div class="role-buttons" role="group" aria-label="Choix du profil métier">
             <button type="button" class="role-btn is-active" id="role-btn-immo" onclick="selectRole('immo')">Immobilier &amp; Syndic</button>
@@ -1231,10 +1416,10 @@
     <section id="parcours" class="section-block reveal-item">
       <div class="section-head">
         <div>
-          <p class="section-label">03 · Parcours &amp; Repères</p>
+          <p class="section-label">03 · Parcours &amp; Rational</p>
           <h2>Un profil hybride : intelligence économique, cybersécurité, droit et gestion d’actifs</h2>
         </div>
-        <p class="section-intro">La valeur de l'accompagnement repose sur la capacité à traduire des enjeux techniques et réglementaires complexes en choix opérationnels simples.</p>
+        <p class="section-intro">La crédibilité d’un Ambassadeur IA repose sur la capacité à traduire des enjeux techniques et réglementaires complexes en décisions simples pour les dirigeants.</p>
       </div>
 
       <div class="parcours-layout">
@@ -1244,9 +1429,9 @@
             <h3>Chef de Rubrique – Cybersécurité, OSINT &amp; Intelligence Numérique</h3>
             <p class="timeline-org">Veille Magazine · Paris</p>
             <ul>
-              <li>Rédaction de <strong>100+ articles par an</strong> sur la gouvernance des données, le cadre réglementaire (RGPD, AI Act) et la transformation numérique.</li>
-              <li>Génération de <strong>34 000 visiteurs uniques et 120 800 pages vues par an</strong> (12 à 19 % du trafic du média).</li>
-              <li>Analyse constante des évolutions technologiques et des pratiques d'information stratégique.</li>
+              <li>Rédaction de <strong>100+ articles par an</strong> sur la gouvernance des données, le cadre réglementaire (RGPD, AI Act) et la transformation numérique des organisations.</li>
+              <li>Génération de <strong>34 000 visiteurs uniques et 120 800 pages vues par an</strong>, soit 12 à 19 % du trafic total du média.</li>
+              <li>Fiabilisation des flux de données éditoriales : cadrage des processus, harmonisation documentaire et amélioration mesurable de la visibilité.</li>
             </ul>
           </li>
 
@@ -1255,8 +1440,8 @@
             <h3>Gérant de SCI — Gestion immobilière &amp; valorisation patrimoniale</h3>
             <p class="timeline-org">Pilotage d’actifs immobiliers &amp; relation locataires</p>
             <ul>
-              <li>Structuration de la donnée au service de la gestion : suivi de la performance, maîtrise des charges et qualité de service.</li>
-              <li>Application concrète du suivi documentaire, du contrôle réglementaire et de la gestion patrimoniale.</li>
+              <li>Mise en place de la donnée au service des décisions : suivi de la performance du patrimoine, maîtrise des charges et qualité de service aux locataires.</li>
+              <li>Application concrète de l’automatisation documentaire, du contrôle réglementaire et de la structuration des dossiers patrimoniaux.</li>
             </ul>
           </li>
 
@@ -1265,7 +1450,7 @@
             <h3>Licence Pro Communication &amp; Intelligence Économique · DU Droit &amp; Expertise de l’Art</h3>
             <p class="timeline-org">UPEC (Université Paris-Est Créteil) &amp; Université Paris-Panthéon-Assas</p>
             <ul>
-              <li>Double culture associant méthode de veille stratégique, OSINT et recherche d’information à la rigueur juridique.</li>
+              <li>Double culture associant méthodologie de veille stratégique, OSINT et recherche d’information qualifiée à la rigueur juridique et patrimoniale.</li>
             </ul>
           </li>
         </ul>
@@ -1275,29 +1460,29 @@
             <thead>
               <tr>
                 <th>Domaine de compétence</th>
-                <th>Repère &amp; Ancrage</th>
+                <th>Preuve d’exécution</th>
                 <th class="num-col">Indicateur</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>Intelligence Économique &amp; OSINT</strong><br><span style="color: var(--on-surface-variant); font-size: 0.875rem;">Veille stratégique, cartographie</span></td>
-                <td>Démarche d'adhésion Académie de l'IE · Chef de rubrique Veille Magazine</td>
+                <td><strong>Intelligence Économique &amp; OSINT</strong><br><span style="color: var(--on-surface-variant); font-size: 0.875rem;">Veille stratégique, cartographie d’acteurs</span></td>
+                <td>Membre de l’Académie de l’IE · Chef de rubrique Veille Magazine</td>
                 <td class="num-col">15 ans</td>
               </tr>
               <tr>
                 <td><strong>Gouvernance &amp; Confiance Numérique</strong><br><span style="color: var(--on-surface-variant); font-size: 0.875rem;">RGPD, AI Act (art. 4), anti-Shadow AI</span></td>
-                <td>Auteur du livre blanc « Confiance numérique et gouvernance digitale »</td>
+                <td>Livre blanc « Confiance numérique et gouvernance digitale »</td>
                 <td class="num-col">1 000+ DL</td>
               </tr>
               <tr>
-                <td><strong>Vulgarisation &amp; Pédagogie</strong><br><span style="color: var(--on-surface-variant); font-size: 0.875rem;">Traduction technique-métier</span></td>
+                <td><strong>Vulgarisation &amp; Pédagogie</strong><br><span style="color: var(--on-surface-variant); font-size: 0.875rem;">Traduction technique-métier, ateliers</span></td>
                 <td>Articles spécialisés &amp; retours d’audience qualifiée</td>
                 <td class="num-col">120 800 pv/an</td>
               </tr>
               <tr>
-                <td><strong>Gestion Immobilière &amp; Patrimoine</strong><br><span style="color: var(--on-surface-variant); font-size: 0.875rem;">Pilotage de SCI, qualité de service</span></td>
-                <td>Structuration des données locatives et patrimoniales</td>
+                <td><strong>Gestion Immobilière &amp; Patrimoine</strong><br><span style="color: var(--on-surface-variant); font-size: 0.875rem;">Pilotage de SCI, qualité de service locataires</span></td>
+                <td>Structuration des données locatives et de valorisation</td>
                 <td class="num-col">Opérationnel</td>
               </tr>
             </tbody>
@@ -1306,142 +1491,59 @@
       </div>
     </section>
 
-    <!-- SECTION 4: PUBLICATIONS -->
+    <!-- SECTION 4: DOSSIER & PUBLICATIONS -->
     <section id="publications" class="section-block reveal-item">
       <div class="section-head">
         <div>
           <p class="section-label">04 · Dossier &amp; Publications</p>
-          <h2>Livre Blanc sur la confiance numérique &amp; Fiche de lecture</h2>
+          <h2>Livre Blanc sur la confiance numérique &amp; cas d’application en gestion immobilière</h2>
         </div>
-        <p class="section-intro">Des travaux éditoriaux et fiches de synthèse centrés sur la maîtrise des risques informatiques, l'esprit critique et l’intégration des outils numériques.</p>
-      </div>
-
-      <div class="publications-layout">
-        <div style="display: grid; gap: var(--space-lg);">
-          <!-- ÉLÉMENT 1 : LIVRE BLANC -->
-          <article class="whitepaper-card">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
-              <span class="stamp-tag">Livre Blanc · 1 000+ téléchargements</span>
-              <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">GOUVERNANCE &amp; SÉCURITÉ</span>
-            </div>
-            <h3>« Confiance numérique et gouvernance digitale »</h3>
-            <p style="margin: 0; color: var(--on-surface-variant);">Synthèse destinée aux responsables de conformité et dirigeants pour organiser les flux de données en maîtrisant l’exposition réglementaire.</p>
-
-            <div style="margin-top: var(--space-xs); margin-bottom: var(--space-xs);">
-              <a href="https://www.veillemag.com/Livre-Blanc-A-telecharger-Confiance-numerique-et-gouvernance-digitale-Par-David-Commarmond_a4883.html" target="_blank" rel="noopener" class="btn btn-primary">
-                Consulter le Livre Blanc (Veille Mag) <i data-lucide="external-link" width="14" height="14" aria-hidden="true"></i>
-              </a>
-            </div>
-
-            <div class="chapter-tabs" role="tablist" aria-label="Axes du Livre Blanc">
-              <button type="button" class="chapter-btn is-active" id="chap-btn-0" onclick="selectChapter(0)">01 · Flux &amp; Données</button>
-              <button type="button" class="chapter-btn" id="chap-btn-1" onclick="selectChapter(1)">02 · RGPD &amp; AI Act</button>
-              <button type="button" class="chapter-btn" id="chap-btn-2" onclick="selectChapter(2)">03 · Risque Shadow AI</button>
-              <button type="button" class="chapter-btn" id="chap-btn-3" onclick="selectChapter(3)">04 · Veille OSINT</button>
-            </div>
-            <div class="chapter-excerpt" id="chapter-excerpt" aria-live="polite"></div>
-          </article>
-
-          <!-- ÉLÉMENT 2 : FICHE DE LECTURE -->
- <article class="whitepaper-card" style="display: flex; flex-direction: column; gap: var(--space-sm);">
-            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
-              <span class="stamp-tag stamp-tag-green">Fiche de Synthèse &amp; Lecture</span>
-              <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">ESPRIT CRITIQUE</span>
-            </div>
-            <h3 style="margin: 0;">Fiche de lecture — Petit traité de manipulation</h3>
-            <p style="margin: 0; color: var(--on-surface-variant); line-height: 1.5;">Analyse méthodique des mécanismes d'engagement, d’influence et d’autodéfense intellectuelle (<i>Petit traité de manipulation à l'usage des honnêtes gens</i> par Joule &amp; Beauvois).</p>
-
-            <div style="margin-top: auto; padding-top: var(--space-xs);">
-              <a href="Livres/Fiche-lecture-petit-traite-manipulation.pdf" target="_blank" rel="noopener" class="btn btn-secondary">
-                Consulter la fiche de lecture (PDF) <i data-lucide="file-text" width="14" height="14" aria-hidden="true"></i>
-              </a>
-            </div>
-          </article>
-        </div>
-
-        <article class="immo-card">
-          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
-            <span class="stamp-tag stamp-tag-green">Zoom Cas Métier · Terrain</span>
-            <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">IMMOBILIER &amp; SYNDIC</span>
-          </div>
-          <h3>Modernisation numérique de la gestion immobilière</h3>
-          <p style="margin: 0; color: var(--on-surface-variant);">Comment la structuration des données et l'encadrement des outils numériques améliorent la qualité de service et la conformité.</p>
-
-          <div class="immo-grid">
-            <div class="immo-col">
-              <h4>Pratiques traditionnelles</h4>
-              <ul>
-                <li>Information dispersée entre baux PDF, courriels et comptes rendus d’assemblées générales.</li>
-                <li>Temps élevé consacré à la rédaction manuelle de relances et réponses locataires.</li>
-                <li>Usage informel d’outils web sans cadrage précis des données personnelles.</li>
-              </ul>
-            </div>
-            <div class="immo-col immo-col-after">
-              <h4>Avec gouvernance adaptée</h4>
-              <ul>
-                <li>Base documentaire organisée permettant une consultation rapide des contrats et diagnostics.</li>
-                <li>Assistants encadrés pour préparer les synthèses et accélérer le suivi documentaire.</li>
-                <li>Cadre conforme aux exigences de protection des données et de traçabilité.</li>
-              </ul>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- SECTION 04b: ENGAGEMENT DEBUNKER.FR -->
-    <section id="debunker" class="section-block reveal-item">
-      <div class="section-head">
-        <div>
-          <p class="section-label">04b · Engagement Associatif &amp; Esprit Critique</p>
-          <h2>La Fédération des Debunkers — debunker.fr</h2>
-        </div>
-        <p class="section-intro">Contribution aux réflexions sur la lutte contre la manipulation de l'information, l'autodéfense intellectuelle et la déontologie de la preuve.</p>
+        <p class="section-intro">Des travaux éditoriaux centrés sur la souveraineté de l’information, la maîtrise des risques et l’intégration pragmatique des outils d’IA dans les métiers du patrimoine.</p>
       </div>
 
       <div class="publications-layout">
         <article class="whitepaper-card">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
-            <span class="stamp-tag stamp-tag-green">Projet Associatif &amp; OSINT</span>
-            <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">LUTTE CONTRE LA DÉSINFORMATION</span>
+            <span class="stamp-tag">Livre Blanc · 1 000+ téléchargements</span>
+            <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">GOUVERNANCE &amp; SÉCURITÉ</span>
           </div>
-          <h3>Rigueur de l'information et autodéfense intellectuelle</h3>
-          <p style="margin: 0; color: var(--on-surface-variant);">
-            Aux côtés des acteurs engagés au sein de <strong>La Fédération des Debunkers</strong> (présidée par Emmanuel Itié), je participe à la valorisation des méthodes d'enquête en sources ouvertes (OSINT) et au décryptage des circuits d'information.
-          </p>
+          <h3>« Confiance numérique et gouvernance digitale »</h3>
+          <p style="margin: 0; color: var(--on-surface-variant);">Synthèse opérationnelle destinée aux dirigeants et responsables de conformité pour transformer les flux de données en actifs fiables tout en maîtrisant l’exposition réglementaire.</p>
 
-          <div class="chapter-excerpt" style="border-left-color: var(--secondary);">
-             <strong>Principes &amp; Démarche :</strong>
-             <ul style="margin: var(--space-xs) 0 0 0; padding-left: var(--space-md); color: var(--on-surface);">
-               <li><strong>Rigueur et déontologie :</strong> Application d'une charte éthique stricte et vérification méthodique des sources.</li>
-               <li><strong>Analyse de fond :</strong> Comprendre les mécanismes de diffusion au-delà de la réponse réactive.</li>
-               <li><strong>Sensibilisation :</strong> Promouvoir la zététique et la culture de la preuve auprès du grand public.</li>
-             </ul>
+          <div class="chapter-tabs" role="tablist" aria-label="Axes du Livre Blanc">
+            <button type="button" class="chapter-btn is-active" id="chap-btn-0" onclick="selectChapter(0)">01 · Flux &amp; Données</button>
+            <button type="button" class="chapter-btn" id="chap-btn-1" onclick="selectChapter(1)">02 · RGPD &amp; AI Act</button>
+            <button type="button" class="chapter-btn" id="chap-btn-2" onclick="selectChapter(2)">03 · Risque Shadow AI</button>
+            <button type="button" class="chapter-btn" id="chap-btn-3" onclick="selectChapter(3)">04 · Veille OSINT</button>
           </div>
-
-          <div style="margin-top: var(--space-sm);">
-            <a href="https://www.debunker.fr/" target="_blank" rel="noopener" class="btn btn-secondary">
-              Visiter debunker.fr <i data-lucide="external-link" width="14" height="14" aria-hidden="true"></i>
-            </a>
-          </div>
+          <div class="chapter-excerpt" id="chapter-excerpt" aria-live="polite"></div>
         </article>
 
         <article class="immo-card">
           <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
-            <span class="stamp-tag">Synergies Méthodologiques</span>
-            <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">OSINT &amp; VEILLE</span>
+            <span class="stamp-tag stamp-tag-green">Zoom Cas Métier · Terrain</span>
+            <span style="font-family: var(--font-label); font-size: var(--label-size); color: var(--on-surface-variant);">IMMOBILIER, SCI &amp; SYNDIC</span>
           </div>
-          <h3>Passerelles entre fact-checking et intelligence économique</h3>
-          <p style="margin: 0; color: var(--on-surface-variant);">
-            La rigueur d'enquête développée face à la désinformation nourrit directement la méthodologie d'audit et de qualification des données.
-          </p>
-          <div class="immo-grid" style="grid-template-columns: 1fr;">
+          <h3>Transition numérique de la gestion immobilière et du syndic</h3>
+          <p style="margin: 0; color: var(--on-surface-variant);">Comment l’acculturation IA et la gouvernance des données améliorent simultanément la qualité de service aux locataires, la conformité et la valorisation du patrimoine.</p>
+
+          <div class="immo-grid">
             <div class="immo-col">
-              <h4>Axe d'apport</h4>
+              <h4>Gestion traditionnelle</h4>
               <ul>
-                <li><strong>Qualification des sources :</strong> Traçabilité exigeante des données en sources ouvertes.</li>
-                <li><strong>Analyse des biais :</strong> Vigilance accrue face aux hallucinations des modèles d'IA et aux tentatives de manipulation.</li>
-                <li><strong>Pédagogie de la preuve :</strong> Structuration d'analyses lisibles pour les décisionnaires.</li>
+                <li>Information dispersée entre baux PDF, courriels et comptes rendus d’assemblées générales.</li>
+                <li>Temps élevé consacré à la rédaction manuelle de relances, synthèses et réponses locataires.</li>
+                <li>Usage informel d’outils gratuits sans cadrage des données personnelles (Shadow AI).</li>
+                <li>Décisions d’entretien et d’arbitrage patrimonial prises sans tableau de bord unifié.</li>
+              </ul>
+            </div>
+            <div class="immo-col immo-col-after">
+              <h4>Avec gouvernance Data &amp; IA</h4>
+              <ul>
+                <li>Base documentaire structurée permettant l’analyse rapide des baux, diagnostics et contrats.</li>
+                <li>Assistants encadrés pour synthétiser les procès-verbaux d’AG et accélérer le suivi locataire.</li>
+                <li>Charte interne conforme RGPD et AI Act : données locataires protégées, zéro fuite vers des modèles publics.</li>
+                <li>Indicateurs patrimoniaux fiabilisés pour piloter la rentabilité et la valeur verte des actifs.</li>
               </ul>
             </div>
           </div>
@@ -1449,50 +1551,52 @@
       </div>
     </section>
 
-    <!-- SECTION 5: RÉSEAU & ÉCOSYSTÈME -->
+    <!-- SECTION 5: ACADÉMIE DE L'IE & ÉCOSYSTÈME -->
     <section id="ecosysteme" class="section-block reveal-item">
       <div class="section-head">
         <div>
-          <p class="section-label">05 · Ancrages &amp; Réseau</p>
-          <h2>Réseaux d'échange autour de la confiance numérique et de l'information</h2>
+          <p class="section-label">05 · Académie de l’IE &amp; Réseau</p>
+          <h2>Un ancrage institutionnel au cœur des réseaux français de confiance numérique</h2>
         </div>
-        <p class="section-intro">Une démarche qui s’inscrit dans un réseau d'acteurs de l'intelligence économique, de la cybersécurité et de la sensibilisation aux technologies.</p>
+        <p class="section-intro">L’action d’Ambassadeur IA s’inscrit dans un écosystème coordonné reliant intelligence économique, souveraineté numérique, cybersécurité et orientation vers les dispositifs publics.</p>
       </div>
 
       <div class="network-grid">
         <div class="network-card">
-          <span class="stamp-tag">Démarche d'adossement</span>
+          <span class="stamp-tag">Adossement stratégique</span>
           <h3>Académie de l’Intelligence Économique</h3>
-          <p>Suivi des réflexions méthodologiques sur la maîtrise de l’information stratégique, la souveraineté décisionnelle et les nouveaux usages de l’IA.</p>
+          <p>Contribution méthodologique autour de la maîtrise de l’information stratégique, de la souveraineté décisionnelle et de la transformation des savoir-faire d’IE à l’ère de l’IA générative.</p>
         </div>
 
         <div class="network-card">
-          <span class="stamp-tag">Candidature en cours</span>
+          <span class="stamp-tag">Dispositif public · DGE</span>
           <h3>Réseau Ambassadeurs IA · Plan « Osez l’IA »</h3>
-          <p>Volonté de relais bénévole : orientation des acteurs économiques vers les ressources publiques (France Num, Bpifrance) pour réussir l'acculturation IA.</p>
+          <p>Relais territorial et sectoriel bénévole : orientation des dirigeants vers les ressources de l’État (France Num, Accélérez avec l’IA, Impulsion IA 2027, Bpifrance, EDIH) et remontée des besoins du terrain auprès des DREETS.</p>
         </div>
 
         <div class="network-card">
           <span class="stamp-tag">Confiance &amp; Sécurité</span>
-          <h3>Écosystème CyberCercle &amp; Confiance Numérique</h3>
-          <p>Suivi des initiatives relatives à la sécurité numérique, au dialogue public-privé et à la résilience des organisations.</p>
+          <h3>Écosystème CyberCercle &amp; Campus Cyber</h3>
+          <p>Synergie avec les travaux sur la confiance et la sécurité numériques : dialogue entre acteurs économiques, collectivités et décideurs publics autour de la résilience et de la gouvernance des usages.</p>
         </div>
 
         <div class="network-card">
-          <span class="stamp-tag">Information &amp; Veille</span>
-          <h3>GF2I &amp; Filière Information</h3>
-          <p>Veille active sur l’économie du document, la structuration des données (GF2I) et le développement de l'IA responsable.</p>
+          <span class="stamp-tag">Information &amp; Filière</span>
+          <h3>GF2I &amp; Alliance pour la Confiance Numérique</h3>
+          <p>Veille active sur l’économie de l’information numérique, l’Open Data (GF2I) et les référentiels européens d’IA de confiance et de protection des données portés par la filière.</p>
         </div>
       </div>
 
       <details class="sources-drawer">
-        <summary>Références documentaires et sources d'inspiration</summary>
+        <summary>Références documentaires et sources mobilisées dans ce dossier</summary>
         <ul class="sources-list">
-          <li>Direction générale des entreprises (DGE) — Orientations et ressources du plan national « Osez l’IA » et portail France Num.</li>
-          <li>INSEE (2025) — Données sur l’utilisation de l’intelligence artificielle dans les entreprises françaises.</li>
-          <li>Bpifrance Le Lab — Enquête auprès des dirigeants de PME et ETI françaises sur les enjeux du numérique.</li>
-          <li>Règlement européen sur l’intelligence artificielle (AI Act) — Article 4 relatif à la maîtrise des compétences IA.</li>
-          <li>Publications &amp; articles de David Commarmond — Veille Magazine (2011–Présent), Livre blanc « Confiance numérique et gouvernance digitale ».</li>
+          <li>Direction générale des entreprises (DGE) — Charte des Ambassadeurs IA, version 2026, Plan national « Osez l’IA » et portail France Num.</li>
+          <li>INSEE (2025) — Statistiques sur l’utilisation de l’intelligence artificielle dans les entreprises françaises selon la taille et le secteur.</li>
+          <li>Bpifrance Le Lab — Enquête auprès de 1 209 dirigeants de PME et ETI françaises sur l’adoption de l’IA.</li>
+          <li>Ipsos pour Jedha (2025) — Enquête sur la formation à l’IA des actifs français ; Odoxa pour Saegus/BFM Business (2026) — Perception du remplacement par l’IA.</li>
+          <li>Règlement européen sur l’intelligence artificielle (AI Act) — Article 4 relatif à l’obligation de maîtrise de l’IA (en vigueur depuis le 2 février 2025).</li>
+          <li>Intelligence Academy (2026) — Méthode d’acculturation en 5 phases, programme type sur 4 semaines et référentiel d’outils par métier.</li>
+          <li>Parcours et travaux de David Commarmond — Veille Magazine (2011–Présent), Livre blanc « Confiance numérique et gouvernance digitale », Académie de l’IE, UPEC &amp; Paris-Panthéon-Assas.</li>
         </ul>
       </details>
     </section>
@@ -1502,9 +1606,9 @@
       <div class="section-head">
         <div>
           <p class="section-label">06 · Prise de contact</p>
-          <h2>Échanger autour d’un projet ou d’une sensibilisation numérique</h2>
+          <h2>Échanger autour d’une sensibilisation IA ou d’un accompagnement gouvernance</h2>
         </div>
-        <p class="section-intro">Précisez la nature de votre demande pour orienter l'échange (sensibilisation, conseil ou projet de veille).</p>
+        <p class="section-intro">Précisez le cadre de votre sollicitation : intervention bénévole d’intérêt général (Charte Ambassadeurs IA) ou mission d’accompagnement dédiée.</p>
       </div>
 
       <div class="contact-layout">
@@ -1517,39 +1621,39 @@
               </div>
               <div class="field-group">
                 <label class="field-label" for="contact-org">Entreprise / Organisation</label>
-                <input class="field-input" type="text" id="contact-org" name="organization" placeholder="Ex. Cabinet / PME / Association" required>
+                <input class="field-input" type="text" id="contact-org" name="organization" placeholder="Ex. Cabinet / PME / Fédération" required>
               </div>
             </div>
 
             <div class="field-group">
-              <label class="field-label" for="contact-type">Objet de la demande</label>
+              <label class="field-label" for="contact-type">Cadre de la demande</label>
               <select class="field-select" id="contact-type" name="requestType">
-                <option value="Échange ou sensibilisation bénévole aux usages du numérique">Échange ou sensibilisation bénévole aux usages du numérique</option>
-                <option value="Accompagnement acculturation & cas d'usage métiers">Accompagnement acculturation &amp; cas d’usage métiers (Conseil / Portage)</option>
-                <option value="Audit gouvernance des données, OSINT ou conformité">Audit gouvernance des données, OSINT ou conformité</option>
-                <option value="Modernisation numérique gestion immobilière & syndic">Modernisation numérique gestion immobilière &amp; syndic</option>
+                <option value="Sensibilisation bénévole (Cadre Ambassadeur IA — Osez l'IA)">Sensibilisation bénévole (Cadre Ambassadeur IA — Plan Osez l’IA)</option>
+                <option value="Atelier d'acculturation IA & cas d'usage métiers (Accompagnement / Portage)">Atelier d’acculturation IA &amp; cas d’usage métiers (Accompagnement / Portage)</option>
+                <option value="Audit gouvernance des données, OSINT ou conformité AI Act / RGPD">Audit gouvernance des données, OSINT ou conformité AI Act / RGPD</option>
+                <option value="Transition numérique gestion immobilière & syndic">Transition numérique gestion immobilière &amp; syndic</option>
               </select>
             </div>
 
             <div class="field-group">
-              <label class="field-label" for="contact-message">Votre message</label>
-              <textarea class="field-textarea" id="contact-message" name="message" placeholder="Précisez votre contexte et vos questions…" required></textarea>
+              <label class="field-label" for="contact-message">Votre besoin ou contexte</label>
+              <textarea class="field-textarea" id="contact-message" name="message" placeholder="Précisez votre secteur, la taille de votre équipe et vos priorités (acculturation, veille, conformité, immobilier)…" required></textarea>
             </div>
 
             <div id="form-feedback" class="form-feedback" role="status" aria-live="polite"></div>
 
             <div>
-              <button type="submit" class="btn btn-primary">Préparer l'envoi</button>
+              <button type="submit" class="btn btn-primary">Préparer la prise de contact</button>
             </div>
           </form>
         </div>
 
         <aside class="contact-aside">
-          <h3>Coordonnées</h3>
+          <h3>Coordonnées &amp; déontologie</h3>
           <ul class="contact-channels">
             <li>
               <i data-lucide="mail" width="18" height="18" aria-hidden="true"></i>
-              <span><strong>Email :</strong> commarmond.david@gmail.com</span>
+              <span><strong>Email dédié Ambassadeur IA :</strong> commarmond.david@gmail.com</span>
             </li>
             <li>
               <i data-lucide="linkedin" width="18" height="18" aria-hidden="true"></i>
@@ -1557,11 +1661,11 @@
             </li>
             <li>
               <i data-lucide="book-open" width="18" height="18" aria-hidden="true"></i>
-              <span><strong>Rédaction &amp; Veille :</strong> Veille Magazine</span>
+              <span><strong>Rédaction &amp; OSINT :</strong> Veille Magazine · Académie de l’IE</span>
             </li>
           </ul>
           <div class="deontology-box">
-            <strong>Note d'information :</strong> Les actions de sensibilisation bénévole s'effectuent dans un cadre neutre et non commercial. Les accompagnements spécifiques et audits s'inscrivent dans un cadre professionnel distinct.
+            <strong>Mention d’engagement :</strong> Sensibilisation IA bénévole et non commerciale dans le cadre du réseau national Ambassadeurs IA (Plan « Osez l’IA » — Charte 2026) · Accompagnements métiers, audits de gouvernance et interventions en portage salarial sur périmètre distinct.
           </div>
         </aside>
       </div>
@@ -1571,8 +1675,8 @@
 
   <footer class="site-footer">
     <div class="container-inner footer-inner">
-      <p class="footer-note">David Commarmond — Conseil en Intelligence Économique &amp; Gouvernance des Données</p>
-      <span class="footer-tag">Veille Magazine · 2026</span>
+      <p class="footer-note">David Commarmond — Ambassadeur de l’IA &amp; Intelligence Économique · Gouvernance des Données, Cybersécurité &amp; OSINT</p>
+      <span class="footer-tag">Académie de l’IE · Plan Osez l’IA · 2026</span>
     </div>
   </footer>
 
@@ -1581,64 +1685,75 @@
       {
         id: 'acculturation',
         benevole: {
-          title: `Acculturation & Pédagogie IA — Sensibilisation neutre`,
-          desc: `Animation d'échanges d'information pour les TPE/PME : présenter les cas d’usage concrets de l’IA générative et orienter vers les dispositifs d'accompagnement publics (France Num, Bpifrance).`,
-          tag: `Sensibilisation neutre & bénévole`,
+          title: `Acculturation & Pédagogie IA — Action d’intérêt général`,
+          desc: `Organisation et co-animation de sessions de sensibilisation gratuites pour les TPE, PME et réseaux professionnels : démystifier l’IA générative, présenter des cas d’usage concrets (notamment français et européens) et orienter vers les dispositifs publics France Num, Accélérez avec l’IA et Impulsion IA 2027.`,
+          tag: `Charte Ambassadeurs IA 2026 · Non commercial`,
           meta: [
-            { k: `Statut d’intervention`, v: `Bénévole & neutre` },
-            { k: `Formats types`, v: `Ateliers, webinaires, entretiens` },
-            { k: `Orientation`, v: `France Num · Bpifrance` }
+            { k: `Statut d’intervention`, v: `Bénévole & neutre (Art. 7)` },
+            { k: `Engagement annuel`, v: `12+ actions de sensibilisation / an` },
+            { k: `Formats types`, v: `Ateliers, webinaires, Cafés IA, entretiens` },
+            { k: `Orientation`, v: `France Num · Bpifrance · EDIH` }
           ]
         },
         conseil: {
-          title: `Acculturation & Déploiement Opérationnel — Conseil / Portage`,
-          desc: `Déploiement d’un parcours adapté aux équipes : diagnostic de maturité interne, ateliers pratiques par métier et identification de leviers de productivité mesurables.`,
+          title: `Acculturation & Déploiement Opérationnel — Accompagnement / Portage`,
+          desc: `Déploiement d’un parcours structuré sur 4 semaines adapté aux TPE/PME ou cabinets immobiliers : diagnostic de maturité interne, ateliers pratiques par métier (ChatGPT, Claude, Copilot) et identification de 3 quick wins mesurables.`,
           tag: `Accompagnement métier · Portage salarial`,
           meta: [
-            { k: `Cadre contractuel`, v: `Mission / Portage salarial` },
-            { k: `Livrables`, v: `Feuille de route, ateliers pratiques` }
+            { k: `Cadre contractuel`, v: `Mission cadrée / Portage salarial` },
+            { k: `Durée type`, v: `4 semaines (PME) à 3 mois` },
+            { k: `Livrables`, v: `Carte d’usages, ateliers, feuille de route KPI` },
+            { k: `Financement`, v: `Éligibilité OPCO / Plan de compétences` }
           ]
         }
       },
       {
         id: 'ie',
         benevole: {
-          title: `Intelligence Économique & Réseau — Partage d'information`,
-          desc: `Participation aux échanges d'expérience et retour du terrain pour mieux comprendre la transformation des usages informatiques.`,
-          tag: `Culture d'information & OSINT`,
+          title: `Intelligence Économique & Écosystème — Contribution réseau`,
+          desc: `Remontée structurée des freins, besoins et cas d’usage du terrain auprès des référents DREETS et de la DGE. Participation aux groupes de travail thématiques et partage de guides sectoriels avec les acteurs économiques locaux.`,
+          tag: `Académie de l’IE · Remontée terrain DGE`,
           meta: [
-            { k: `Rôle`, v: `Vulgarisation technique` },
-            { k: `Focus`, v: `Méthodes d'enquête & Veille` }
+            { k: `Statut d’intervention`, v: `Contribution mutualisée (Art. 2 & 7.4)` },
+            { k: `Outils du réseau`, v: `Agenda ouvert Ambassadeurs IA · Resana` },
+            { k: `Rôle clé`, v: `Traduction technique vers décideurs` },
+            { k: `Ancrage`, v: `Académie de l’IE · Écosystème territorial` }
           ]
         },
         conseil: {
-          title: `Veille Stratégique & OSINT — Mission Conseil / Portage`,
-          desc: `Conception de dispositifs de veille qualifiée, cartographie d’écosystèmes en sources ouvertes (OSINT) et notes d’analyse pour les comités de direction.`,
-          tag: `Expertise OSINT & Veille`,
+          title: `Veille Stratégique, OSINT & Cartographie — Accompagnement / Portage`,
+          desc: `Conception de dispositifs de veille qualifiée, cartographie d’écosystèmes concurrentiels et réglementaires en sources ouvertes (OSINT) et notes de synthèse décisionnelles pour les comités de direction.`,
+          tag: `Expertise OSINT · 15 ans de pratique`,
           meta: [
-            { k: `Cadre contractuel`, v: `Mission d’étude / Abonnement` },
-            { k: `Livrables`, v: `Notes de synthèse, cartographies` }
+            { k: `Cadre contractuel`, v: `Mission d’étude ou d’abonnement veille` },
+            { k: `Méthodologie`, v: `Cycle IE & validation des sources ouvertes` },
+            { k: `Livrables`, v: `Cartographies, notes d’analyse, benchmarks` },
+            { k: `Public`, v: `Directions générales, ETI, fédérations` }
           ]
         }
       },
       {
         id: 'donnees',
         benevole: {
-          title: `Confiance Numérique & Sensibilisation aux Risques`,
-          desc: `Information des responsables sur les bonnes pratiques de protection des données et la maîtrise des outils d'IA.`,
-          tag: `Prévention & Protection des données`,
+          title: `Confiance Numérique & Conformité — Sensibilisation aux risques`,
+          desc: `Information bienveillante des dirigeants sur les bonnes pratiques de protection des données, les risques liés au Shadow AI (fuites documentaires, hallucinations, biais) et les obligations de littératie de l’article 4 de l’AI Act.`,
+          tag: `Bouclier conformité · RGPD & AI Act`,
           meta: [
-            { k: `Statut`, v: `Information gratuite` },
-            { k: `Sujets`, v: `RGPD, sécurité des flux, IA` }
+            { k: `Statut d’intervention`, v: `Information préventive gratuite` },
+            { k: `Référentiel`, v: `Article 4 AI Act (en vigueur fév. 2025)` },
+            { k: `Risques traités`, v: `Shadow AI, RGPD, dépendance excessive` },
+            { k: `Orientation`, v: `Solutions souveraines & diagnostics IA` }
           ]
         },
         conseil: {
-          title: `Gouvernance des Données — Mission Conseil / Portage`,
-          desc: `Fiabilisation des flux d’information internes, rédaction de chartes d’usage et cadrage des processus documentaires.`,
-          tag: `Gouvernance Data`,
+          title: `Gouvernance des Données & Charte IA — Accompagnement / Portage`,
+          desc: `Fiabilisation des flux d’information internes, rédaction de chartes d’usage IA actionnables, cadrage des processus documentaires (notamment gestion immobilière et syndic) et mise en conformité opérationnelle.`,
+          tag: `Gouvernance Data · Fiabilisation des flux`,
           meta: [
-            { k: `Cadre contractuel`, v: `Audit & accompagnement` },
-            { k: `Livrables`, v: `Charte d'usage, organisation des flux` }
+            { k: `Cadre contractuel`, v: `Audit & accompagnement gouvernance` },
+            { k: `Livrables`, v: `Charte IA, cartographie des flux, KPIs` },
+            { k: `Cas d’application`, v: `Patrimoine immobilier, gestion locative` },
+            { k: `Base éditoriale`, v: `Livre blanc Confiance Numérique` }
           ]
         }
       }
@@ -1646,93 +1761,93 @@
 
     const PHASE_DATA = [
       {
-        title: `Phase 1 — Diagnostic : évaluer les usages existants`,
-        body: `Identifier les outils utilisés, cartographier les besoins prioritaires et repérer les cas d’usage par métier.`,
-        week: `Étape 1 : Bilan de maturité et cartographie des besoins.`
+        title: `Phase 1 — Diagnostic : évaluer le niveau IA et le Shadow AI`,
+        body: `Cartographier les usages existants (y compris les outils utilisés dans l’ombre), identifier les profils (enthousiastes, hésitants, réfractaires) et repérer les cas d’usage à fort potentiel par métier via un questionnaire court et des entretiens ciblés.`,
+        week: `Programme type Semaine 1 (Direction + RH · 2–3 h) : évaluation de la maturité IA actuelle, livraison de la carte des usages et identification des freins culturels.`
       },
       {
-        title: `Phase 2 — Sensibilisation : poser un cadre clair`,
-        body: `Présenter le fonctionnement des outils et aborder les questions de confidentialité et de responsabilité.`,
-        week: `Étape 2 : Session d'information et démos pratiques.`
+        title: `Phase 2 — Sensibilisation : créer une culture IA positive`,
+        body: `Organiser une session de démonstration concrète (1 à 3 h) sur des tâches du quotidien pour lever la crainte du remplacement (45 % des salariés français, 61 % des cadres selon Odoxa 2026) et marquer le portage par la direction.`,
+        week: `Programme type Semaine 2 (Tous les collaborateurs · Demi-journée) : enjeux IA, démos live ChatGPT/Claude, espace d’écoute des questions. Étape clé à ne jamais compresser.`
       },
       {
-        title: `Phase 3 — Pratique sur les cas d'usage métiers`,
-        body: `Exercices pratiques sur des cas concrets du quotidien (rédaction, synthèse, classement).`,
-        week: `Étape 3 : Ateliers de prise en main sur cas réels.`
+        title: `Phase 3 — Formation pratique aux outils IA génératifs`,
+        body: `Former par groupe métier sur les vrais supports de travail : ChatGPT pour la rédaction et l’analyse, Microsoft Copilot dans la bureautique M365, Claude pour les documents longs et réglementaires (80 % de pratique réelle).`,
+        week: `Programme type Semaine 3 (Par groupe métier · 1 journée/groupe) : prise en main hands-on sur 3 à 5 cas concrets. Chaque participant repart avec 1 cas d’usage intégré.`
       },
       {
-        title: `Phase 4 — Expérimentation encadrée`,
-        body: `Mise en situation sur les processus internes pour valider les gains de temps et la qualité des rendus.`,
-        week: `Étape 4 : Test sur 2 à 3 processus métiers.`
+        title: `Phase 4 — Expérimentation sur les vrais cas d’usage métier`,
+        body: `Confier à chaque service un défi concret : automatiser un reporting mensuel, structurer une trame de proposition commerciale ou synthétiser des comptes rendus clients ou d’assemblées générales en conditions réelles.`,
+        week: `Programme type Semaine 4 (Référents IA désignés · 4 h) : sélection des 3 processus les plus améliorables par service et identification des premiers gains de temps.`
       },
       {
-        title: `Phase 5 — Ancrage & Bonnes pratiques`,
-        body: `Mise en place de repères simples pour pérenniser les usages en conformité.`,
-        week: `Étape 5 : Synthèse des retours et charte d'usage.`
+        title: `Phase 5 — Ancrage : mesurer, encadrer et pérenniser`,
+        body: `Déployer une charte IA interne simple et actionnable (conformité RGPD et article 4 AI Act), puis suivre chaque mois 4 indicateurs : taux d’usage hebdomadaire, heures gagnées, satisfaction et nombre de processus intégrés.`,
+        week: `Horizon 90 jours & trimestriel : revue des KPIs avec la direction, partage des retours d’expérience et élargissement progressif à de nouveaux cas d’usage.`
       }
     ];
 
     const ROLE_DATA = {
       immo: {
         role: `Immobilier / SCI & Syndic`,
-        primaryTool: `Assistants IA & Lecture PDF`,
-        secondaryTool: `Traitements de texte`,
-        useCases: `Synthèse de documents, suivi des contrats, structuration des dossiers`,
-        gain: `Gain de temps sur la gestion documentaire`
+        primaryTool: `Claude + Copilot`,
+        secondaryTool: `ChatGPT (relation locataires)`,
+        useCases: `Analyse de baux, synthèse de PV d’AG, suivi technique, valorisation patrimoniale par la donnée`,
+        gain: `5 à 9 h / semaine`
       },
       direction: {
         role: `Direction / Management`,
-        primaryTool: `Outils d'analyse & Veille`,
-        secondaryTool: `Synthèse de textes`,
-        useCases: `Notes de cadrage, synthèse de dossiers complexes, veille sectorielle`,
-        gain: `Prise de décision éclairée`
+        primaryTool: `Claude`,
+        secondaryTool: `Perplexity (veille sourcée)`,
+        useCases: `Notes stratégiques, synthèses de dossiers complexes, cadrage décisionnel et veille sectorielle`,
+        gain: `3 à 5 h / semaine`
       },
       commercial: {
         role: `Commercial / Ventes`,
-        primaryTool: `Génération de texte`,
-        secondaryTool: `Outils CRM`,
-        useCases: `Préparation de propositions, courriels, synthèses de rendez-vous`,
-        gain: `Fluidification de la relation client`
+        primaryTool: `ChatGPT`,
+        secondaryTool: `Copilot (CRM)`,
+        useCases: `Propositions commerciales, courriels ciblés, préparation de rendez-vous et traitement d’objections`,
+        gain: `5 à 8 h / semaine`
       },
       finance: {
-        role: `Finance / Contrôle`,
-        primaryTool: `Tableurs & Assistants`,
-        secondaryTool: `Outils de calcul`,
-        useCases: `Analyse de données, contrôles de cohérence, rapports`,
-        gain: `Fiabilisation du traitement des données`
+        role: `Finance / Contrôle de gestion`,
+        primaryTool: `Copilot Excel`,
+        secondaryTool: `ChatGPT (synthèses)`,
+        useCases: `Reporting financier, formules complexes, contrôle de cohérence et analyse d’écarts`,
+        gain: `6 à 10 h / semaine`
       },
       juridique: {
         role: `Juridique / Conformité`,
-        primaryTool: `Recherche Documentaire`,
-        secondaryTool: `Synthèse comparative`,
-        useCases: `Lecture de contrats, veille réglementaire, notes d'analyse`,
-        gain: `Recherche documentaire accélérée`
+        primaryTool: `Claude`,
+        secondaryTool: `Perplexity (recherche sourcée)`,
+        useCases: `Analyse de contrats, veille réglementaire (RGPD, AI Act), relecture de clauses et notes de conformité`,
+        gain: `4 à 7 h / semaine`
       },
       rh: {
-        role: `RH / Organisation`,
-        primaryTool: `Assistants rédactionnels`,
-        secondaryTool: `Formulaires`,
-        useCases: `Fiches de postes, trames d'accueil, synthèses d'entretiens`,
-        gain: `Standardisation des supports`
+        role: `RH / Recrutement`,
+        primaryTool: `Claude`,
+        secondaryTool: `ChatGPT (communication)`,
+        useCases: `Fiches de poste, synthèses de candidatures, préparation d’entretiens et parcours d’onboarding`,
+        gain: `4 à 6 h / semaine`
       }
     };
 
     const CHAPTER_DATA = [
       {
-        title: `Axe 01 — Maîtrise et organisation des flux de données`,
-        text: `Cadrage des flux documentaires, structuration des dossiers et évaluation continue de la qualité de l'information.`
+        title: `Axe 01 — Maîtrise et fiabilisation des flux d’information`,
+        text: `Une démarche IA échoue lorsque les données sources sont fragmentées ou non fiabilisées (moins de 10 % des projets dépassent le stade du POC sans acculturation préalable). Le livre blanc détaille le cadrage des flux documentaires, la structuration des référentiels internes et l’évaluation continue de la qualité des données.`
       },
       {
-        title: `Axe 02 — Repères réglementaires : RGPD & AI Act`,
-        text: `L'importance de la maîtrise des outils informatiques pour garantir la protection des données et la conformité.`
+        title: `Axe 02 — Gouvernance réglementaire : RGPD et Article 4 de l’AI Act`,
+        text: `Depuis le 2 février 2025, l’article 4 du règlement européen sur l’IA impose aux organisations déployant ou utilisant des systèmes IA de garantir un niveau suffisant de maîtrise chez leur personnel. L’acculturation devient un véritable bouclier juridique face aux risques de non-conformité.`
       },
       {
-        title: `Axe 03 — Sécurité & Prévention des fuites d'information`,
-        text: `Mise en place de bonnes pratiques simples pour éviter l'envoi de documents confidentiels vers des services non sécurisés.`
+        title: `Axe 03 — Prévention du Shadow AI et protection des actifs confidentiels`,
+        text: `Sans cadre clair ni outils validés, les collaborateurs utilisent l’IA dans l’ombre en copiant des documents sensibles dans des modèles publics. Le dossier propose une architecture de charte IA pragmatique permettant d’encadrer les usages sans freiner l’expérimentation métier.`
       },
       {
-        title: `Axe 04 — Veille, OSINT & Rigueur de la preuve`,
-        text: `Discipline de vérification des informations issues du web et sélection d'outils adaptés aux exigences de l'entreprise.`
+        title: `Axe 04 — Intelligence économique, OSINT et souveraineté numérique`,
+        text: `Croiser veille en sources ouvertes (OSINT) et IA générative exige une discipline de vérification des sources, de lutte contre les hallucinations et de choix de solutions souveraines françaises et européennes adaptées au niveau de criticité de chaque organisation.`
       }
     ];
 
@@ -1803,17 +1918,18 @@
       if (!r || !output) return;
       output.innerHTML = `
         <div class="role-metric">
-          <p class="role-metric-label">Outil suggéré</p>
+          <p class="role-metric-label">Outil prioritaire</p>
           <p class="role-metric-val">${r.primaryTool}</p>
           <p class="role-metric-sub">Secondaire : ${r.secondaryTool}</p>
         </div>
         <div class="role-metric" style="grid-column: span 2;">
-          <p class="role-metric-label">Cas d’usage · ${r.role}</p>
+          <p class="role-metric-label">Cas d’usage prioritaires · ${r.role}</p>
           <p class="role-metric-val" style="font-size: 1.02rem; font-family: var(--font-body); font-weight: 600;">${r.useCases}</p>
         </div>
         <div class="role-metric">
-          <p class="role-metric-label">Objectif</p>
+          <p class="role-metric-label">Gain de temps estimé</p>
           <p class="role-metric-val" style="color: var(--secondary);">${r.gain}</p>
+          <p class="role-metric-sub">Après ancrage métier</p>
         </div>
       `;
     }
@@ -1841,40 +1957,53 @@
 
       const titleEl = document.getElementById('chart-title');
       const subtitleEl = document.getElementById('chart-subtitle');
+      const sourceEl = document.getElementById('chart-source');
 
       if (mode === 'adoption') {
-        if (titleEl) titleEl.textContent = `Taux d’utilisation de l’IA dans les entreprises en France`;
-        if (subtitleEl) subtitleEl.textContent = `Part des entreprises françaises utilisant l’IA (%) — Repères INSEE & Bpifrance`;
+        if (titleEl) titleEl.textContent = `Fracture d’adoption de l’IA en France selon la taille et le secteur`;
+        if (subtitleEl) subtitleEl.textContent = `Part des entreprises françaises utilisant l’IA (%) — INSEE & Bpifrance Le Lab`;
+        if (sourceEl) sourceEl.textContent = `Sources : INSEE (2025) · Bpifrance Le Lab (1 209 dirigeants) · Plan Osez l’IA (cibles 2030).`;
         renderChart(
           [
-            `Secteur Info & Com.`,
+            `Dirigeants PME/ETI convaincus (survie 3–5 ans)`,
+            `Secteur Info & Communication`,
             `Grandes entreprises (250+ sal.)`,
-            `PME/ETI utilisatrices`,
+            `PME/ETI utilisatrices effectives`,
             `Moyenne nationale (10+ sal.)`,
-            `Petites entreprises (< 50 sal.)`
+            `Commerce / Retail`,
+            `Petites entreprises (< 50 sal.)`,
+            `Construction / BTP`
           ],
-          [42, 33, 32, 10, 9],
+          [58, 42, 33, 32, 10, 10, 9, 3],
           [
+            getCssToken('--data-2'),
             getCssToken('--data-3'),
             getCssToken('--data-1'),
             getCssToken('--data-4'),
             getCssToken('--data-1'),
+            getCssToken('--data-4'),
+            getCssToken('--data-context'),
             getCssToken('--data-context')
           ]
         );
       } else {
-        if (titleEl) titleEl.textContent = `Enjeux de formation et freins d'usage`;
-        if (subtitleEl) subtitleEl.textContent = `Indicateurs de perception et besoin d'accompagnement (%)`;
+        if (titleEl) titleEl.textContent = `Déficit de formation et freins humains face à l’IA`;
+        if (subtitleEl) subtitleEl.textContent = `Indicateurs clés de résistance et d’échec sans acculturation (%)`;
+        if (sourceEl) sourceEl.textContent = `Sources : A5sys (2025) · Ipsos pour Jedha (2025) · Odoxa (2026) · Wharton.`;
         renderChart(
           [
-            `Projets nécessitant un cadrage préalable`,
-            `Actifs sans formation spécifique à l'IA`,
-            `Salariés souhaitant un accompagnement`
+            `Projets IA n’allant pas au-delà du POC`,
+            `Actifs français sans aucune formation IA`,
+            `Entreprises constatant un ROI positif (Wharton)`,
+            `Cadres craignant d’être remplacés par l’IA`,
+            `Salariés français craignant un remplacement`
           ],
-          [90, 76, 45],
+          [90, 76, 75, 61, 45],
           [
             getCssToken('--error'),
             getCssToken('--data-1'),
+            getCssToken('--data-3'),
+            getCssToken('--data-2'),
             getCssToken('--data-4')
           ]
         );
@@ -1910,7 +2039,14 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: { display: false }
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  return ctx.parsed.x + ` %`;
+                }
+              }
+            }
           },
           scales: {
             x: {
@@ -1954,19 +2090,19 @@
 
       if (nameVal.length < 2) {
         feedbackEl.classList.add('is-error');
-        feedbackEl.textContent = `Veuillez indiquer votre nom et prénom (au moins 2 caractères).`;
+        feedbackEl.textContent = `Veuillez indiquer votre nom et prénom (au moins 2 caractères) afin d’identifier votre demande.`;
         nameEl.focus();
         return;
       }
       if (orgVal.length < 2) {
         feedbackEl.classList.add('is-error');
-        feedbackEl.textContent = `Veuillez préciser votre entreprise ou organisation.`;
+        feedbackEl.textContent = `Veuillez préciser votre entreprise ou organisation pour adapter l’orientation (dispositif public ou accompagnement).`;
         orgEl.focus();
         return;
       }
       if (msgVal.length < 15) {
         feedbackEl.classList.add('is-error');
-        feedbackEl.textContent = `Merci de décrire votre demande en au moins 15 caractères.`;
+        feedbackEl.textContent = `Votre message est trop court : merci de décrire votre contexte en au moins 15 caractères.`;
         msgEl.focus();
         return;
       }
@@ -1974,11 +2110,11 @@
       feedbackEl.classList.add('is-success');
       feedbackEl.textContent = '';
       const strongPrefix = document.createElement('strong');
-      strongPrefix.textContent = `Message préparé`;
-      const textMid = document.createTextNode(` — Merci ${nameVal} (${orgVal}). Votre demande a été enregistrée. Correspondance directe : `);
+      strongPrefix.textContent = `Synthèse prête pour envoi`;
+      const textMid = document.createTextNode(` — Merci ${nameVal} (${orgVal}). Votre demande au titre de « ${typeVal} » a été préparée. Adresse de correspondance directe : `);
       const strongEmail = document.createElement('strong');
       strongEmail.textContent = `commarmond.david@gmail.com`;
-      const textEnd = document.createTextNode(`.`);
+      const textEnd = document.createTextNode(`. me contacter.`);
       feedbackEl.appendChild(strongPrefix);
       feedbackEl.appendChild(textMid);
       feedbackEl.appendChild(strongEmail);
